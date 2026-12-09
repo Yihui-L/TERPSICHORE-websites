@@ -1,7 +1,7 @@
 {
   "source_repository": "https://github.com/Yihui-L/TERPSICHORE-docs",
-  "source_commit": "8eab93a1acad2d6cd76e553fd393a1119295068e",
-  "source_tree": "cacf2dd2f9c6a3eac58f8d4157af103f24d86df9",
+  "source_commit": "d70ddc9080c365e1861f677426a0356cbd536c27",
+  "source_tree": "391b4e777a9ab5ddd7faa743fa03409aa997a224",
   "version": "TERPSICHORE-lyh1",
   "files": [
     {
@@ -76,8 +76,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "228b6b10242f306d5b4e578866577801adbeb23b97ea04bc04bf83f8f2d8371e",
-      "bytes": 5059
+      "sha256": "2af286005bb2e39ca2cae82e57227f2924a0cac451832ab9a05d7e01f056afd1",
+      "bytes": 5204
     },
     {
       "path": "README.upstream.md",
@@ -91,8 +91,8 @@
     },
     {
       "path": "VALIDATION.md",
-      "sha256": "16c2b64c83a02b8b2051743f33dc9869d6de70b63aa6b3419e8ae9605fef76b5",
-      "bytes": 2905
+      "sha256": "6a4bfe48a01425d7cf5a562d63435837d9759be554c51f709750ef84b3457b93",
+      "bytes": 3106
     },
     {
       "path": "srcs/Makefile",
@@ -213,25 +213,31 @@
   "documentation_sources": [
     {
       "repository_path": "Documents/FORT18_VALIDATION.md",
+      "repository_commit": "8eab93a1acad2d6cd76e553fd393a1119295068e",
       "sha256": "210252c41e70f1412b7ddb70a5fd6d120af1d53ee7a43c62929657dc0e0d9082",
       "bytes": 7581,
       "role": "historical-reference-reviewed-against-current-source",
+      "removed_from_current_tree": true,
       "public_copy_path": null,
       "version_basis": "Historical 2026-07-28 audit where dated; not a claim about current upstream HEAD."
     },
     {
       "repository_path": "Documents/TERPSICHORE_input_and_result_analysis_guide_zh.md",
+      "repository_commit": "8eab93a1acad2d6cd76e553fd393a1119295068e",
       "sha256": "24148fc8f6209a49f77af924d4ed324a6aecd1020dc9d9a268e8567326cc4d9e",
       "bytes": 44329,
       "role": "historical-reference-reviewed-against-current-source",
+      "removed_from_current_tree": true,
       "public_copy_path": null,
       "version_basis": "Historical 2026-07-28 audit where dated; not a claim about current upstream HEAD."
     },
     {
       "repository_path": "Documents/wout2terps_pySTEL_TERPSICHORE12_accuracy_validation_zh.md",
+      "repository_commit": "8eab93a1acad2d6cd76e553fd393a1119295068e",
       "sha256": "6bccf0ae00f471b6f18b29cede69e8757fa1651d318a654c6de626cf76451724",
       "bytes": 14694,
       "role": "historical-reference-reviewed-against-current-source",
+      "removed_from_current_tree": true,
       "public_copy_path": null,
       "version_basis": "Historical 2026-07-28 audit where dated; not a claim about current upstream HEAD."
     }

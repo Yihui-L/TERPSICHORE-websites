@@ -15,7 +15,7 @@ TERPSICHORE-lyh1/
   LICENSE, NOTICE.md, ...    原许可、声明和贡献说明
 ```
 
-仓库根目录的 `Documents/` 不属于本次重排范围，文件内容与整合前相同。
+原 `Documents/` 的资料已在[公开手册](https://yihui-l.github.io/TERPSICHORE-websites/)中整理并按当前源码核对；旧目录已删除，原文件仍可从 Git 历史提交 `8eab93a1acad2d6cd76e553fd393a1119295068e` 恢复。
 
 ## 编译
 

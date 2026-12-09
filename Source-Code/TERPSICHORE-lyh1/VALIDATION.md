@@ -7,7 +7,7 @@
 - 原 `TERPSICHORE/` 内文件整体迁入版本根，原 README 改名为 `README.upstream.md`。
 - 原 `wout2terps/` 整体迁入版本内的同名子目录。
 - 除 `.gitignore` 增加构建输出规则外，原求解器、转换器、Makefile、benchmark、许可及声明文件均按 Git 基线逐字节核对一致。
-- 仓库 `Documents/` 的三个文件逐字节保持不变。
+- 集成校验时，仓库 `Documents/` 的三个文件逐字节保持不变。后续经用户确认删除旧目录，原文件保留在 Git 历史提交 `8eab93a1acad2d6cd76e553fd393a1119295068e`；这一文档整理未改动物理源码或上述校验结果。
 - 新增统一 Makefile、版本说明、回归检查脚本及本验证记录。没有修改方程、离散方法、精度声明、径向网格映射或 Fourier 符号约定。
 
 ## 编译与求解器回归

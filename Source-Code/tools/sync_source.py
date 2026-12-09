@@ -19,6 +19,8 @@ def git(repo, *args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source-repo", type=Path, required=True)
+    parser.add_argument("--documentation-revision", default="8eab93a1acad2d6cd76e553fd393a1119295068e",
+                        help="Git revision retaining the historical Documents sources")
     args = parser.parse_args()
     repo = args.source_repo.resolve()
     if git(repo, "status", "--porcelain", "--", VERSION).strip():
@@ -47,12 +49,17 @@ def main():
     manifest = {"source_repository":"https://github.com/Yihui-L/TERPSICHORE-docs",
                 "source_commit":commit, "source_tree":tree, "version":VERSION,
                 "files":records}
-    manifest["documentation_sources"] = [
-        {"repository_path": "Documents/"+p.name, "sha256":hashlib.sha256(p.read_bytes()).hexdigest(),
-         "bytes":p.stat().st_size,"role":"historical-reference-reviewed-against-current-source",
-         "public_copy_path":None,
-         "version_basis":"Historical 2026-07-28 audit where dated; not a claim about current upstream HEAD."}
-        for p in sorted((repo/"Documents").glob("*.md"))]
+    documentation_commit = git(repo, "rev-parse", args.documentation_revision).decode().strip()
+    documentation_paths = git(repo, "ls-tree", "-r", "--name-only", documentation_commit, "Documents").decode().splitlines()
+    manifest["documentation_sources"] = []
+    for path in documentation_paths:
+        data = git(repo, "show", documentation_commit+":"+path)
+        manifest["documentation_sources"].append(
+            {"repository_path":path, "repository_commit":documentation_commit,
+             "sha256":hashlib.sha256(data).hexdigest(), "bytes":len(data),
+             "role":"historical-reference-reviewed-against-current-source",
+             "removed_from_current_tree":not (repo/path).exists(), "public_copy_path":None,
+             "version_basis":"Historical 2026-07-28 audit where dated; not a claim about current upstream HEAD."})
     (target / "SOURCE_VERSION.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+"\n")
     git(repo, "archive", "--format=zip", "--output=" + str(target / (VERSION+".zip")), "HEAD", VERSION)
     print(json.dumps({"commit":commit, "version":VERSION, "files":len(records)}))
