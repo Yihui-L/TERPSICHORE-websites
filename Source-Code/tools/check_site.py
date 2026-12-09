@@ -281,6 +281,29 @@ def check_clean_tree(errors):
     return checked
 
 
+def check_case_manifests(errors):
+    count = 0
+    for case in sorted(ROOT.glob("EX-*")):
+        manifest = case / "DATA_MANIFEST.json"
+        if not manifest.is_file():
+            errors.append("missing case data manifest: " + case.name)
+            continue
+        entries = json.loads(manifest.read_text())["files"]
+        for name, record in entries.items():
+            target = (case / name).resolve()
+            if not within(target, case) or not target.is_file():
+                errors.append("invalid/missing case data file: " + case.name + "/" + name)
+                continue
+            count += 1
+            if sha256(target) != record["sha256"] or target.stat().st_size != record["bytes"]:
+                errors.append("case data hash mismatch: " + case.name + "/" + name)
+        actual = {p.relative_to(case).as_posix() for p in case.rglob("*")
+                  if p.is_file() and p.name not in {"DATA_MANIFEST.json", "index.html"}}
+        if actual != set(entries):
+            errors.append("case manifest does not cover published data: " + case.name)
+    return count
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source-repo", type=Path, help="optional TERPSICHORE-docs checkout")
@@ -315,10 +338,12 @@ def main():
     links, source_links = check_links(pages, errors)
     files = check_clean_tree(errors)
     hashes = check_manifest(errors)
+    case_hashes = check_case_manifests(errors)
     source_count = check_private_copy(args.source_repo.resolve(), errors) if args.source_repo else None
     report = {"status": "passed" if not errors else "failed", "html_pages": len(pages),
               "local_links": links, "source_browser_links": source_links,
               "source_hashes": hashes, "private_source_files": source_count,
+              "case_data_hashes": case_hashes,
               "published_files": files, "errors": errors}
     if args.report:
         if within(args.report, ROOT):
