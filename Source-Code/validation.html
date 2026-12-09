@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>校验与历史经验 | TERPSICHORE</title><meta name="description" content="TERPSICHORE源码知识、wout2terps转换约定与官方算例同参数对比">
+<link rel="stylesheet" href="assets/book.css"><link rel="stylesheet" href="assets/terpsichore.css">
+<script defer src="assets/site.js"></script></head><body>
+<a class="book-skip" href="#book-reading">跳至正文</a>
+<aside class="book-rail"><div class="book-head"><a class="book-brand" href="../index.html"><span>TERPSICHORE<small>理想 MHD 稳定性手册</small></span></a>
+<form class="book-find" role="search" action="search.html"><input type="search" name="q" placeholder="搜索方程、参数或算例" aria-label="搜索全站" required></form></div>
+<nav class="book-toc" aria-label="全站目录"><section><h2><a href="physics.html">源码知识</a></h2><ul><li><a href="physics.html">物理模型与研究范围</a></li><li><a href="ipo.html">输入—处理—输出</a></li><li><a href="numerics.html">数值流程与迭代收敛</a></li><li><a href="parameters.html">输入参数与推荐设置</a></li><li><a href="results.html">输出文件与结果判读</a></li><li><a href="build.html">编译与运行环境</a></li><li><a href="source-map.html">源码导航与参考</a></li><li><a href="browse.html">源码浏览与下载</a></li></ul></section><section><h2><a href="lyh1.html">改动记录</a></h2><ul><li><a href="lyh1.html">上游与 lyh1 集成</a></li><li><a href="wout2terps.html">wout2terps 转换合同</a></li><li><a href="validation.html" aria-current="page">校验与历史经验</a></li></ul></section><section><h2><a href="../index.html#cases">算例</a></h2><ul><li><a href="../EX-NCSX-official/index.html">NCSX 官方教程对照</a></li><li><a href="../EX-QAS3-official/index.html">QAS3 官方回归</a></li></ul></section></nav></aside>
+<div class="book-pane"><div class="book-crumb"><a href="../index.html">TERPSICHORE 首页</a> / 校验与历史经验</div><main id="book-reading" class="book-document chapter" tabindex="-1"><h1 id="_1">校验层次与已确认的经验</h1>
+<p>转换准确性需要数据合同、写出完整性、求解器消费和独立参考共同支撑。任一单个PASS、旧教程标签或主导模名称都不能单独完成这条证据链。</p>
+<h2 id="_2">当前已有的检查</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>层次</th>
+<th>实际检查</th>
+<th>能证明与不能证明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>输入结构</td>
+<td>NetCDF秩/维数、有限值、整数模数、重复/缺失模式、轴占位</td>
+<td>证明输入满足实现要求；不能证明VMEC平衡已数值收敛</td>
+</tr>
+<tr>
+<td>模式映射</td>
+<td>普通R/Z模式在Nyquist表恰好命中一次</td>
+<td>防止漏模/重模；不能独立证明全套相位物理约定</td>
+</tr>
+<tr>
+<td>体积合同</td>
+<td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>4</mn><msup><mi>&#x003C0;</mi><mn>2</mn></msup><mo>&#x02211;</mo><mi>v</mi><mi>p</mi><mo>&#x0002F;</mo><mo stretchy="false">&#x00028;</mo><mi>N</mi><mi>S</mi><mo>&#x02212;</mo><mn>1</mn><mo stretchy="false">&#x00029;</mo></mrow></math> 与volume_p比较</td>
+<td>检查半网格积分和整体尺度；不能排除所有局部误差</td>
+</tr>
+<tr>
+<td>内容回读</td>
+<td>用EQINVM格式重新读header、谱、剖面、EOF</td>
+<td>防止写格式/精度/行数问题；同一写法回读仍非独立实现对照</td>
+</tr>
+<tr>
+<td>原子替换</td>
+<td>临时文件通过校验后rename为fort.18</td>
+<td>保护先前fort.18免受部分写入；不是两个输出文件的联合事务</td>
+</tr>
+<tr>
+<td>求解器回归</td>
+<td>随附QAS3官方fort.18/control与参考输出比较</td>
+<td>检查求解器构建；不验证NetCDF转换全过程</td>
+</tr>
+<tr>
+<td>教程同参数对比</td>
+<td>当前-lyh1转换并运行官方案例</td>
+<td>以真实结果标明一致和不一致项；不调参强行匹配</td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="browse.html?file=wout2terps/wout2terps.f90#L560">体积检查</a>、<a href="browse.html?file=wout2terps/wout2terps.f90#L690">完整回读</a>、<a href="browse.html?file=wout2terps/wout2terps.f90#L897">rename</a>。</p>
+<p>程序先完成fort.18，再写控制模板；如果生成模板失败，已经验证的fort.18可能仍已更新。只有同时看到成功退出与最终两个文件完成提示，才称“一次命令成功生成两个文件”。</p>
+<h2 id="_3">后续独立验证的标准</h2>
+<p>优先获得同一个wout的权威fort.18或另一独立转换实现；按变量、(m,n)、径向网格逐项比较，而不是只看文本diff。进一步重构R/Z/Jacobian与iota/压力/磁通，比较边界几何、体积和径向不变量，再用完全相同的稳定性输入跟踪同一本征分支。体积一致是必要的一项，不是全部充分条件。</p>
+<p>“最新版pySTEL与当前读取器有差别”即使被逐提交证明，也只说明需要解释接口合同；它不能逻辑上证明自写转换器自动正确。本站没有本次重新核验pySTEL所有最新提交，因此不作“pySTEL目前整体过时”的断言。</p>
+<h2 id="_4">本任务保留的经验纠正</h2>
+<ul>
+<li><code>LNYQUIST=T</code>代表谱可能不同，必须区分普通和Nyquist模式表；本转换器按两表匹配处理，不能只用数组位置代替模式对。</li>
+<li>不预先把gmnc/vp半网格变全网格；消费侧仍按有效半网格索引使用它们。</li>
+<li>Fourier相位是mθ−nζ，但xn数组本身按原始有符号数保留；两件事不能混淆。</li>
+<li>输入里的谱选择、壁模型、MODELK、DELTAJP影响所求问题；RPLMIN/XPLO主要是显示阈值，二者不能替代谱收敛。</li>
+<li>EPSPAM针对向量分量幅值变化，不是严格本征残差；负主元计数与AL0有关。</li>
+<li>单次收敛到稳定(2,1)分支，不排除同族的其他不稳定分支。</li>
+<li>“官网旧”不足以证明旧输出不可信；要列出版本、转换合同、模型、参数和实际差异。</li>
+<li>GCC成功而Intel失败提示工具链/运行时/精度或未定义行为等方向，但不自动排除源码接口问题；本-lyh1选择GCC路线并记录实测基线。</li>
+</ul>
+<h2 id="documents">既有 Documents 资料如何使用</h2>
+<p>本次完整阅读了仓库三个历史Markdown。它们保留原文件和内容，作为问题追踪资料；新网站没有将整份文档重复公开，也没有把历史时点的“最新”延伸到现在。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>历史文件</th>
+<th>本站沿用的内容</th>
+<th>当前源码核对后的限定或纠正</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TERPSICHORE_input_and_result_analysis_guide_zh.md</td>
+<td>IPO、分支跟踪、三种本征值估计、固定/自由边界与归档逻辑</td>
+<td>EPSPAM是归一化向量分量绝对幅值变化；RPLMIN/XPLO是展示阈值；LMESHP/LITERS当前无活动计算用途；fort.22的WPSI是径向势能贡献，AM/PVP/PVPI是PARVEC复用的位移数组，不是径向坐标/压力或真空界面幅度</td>
+</tr>
+<tr>
+<td>FORT18_VALIDATION.md</td>
+<td>混合网格、模式一一映射、原始vp体积不变量、字段与单位检查</td>
+<td>其中22样本数字是该历史审计记录，本次没有重新声称完整复验那22份数据；当前实现合同由本网站逐行源码和本次算例共同说明</td>
+</tr>
+<tr>
+<td>wout2terps_pySTEL_TERPSICHORE12_accuracy_validation_zh.md</td>
+<td>锁定提交后的pySTEL/Fortran接口路径区别、两次符号翻转、半网格合同与支持范围</td>
+<td>“最新pySTEL”仅指文档标明的2026-07-28及提交14b2d440…；不能据此断言2026-12-09远端全部路径仍相同，也不把旧文“高置信度”替代新算例的独立证据</td>
+</tr>
+</tbody>
+</table></div>
+<p>以上修正只更新网站解释。当前Fortran与转换器字节内容仍与集成基线一致；未来若修代码应作为明确的新提交和回归任务记录。</p>
+<h2 id="_5">当前明确未改的内容</h2>
+<p>此次版本集成未修改Fortran方程或转换实现。GCC/LTO的 <code>make_case_name</code> 字符串告警保留记录；LASYM、范围限制和自动壁参数的适用边界仍由当前代码决定。网站的输入解释以活动语句为准，历史Documents内容保留原样。</p>
+<footer>源码基线：TERPSICHORE-lyh1 · <a href="SOURCE_VERSION.json">版本与文件校验清单</a> · <a href="https://github.com/Yihui-L/TERPSICHORE-websites">网站仓库</a></footer></main></div>
+<dialog id="image-dialog"><button type="button" id="close-image">关闭原图</button><img alt=""><p></p></dialog>
+</body></html>

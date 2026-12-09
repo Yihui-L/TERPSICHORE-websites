@@ -1,0 +1,15 @@
+{
+  "case": "QAS3",
+  "use_converter": false,
+  "NI": 64,
+  "NVI": 80,
+  "IVAC": 16,
+  "NJ": 91,
+  "NK": 73,
+  "MODELK": 0,
+  "NOWALL": 1,
+  "AWALL": 6.5,
+  "AL0": -0.00006,
+  "NITMAX": 1500,
+  "EPSPAM": 0.0001
+}

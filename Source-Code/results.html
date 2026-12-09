@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>输出文件与结果判读 | TERPSICHORE</title><meta name="description" content="TERPSICHORE源码知识、wout2terps转换约定与官方算例同参数对比">
+<link rel="stylesheet" href="assets/book.css"><link rel="stylesheet" href="assets/terpsichore.css">
+<script defer src="assets/site.js"></script></head><body>
+<a class="book-skip" href="#book-reading">跳至正文</a>
+<aside class="book-rail"><div class="book-head"><a class="book-brand" href="../index.html"><span>TERPSICHORE<small>理想 MHD 稳定性手册</small></span></a>
+<form class="book-find" role="search" action="search.html"><input type="search" name="q" placeholder="搜索方程、参数或算例" aria-label="搜索全站" required></form></div>
+<nav class="book-toc" aria-label="全站目录"><section><h2><a href="physics.html">源码知识</a></h2><ul><li><a href="physics.html">物理模型与研究范围</a></li><li><a href="ipo.html">输入—处理—输出</a></li><li><a href="numerics.html">数值流程与迭代收敛</a></li><li><a href="parameters.html">输入参数与推荐设置</a></li><li><a href="results.html" aria-current="page">输出文件与结果判读</a></li><li><a href="build.html">编译与运行环境</a></li><li><a href="source-map.html">源码导航与参考</a></li><li><a href="browse.html">源码浏览与下载</a></li></ul></section><section><h2><a href="lyh1.html">改动记录</a></h2><ul><li><a href="lyh1.html">上游与 lyh1 集成</a></li><li><a href="wout2terps.html">wout2terps 转换合同</a></li><li><a href="validation.html">校验与历史经验</a></li></ul></section><section><h2><a href="../index.html#cases">算例</a></h2><ul><li><a href="../EX-NCSX-official/index.html">NCSX 官方教程对照</a></li><li><a href="../EX-QAS3-official/index.html">QAS3 官方回归</a></li></ul></section></nav></aside>
+<div class="book-pane"><div class="book-crumb"><a href="../index.html">TERPSICHORE 首页</a> / 输出文件与结果判读</div><main id="book-reading" class="book-document chapter" tabindex="-1"><h1 id="_1">输出文件与结果分析</h1>
+<p>先检查求解是否完成、是否得到可信本征对，再判断该本征分支的稳定性；最后才比较论文或另一程序。CPU时间、迭代次数或最大谐波名字都不能替代这个顺序。</p>
+<h2 id="_2">文件与读取顺序</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>输出</th>
+<th>内容和用途</th>
+<th>解释边界</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>标准输出/log.output</td>
+<td>阶段信息、尺寸、主要本征值、未收敛数与计时</td>
+<td>需连同退出码与完整日志保存</td>
+</tr>
+<tr>
+<td>fort.16</td>
+<td>更完整的平衡、矩阵和位移诊断</td>
+<td>打印量受开关影响；可能比屏幕多很多内容</td>
+</tr>
+<tr>
+<td>fort.17</td>
+<td>VMEC/Boozer几何谐波数据，含不同LMAP段</td>
+<td>同一文件的各段必须按header解释</td>
+</tr>
+<tr>
+<td>fort.19</td>
+<td>伪真空/PVI/壁面几何相关数据</td>
+<td>实际输出取决于IVAC和壁面分支</td>
+</tr>
+<tr>
+<td>fort.22</td>
+<td>NI、LMNS、ω²；压力、iota、δW径向贡献、模式表；各模位移</td>
+<td>文本格式；不能按任意CSV列读取</td>
+</tr>
+<tr>
+<td>fort.23</td>
+<td>平衡、位移、度规等完整数据块</td>
+<td>Fortran sequential unformatted；记录标记和实数精度依编译器，不能当无header裸数组</td>
+</tr>
+<tr>
+<td>tpr16_dat_pvi / tpr16_dat_wall</td>
+<td>某些壁面路径的几何诊断</td>
+<td>并非每条路径都有；旧文件可能阻止status=new重建</td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="browse.html?file=srcs/tpr_modules_ap.f#L42">单元号</a>、<a href="browse.html?file=srcs/tprgl0_block_ap.f#L1158">fort.17写出</a>、<a href="browse.html?file=srcs/tprgl0_block_ap.f#L1940">fort.22/23写出顺序</a>。</p>
+<h2 id="_3">本征值与增长率</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>日志量</th>
+<th>意义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>EIGENVALUE SHIFT</td>
+<td>本次 AL0，不是最终答案</td>
+</tr>
+<tr>
+<td>RAYLEIGH QUOTIENT</td>
+<td>当前本征向量的Rayleigh估计</td>
+</tr>
+<tr>
+<td>EIGENVALUE FROM NORMALIZATION</td>
+<td>迭代归一化产生的另一估计</td>
+</tr>
+<tr>
+<td>EIGENVALUE FROM WP/WK</td>
+<td>独立能量回算的最终比值；与前两者核对</td>
+</tr>
+<tr>
+<td>NON CONVERGED X/Y COMPONENTS</td>
+<td>超过EPSPAM分量阈值的个数</td>
+</tr>
+<tr>
+<td>NEGATIVE EIGENVALUES / PIVOTS</td>
+<td>移位矩阵分解的惯性计数，须连同AL0理解</td>
+</tr>
+</tbody>
+</table></div>
+<p>ENERGY 的实际公式是</p>
+<div class="equation"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msup><mi>&#x003C9;</mi><mn>2</mn></msup><mo>&#x0003D;</mo><mfrac><mrow><msub><mi>W</mi><mi>P</mi></msub></mrow><mrow><msub><mi>W</mi><mi>K</mi></msub></mrow></mfrac><mo>&#x0002C;</mo><mspace width="2em" /><mtext mathvariant="monospace">growth</mtext><mo>&#x0003D;</mo><mo>&#x02212;</mo><mo>sign</mo><mo stretchy="false">&#x00028;</mo><msup><mi>&#x003C9;</mi><mn>2</mn></msup><mo stretchy="false">&#x00029;</mo><msqrt><mrow><mfrac><mrow><mo stretchy="false">&#x0007C;</mo><msup><mi>&#x003C9;</mi><mn>2</mn></msup><mo stretchy="false">&#x0007C;</mo></mrow><mrow><msub><mi>W</mi><mrow><mi mathvariant="normal">A</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">f</mi></mrow></msub></mrow></mfrac></mrow></msqrt><mo>&#x0002E;</mo></mrow></math></div>
+
+<p>所以正的 <code>GROWTH RATE</code> 对应负ω²、不稳定；负值是程序对稳定支的带符号标记，不表示真实耗散阻尼。WALF 在此前已经从体积变量改写为 Alfvén 归一化因子；该输出不能不经密度和单位定义就称为 SI 秒⁻¹增长率。<a href="browse.html?file=srcs/tprgl0_block_ap.f#L1332">WALF改写</a>、<a href="browse.html?file=srcs/tprgl0_block_ap.f#L1770">增长率</a>。</p>
+<h2 id="_4">本征函数与主导谐波</h2>
+<p>PARVEC 输出 <code>LC,MS,NS,XIMAX,ETAMAX</code>。XIMAX/ETAMAX 是各模在等离子体径向网格上的绝对峰值；幅值随本征向量归一化改变。最大者可以标识主导谐波，但不直接给该谐波独立的势能或增长率。<a href="browse.html?file=srcs/tprgl0_block_ap.f#L1956">峰值统计</a>。</p>
+<p>fort.22 中每模的三个径向量为：<code>AM=0.5*(XI_i+XI_{i−1})/s_half^QL</code>、<code>PVP=ETA</code>、<code>PVPI=RMU</code>。这里 AM/PVP/PVPI 是在 PARVEC 中复用的工作数组，不要按早期平衡阶段同名数组的含义解释。其前导模式数组给出真实MS/NS，径向横轴应区分s与ρ=√s。<a href="browse.html?file=srcs/tprgl0_block_ap.f#L1963">赋值与写出</a>。</p>
+<p>XPLO与LEFCPL只筛选显示的峰值/详细向量打印，fort.22仍按全部LMNS逐模写出。因此“日志未列出某模”未必表示该模未参加求解。</p>
+<h2 id="_5">比较官方结果时应保存什么</h2>
+<ol>
+<li>原始平衡来源与hash，转换工具版本及fort.18 hash。</li>
+<li>最终控制文件：两张表、NJ/NK、IVAC、NSTA、PARFAC、MODELK、压力/电流构造、壁模型/位置、AL0/EPSPAM。</li>
+<li>本征值三种估计、实际迭代与未收敛数、主导模及径向分布。</li>
+<li>参考版本、输入是否完整、是否仅增加当前格式必需尺寸行，以及未复现项。</li>
+</ol>
+<p>仅看到数值相近不证明同分支；仅看到数值不同也不能断言官网结论失效。</p>
+<footer>源码基线：TERPSICHORE-lyh1 · <a href="SOURCE_VERSION.json">版本与文件校验清单</a> · <a href="https://github.com/Yihui-L/TERPSICHORE-websites">网站仓库</a></footer></main></div>
+<dialog id="image-dialog"><button type="button" id="close-image">关闭原图</button><img alt=""><p></p></dialog>
+</body></html>

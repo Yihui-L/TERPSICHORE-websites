@@ -1,0 +1,14 @@
+{
+  "source_version_commit": "e29943ef6e713d5138c6962407d4c7bc6ee5b3cf",
+  "upstream_tag": "1.2",
+  "case": "QAS3_fx_cur_bench_n1",
+  "returncode": 0,
+  "wall_seconds": 14.827941730618477,
+  "hashes": {
+    "tpr_ap.x": "986851cf9c3bf82185dc7b006dde7d62736c78ce1d8cab33812079e41df8c906",
+    "terpsichore_input": "b59a189874279c58b4397d353adf7ddccb16a47d3a6d5e4b74f2c7e6aea25a26",
+    "fort.18": "fb7e5cd2c812615f9cb481f1fb39e187f349f39e31f6e858b056725466caa906",
+    "official_output_excerpt.txt": "baf17c693637c08dca317b395ab915e1e51b81fb226c2864597b8e84e69a3acd"
+  },
+  "completed": true
+}

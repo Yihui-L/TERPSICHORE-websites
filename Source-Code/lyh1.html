@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>上游与 lyh1 集成 | TERPSICHORE</title><meta name="description" content="TERPSICHORE源码知识、wout2terps转换约定与官方算例同参数对比">
+<link rel="stylesheet" href="assets/book.css"><link rel="stylesheet" href="assets/terpsichore.css">
+<script defer src="assets/site.js"></script></head><body>
+<a class="book-skip" href="#book-reading">跳至正文</a>
+<aside class="book-rail"><div class="book-head"><a class="book-brand" href="../index.html"><span>TERPSICHORE<small>理想 MHD 稳定性手册</small></span></a>
+<form class="book-find" role="search" action="search.html"><input type="search" name="q" placeholder="搜索方程、参数或算例" aria-label="搜索全站" required></form></div>
+<nav class="book-toc" aria-label="全站目录"><section><h2><a href="physics.html">源码知识</a></h2><ul><li><a href="physics.html">物理模型与研究范围</a></li><li><a href="ipo.html">输入—处理—输出</a></li><li><a href="numerics.html">数值流程与迭代收敛</a></li><li><a href="parameters.html">输入参数与推荐设置</a></li><li><a href="results.html">输出文件与结果判读</a></li><li><a href="build.html">编译与运行环境</a></li><li><a href="source-map.html">源码导航与参考</a></li><li><a href="browse.html">源码浏览与下载</a></li></ul></section><section><h2><a href="lyh1.html">改动记录</a></h2><ul><li><a href="lyh1.html" aria-current="page">上游与 lyh1 集成</a></li><li><a href="wout2terps.html">wout2terps 转换合同</a></li><li><a href="validation.html">校验与历史经验</a></li></ul></section><section><h2><a href="../index.html#cases">算例</a></h2><ul><li><a href="../EX-NCSX-official/index.html">NCSX 官方教程对照</a></li><li><a href="../EX-QAS3-official/index.html">QAS3 官方回归</a></li></ul></section></nav></aside>
+<div class="book-pane"><div class="book-crumb"><a href="../index.html">TERPSICHORE 首页</a> / 上游与 lyh1 集成</div><main id="book-reading" class="book-document chapter" tabindex="-1"><h1 id="lyh1">lyh1 集成范围与版本改动</h1>
+<p><code>TERPSICHORE-lyh1</code> 是本仓库集成版本名，不是EPFL新的上游发布。它把原 <code>TERPSICHORE/</code> 与 <code>wout2terps/</code> 合在一个版本目录中，保留求解器 <code>srcs/</code>、<code>tests/</code>、<code>QAS3_fx_benchmark/</code> 和许可声明，并新增统一GCC构建入口与隔离回归检查。</p>
+<h2 id="_1">当前可核验改动</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>内容</th>
+<th>处理方式</th>
+<th>对物理计算的影响</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>目录</td>
+<td>求解器移到版本根，转换器移到版本内wout2terps/</td>
+<td>相对路径保持原有srcs/tests/benchmark关系</td>
+</tr>
+<tr>
+<td>原Fortran</td>
+<td>所有.f/.f90逐字节保留</td>
+<td>没有在本次集成改变方程或算法</td>
+</tr>
+<tr>
+<td>原组件Makefile</td>
+<td>原样保留，由统一入口覆盖编译参数</td>
+<td>采用GCC兼容选项与分开的求解器/转换器精度策略</td>
+</tr>
+<tr>
+<td>上游README</td>
+<td>改名README.upstream.md，内容不变</td>
+<td>保留上游安装、作者和引用记录</td>
+</tr>
+<tr>
+<td>新Makefile/测试</td>
+<td>根make构建两程序；make test运行隔离QAS3</td>
+<td>为同一源码提供可复现编译与回归入口</td>
+</tr>
+<tr>
+<td>Documents/</td>
+<td>保留原位置和三个原文件内容</td>
+<td>不在本次集成改写历史资料</td>
+</tr>
+</tbody>
+</table></div>
+<p>集成提交为 <code>e29943ef6e713d5138c6962407d4c7bc6ee5b3cf</code>，基线为 <code>3cd5fdaeca99b896259917849eee05ea9f68c2a5</code>。网页源码副本的最终来源提交以本站来源清单为准；README更新可以产生新的仓库提交，而Fortran内容不一定改变。</p>
+<h2 id="wout2terps">wout2terps 属于附加能力</h2>
+<p>该工具可一次命令读取现代VMEC NetCDF，写出 <code>fort.18</code> 和控制模板。本次集成没有重新实现该转换，也没有因为重新命名目录而获得新的独立准确性证明。网格、模式映射、单位归一化与校验细节见转换章节。</p>
+<h2 id="_2">既有能力与未增加的能力</h2>
+<p>当前版本并未增加GPU、OpenMP、MPI求解器或JAX路径；未把有限移位迭代变成完整谱扫描器；未自动选择最不稳定本征分支；未将真实线圈场引入伪真空。网站展示真实同参数算例对比，区别于新物理功能开发。</p>
+<p>原求解器遵循<a href="TERPSICHORE-lyh1/LICENSE">Apache 2.0许可证</a>，原NOTICE/贡献说明保留。转换器来自已有仓库，本次不对其另行推定新的许可授权。</p>
+<footer>源码基线：TERPSICHORE-lyh1 · <a href="SOURCE_VERSION.json">版本与文件校验清单</a> · <a href="https://github.com/Yihui-L/TERPSICHORE-websites">网站仓库</a></footer></main></div>
+<dialog id="image-dialog"><button type="button" id="close-image">关闭原图</button><img alt=""><p></p></dialog>
+</body></html>

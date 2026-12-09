@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>wout2terps 转换合同 | TERPSICHORE</title><meta name="description" content="TERPSICHORE源码知识、wout2terps转换约定与官方算例同参数对比">
+<link rel="stylesheet" href="assets/book.css"><link rel="stylesheet" href="assets/terpsichore.css">
+<script defer src="assets/site.js"></script></head><body>
+<a class="book-skip" href="#book-reading">跳至正文</a>
+<aside class="book-rail"><div class="book-head"><a class="book-brand" href="../index.html"><span>TERPSICHORE<small>理想 MHD 稳定性手册</small></span></a>
+<form class="book-find" role="search" action="search.html"><input type="search" name="q" placeholder="搜索方程、参数或算例" aria-label="搜索全站" required></form></div>
+<nav class="book-toc" aria-label="全站目录"><section><h2><a href="physics.html">源码知识</a></h2><ul><li><a href="physics.html">物理模型与研究范围</a></li><li><a href="ipo.html">输入—处理—输出</a></li><li><a href="numerics.html">数值流程与迭代收敛</a></li><li><a href="parameters.html">输入参数与推荐设置</a></li><li><a href="results.html">输出文件与结果判读</a></li><li><a href="build.html">编译与运行环境</a></li><li><a href="source-map.html">源码导航与参考</a></li><li><a href="browse.html">源码浏览与下载</a></li></ul></section><section><h2><a href="lyh1.html">改动记录</a></h2><ul><li><a href="lyh1.html">上游与 lyh1 集成</a></li><li><a href="wout2terps.html" aria-current="page">wout2terps 转换合同</a></li><li><a href="validation.html">校验与历史经验</a></li></ul></section><section><h2><a href="../index.html#cases">算例</a></h2><ul><li><a href="../EX-NCSX-official/index.html">NCSX 官方教程对照</a></li><li><a href="../EX-QAS3-official/index.html">QAS3 官方回归</a></li></ul></section></nav></aside>
+<div class="book-pane"><div class="book-crumb"><a href="../index.html">TERPSICHORE 首页</a> / wout2terps 转换合同</div><main id="book-reading" class="book-document chapter" tabindex="-1"><h1 id="wout2terps">wout2terps 的转换合同</h1>
+<p><code>wout2terps</code> 是独立Fortran命令，不调用pySTEL、LIBSTELL或TERPSICHORE库。主程序先读NetCDF，再写fort.18，最后生成控制模板；二进制以NetCDF-Fortran与GCC环境构建。<a href="browse.html?file=wout2terps/wout2terps.f90#L1282">主调用</a>。</p>
+<pre><code class="language-bash">wout2terps wout_case.nc --mode-n 1 --npertmax 2 --msmax 32
+</code></pre>
+<p>默认输出名为 <code>fort.18</code>、<code>terpsichore_input</code>。<code>--fort18</code>、<code>--input</code>、<code>--name</code>可覆盖路径/8字符标题。三个输入输出文件名必须不同；更复杂的路径别名/软链接关系不能仅由字符串比较保证，因此使用独立输出目录。<a href="browse.html?file=wout2terps/wout2terps.f90#L1283">文件名检查</a>。</p>
+<h2 id="_1">混合径向网格：转换器不做半到全插值</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>量</th>
+<th>wout布局</th>
+<th>写入fort.18</th>
+<th>当前求解器如何消费</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>rmnc / zmns</td>
+<td>全网格1:NS</td>
+<td>按(m,n)映射到Nyquist模式槽，数值不作径向插值</td>
+<td>EQINVM映射为内部0:NI，随后INTEXT计算几何半网格</td>
+</tr>
+<tr>
+<td>gmnc</td>
+<td>第1项轴占位，2:NS为有效半网格</td>
+<td>原样保留</td>
+<td>第J输入项映射到J−1内部项，1:NI保留有效半网格</td>
+</tr>
+<tr>
+<td>iotas / mass / pres / phips / vp</td>
+<td>第1项轴占位，2:NS为有效半网格</td>
+<td>保留排列；仅作规定单位/符号处理</td>
+<td>剖面明确读取J+1以构建NI=NS−1层</td>
+</tr>
+</tbody>
+</table></div>
+<p>因此 <code>fort.18</code> 不是统一的全网格文件。当前转换器明确 <code>gmnc_out=gmnc</code>、<code>vp_out=vp</code>，没有h2f/h2fmn。<a href="browse.html?file=wout2terps/wout2terps.f90#L453">写出赋值</a>。求解器 <a href="browse.html?file=srcs/tprgl0_block_ap.f#L664">J−1映射</a>、<a href="browse.html?file=srcs/tprgl0_block_ap.f#L799">剖面J+1</a> 和 <a href="browse.html?file=srcs/tprgl1_block_ap.f#L222">INTEXT调用</a> 是这个合同的消费侧依据。</p>
+<h2 id="_2">模式与相位</h2>
+<p>NetCDF的普通R/Z谱和Nyquist Jacobian谱可以有不同长度。转换器以完整 <code>(xm,xn)</code> 对逐项匹配普通谱到Nyquist表；没有R/Z模式的Nyquist槽补零，每个普通模式必须恰好命中一次。<a href="browse.html?file=wout2terps/wout2terps.f90#L461">模式匹配</a>。</p>
+<p><code>xn_nyq</code> 按NetCDF原始符号写出，不做n翻号。求解器明确使用 <code>cos(m*theta−n*zeta)</code> / <code>sin(m*theta−n*zeta)</code>。<a href="browse.html?file=wout2terps/wout2terps.f90#L522">写模式</a>、<a href="browse.html?file=srcs/tprgl1_block_ap.f#L59">求解器相位</a>。</p>
+<p>这里说的是相位前的减号与模式数组的有符号数配合；不能把“公式是减nζ”混同为“数组xn必须一律为负”。改符号必须同时改变对应坐标/系数约定，并通过几何重构证明等价，不能为了匹配一个本征值翻号。</p>
+<h2 id="_3">单位与附加量</h2>
+<p>剖面输出顺序是 <code>iotas, mass, pres*mu0, −phips, vp</code>，其中 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003BC;</mi><mn>0</mn></msub><mo>&#x0003D;</mo><mn>4</mn><mi>&#x003C0;</mi><mo>&#x000D7;</mo><msup><mn>10</mn><mrow><mo>&#x02212;</mo><mn>7</mn></mrow></msup></mrow></math>。几何行后写辅助各向同性数据：零谐波sigc=tauc=1，其余辅助谱为零。<a href="browse.html?file=wout2terps/wout2terps.f90#L515">辅助行</a>、<a href="browse.html?file=wout2terps/wout2terps.f90#L537">剖面写出</a>。这不能表示任意新增各向异性压力分布。</p>
+<p>header中 <code>MPNT=mnmax_nyq</code>、<code>NRHO=NS</code>、<code>ENM1=1/NFP</code>，保留读取器的旧字段语义；不要凭MPOL/NTOR字段猜测文件中实际Jacobian模数。</p>
+<h2 id="_4">控制模板哪些是推导，哪些是选择</h2>
+<p>Boozer表覆盖实际Nyquist范围，LSSL/LSSD计算模式和差组合；NSTA默认NFP。<code>--mode-n</code>和sidebands生成 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>n</mi><mo>&#x0003D;</mo><mi>&#x000B1;</mi><msub><mi>n</mi><mn>0</mn></msub><mo>&#x0002B;</mo><mi>j</mi><mspace width="0.167em" /><mrow><mi mathvariant="normal">N</mi><mi mathvariant="normal">F</mi><mi mathvariant="normal">P</mi></mrow></mrow></math> 的位移族，最大m由MSMAX决定。NJ/NK、IVAC、壁面与求解初值是生成器选择的起点，不是VMEC平衡的唯一属性。<a href="browse.html?file=wout2terps/wout2terps.f90#L946">模板计算</a>。</p>
+<p>特别是WCT目前取第二个普通R系数的轴值，这是具体实现的模板赋值，不能将其解释为从VMEC唯一确定的物理导体壁参数；用户必须按NOWALL模型核定壁面。<a href="browse.html?file=wout2terps/wout2terps.f90#L1028">WCT取值</a>、<a href="browse.html?file=wout2terps/wout2terps.f90#L1257">辅助函数</a>。</p>
+<h2 id="_5">支持范围</h2>
+<p>当前路径拒绝LASYM=T；要求NS≥3且≤997、Nyquist m≤36、|n|/NFP≤30，并检查变量秩/维数、有限数值、模式整数性与唯一性、轴占位、gmnc零模与vp关系。<a href="browse.html?file=wout2terps/wout2terps.f90#L219">读取与LASYM</a>、<a href="browse.html?file=wout2terps/wout2terps.f90#L583">范围和输入校验</a>。这些是当前格式和实现的范围，不代表VMEC本身只能用这些分辨率。</p>
+<footer>源码基线：TERPSICHORE-lyh1 · <a href="SOURCE_VERSION.json">版本与文件校验清单</a> · <a href="https://github.com/Yihui-L/TERPSICHORE-websites">网站仓库</a></footer></main></div>
+<dialog id="image-dialog"><button type="button" id="close-image">关闭原图</button><img alt=""><p></p></dialog>
+</body></html>

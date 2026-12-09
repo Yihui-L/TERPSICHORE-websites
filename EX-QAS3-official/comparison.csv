@@ -1,0 +1,13 @@
+quantity,reference,current_lyh1,absolute_difference,relative_difference
+plasma_volume_m3,83.16997,83.16997,0.0,0.0
+rayleigh_quotient,-4.87062e-05,-4.87062e-05,0.0,0.0
+normalization_eigenvalue,-4.87062e-05,-4.87062e-05,0.0,0.0
+wp,-9.94991e-05,-9.94991e-05,0.0,0.0
+wk,2.04284,2.04284,0.0,0.0
+wp_wk,-4.87061836e-05,-4.87061836e-05,0.0,0.0
+signed_growth,0.00831507674,0.00831507674,0.0,0.0
+iterations,6,6,0,0.0
+max_iterations,1500,1500,0,0.0
+nonconverged_x,0,0,0,
+nonconverged_y,0,0,0,
+total_cpu_seconds,24.18,14.81404,-9.36596,-0.38734325889164595

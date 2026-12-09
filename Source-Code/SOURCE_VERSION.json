@@ -1,0 +1,239 @@
+{
+  "source_repository": "https://github.com/Yihui-L/TERPSICHORE-docs",
+  "source_commit": "8eab93a1acad2d6cd76e553fd393a1119295068e",
+  "source_tree": "cacf2dd2f9c6a3eac58f8d4157af103f24d86df9",
+  "version": "TERPSICHORE-lyh1",
+  "files": [
+    {
+      "path": ".gitignore",
+      "sha256": "2e4f14653a3633fc93770f9757886886eb092f323b8f7265578b624ed28a4acc",
+      "bytes": 279
+    },
+    {
+      "path": "CLA_TERPSICHORE.md",
+      "sha256": "314ab3935b40fdf572ac75b57c6eb4a95f772b45e1c37fe2846f706e434d16d9",
+      "bytes": 6044
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "sha256": "03cf67618fe856de1fcfe89bee31b0b06bc5188123ab8a72941743053454b868",
+      "bytes": 2464
+    },
+    {
+      "path": "LICENSE",
+      "sha256": "df9582171f38f08b9d59ef505a7930dd82bd3cd31d603c36ca7f719543ef1fdd",
+      "bytes": 11359
+    },
+    {
+      "path": "Makefile",
+      "sha256": "72e821a8732a77eec682a01e6af0a461a08d0fc8f731ff571dedf6b6afdaf0e3",
+      "bytes": 772
+    },
+    {
+      "path": "NOTICE.md",
+      "sha256": "74a3e9c4c4569f371be8745efcafc3b944abf31f18452de140b980d7e20e3363",
+      "bytes": 952
+    },
+    {
+      "path": "QAS3_fx_benchmark/QAS3_fx_cur_bench_n1.data",
+      "sha256": "b59a189874279c58b4397d353adf7ddccb16a47d3a6d5e4b74f2c7e6aea25a26",
+      "bytes": 7089
+    },
+    {
+      "path": "QAS3_fx_benchmark/f6_QAS3_fx_cur75_bench_n1_m2n1",
+      "sha256": "b427815f356c5cbb34656c73d2a075dc0dd9cca944a169a32be8970736584098",
+      "bytes": 51440
+    },
+    {
+      "path": "QAS3_fx_benchmark/f6_QAS3_fx_cur_bench_n1_OS",
+      "sha256": "3dfd0f84963124634d657834a94d76ccd2edc319f88f0fdc290d6a80b7dd4dd0",
+      "bytes": 51265
+    },
+    {
+      "path": "QAS3_fx_benchmark/fort.18",
+      "sha256": "fb7e5cd2c812615f9cb481f1fb39e187f349f39e31f6e858b056725466caa906",
+      "bytes": 1241594
+    },
+    {
+      "path": "QAS3_fx_benchmark/input.QAS3_fx_cur75_bench",
+      "sha256": "18711459f9252f58f419588e98f26eb020ca27f983bab6594d6a84724504b12f",
+      "bytes": 1458
+    },
+    {
+      "path": "QAS3_fx_benchmark/run_terp.sh",
+      "sha256": "407f8af5f59c13b454380c9b18b96ff73bf3186e05c23b66028c69af758529d2",
+      "bytes": 763
+    },
+    {
+      "path": "QAS3_fx_benchmark/threed1.QAS3_fx_cur75_bench",
+      "sha256": "d725d9d4a26e6f11bc2a4de3b86e402d371ab7017715f8fa7f993e0476c47058",
+      "bytes": 38000
+    },
+    {
+      "path": "QAS3_fx_benchmark/wout_QAS3_fx_cur75_bench.txt",
+      "sha256": "a0c8e94557ce94bd63d4f3fb2e59aedceb2c09d6b8840b3fe2a4e31f4506d9e0",
+      "bytes": 1651803
+    },
+    {
+      "path": "README.md",
+      "sha256": "228b6b10242f306d5b4e578866577801adbeb23b97ea04bc04bf83f8f2d8371e",
+      "bytes": 5059
+    },
+    {
+      "path": "README.upstream.md",
+      "sha256": "86b402e756ef11f259702bebaf1ab78467de00ae71021f2d506a7208b4bb360f",
+      "bytes": 1058
+    },
+    {
+      "path": "README_tags",
+      "sha256": "e4011b19dddc518e869e4010aee22a847287aead362b9c954c2a0159aed605cf",
+      "bytes": 1059
+    },
+    {
+      "path": "VALIDATION.md",
+      "sha256": "16c2b64c83a02b8b2051743f33dc9869d6de70b63aa6b3419e8ae9605fef76b5",
+      "bytes": 2905
+    },
+    {
+      "path": "srcs/Makefile",
+      "sha256": "dcaaabf524efbe47ce923830857f49c2cdc9e46aee9c70fd1b4ed024f752d992",
+      "bytes": 3526
+    },
+    {
+      "path": "srcs/Makefile_vmecv92terps",
+      "sha256": "ef4f91c4d6429271dbb6ff271e040b1a6da9ad42a62c5f05678259e3f2071bd2",
+      "bytes": 1519
+    },
+    {
+      "path": "srcs/blas3rf90.f",
+      "sha256": "a7f86debdd680caed8df6d43411ea81bc9f379c995a6a68a703fddac2fcffc8d",
+      "bytes": 10316
+    },
+    {
+      "path": "srcs/functions90_it.f",
+      "sha256": "a0cb72befcc7d804f3bc223814607aa2a9c0884d2a5298960f1df6f62d55392f",
+      "bytes": 20631
+    },
+    {
+      "path": "srcs/materp_ap.f",
+      "sha256": "72ed3622c659b9746cdc936d9efa378fe1765524b30e200e55590491afbaafa2",
+      "bytes": 11635
+    },
+    {
+      "path": "srcs/mtasks_ap.f",
+      "sha256": "c489eaa71d330f14646ec505b601323e2d5edd51eea8349ead2f6f35bcff3652",
+      "bytes": 8709
+    },
+    {
+      "path": "srcs/pamera_block_24.f",
+      "sha256": "b83acfadc1d2b5511efcede3686f5180089a9aacb5cf12dcc7327d4b4a29e7df",
+      "bytes": 140992
+    },
+    {
+      "path": "srcs/tpr_modules_ap.f",
+      "sha256": "c56f43a5462e77be09cb43b2b48af76bc871e5cb44ae33f60e3c54def27c902f",
+      "bytes": 14065
+    },
+    {
+      "path": "srcs/tprgl0_block_ap.f",
+      "sha256": "ca3b7b4d8d48e0c1b9973d958e906ad7bc9ca4bc8f783f81c195d15ac2f25b71",
+      "bytes": 76256
+    },
+    {
+      "path": "srcs/tprgl1_block_ap.f",
+      "sha256": "b51fe085b5a47b834ccd7a66a2adbe735f01ce1b405a111a8ebe3a8d694391ea",
+      "bytes": 24196
+    },
+    {
+      "path": "srcs/tprgl2_block_ap.f",
+      "sha256": "604df797df5862c49e69b152ab5c4c4a3dd69f2cb55a44312e8fd5ba540f4490",
+      "bytes": 37027
+    },
+    {
+      "path": "srcs/tprgl3_block_ap.f",
+      "sha256": "204fc46aace968d8bd51e0594f09af2f94e61150937a699748652544be7763db",
+      "bytes": 21571
+    },
+    {
+      "path": "srcs/tprgl5_block_ap.f",
+      "sha256": "51ff8850da81956acc9a9d263048067b2b14eae6caf14e22746d968ded1eeb6c",
+      "bytes": 41398
+    },
+    {
+      "path": "srcs/vmec2terps.f",
+      "sha256": "9dc7d386dc4ba7c0b980d8c35dcf7ff422f2887b6310ba7ffd3ac2730dd5180a",
+      "bytes": 5703
+    },
+    {
+      "path": "srcs/vmecv92terps.f",
+      "sha256": "d702827368788f2d6472e43ffc49e90a85958af8cbdf43b7487b6fb93f587a50",
+      "bytes": 7317
+    },
+    {
+      "path": "tests/QAS3_fx_cur_bench_n1/QAS3_fx_cur_bench_n1.out_reference",
+      "sha256": "baf17c693637c08dca317b395ab915e1e51b81fb226c2864597b8e84e69a3acd",
+      "bytes": 51265
+    },
+    {
+      "path": "tests/QAS3_fx_cur_bench_n1/run_QAS3_fx_cur_bench_n1.sh",
+      "sha256": "b65b63b8e4a666ac100e6c29f6fc6ef0f722bab86db33c314cb48b250dd5e220",
+      "bytes": 1734
+    },
+    {
+      "path": "tests/check_lyh1_benchmark.py",
+      "sha256": "9205265d7caf96a2a90c38234dda6bab34db7317d5e8e160220b036bc39d7fa7",
+      "bytes": 2981
+    },
+    {
+      "path": "wout2terps/.gitignore",
+      "sha256": "83eb7a5359f9375db5ee2e2ef2be13444973c47230eab82cdfd7bb1e797ef76a",
+      "bytes": 22
+    },
+    {
+      "path": "wout2terps/FORT18_VALIDATION.md",
+      "sha256": "210252c41e70f1412b7ddb70a5fd6d120af1d53ee7a43c62929657dc0e0d9082",
+      "bytes": 7581
+    },
+    {
+      "path": "wout2terps/Makefile",
+      "sha256": "d7da20e3be537cc0479c59de114b384ef2039362f06b340c06fe7cf97fa7da2a",
+      "bytes": 718
+    },
+    {
+      "path": "wout2terps/README.md",
+      "sha256": "05c4b8fc656bbce5c1dc0766c6e5e1c6eccdc2c05132ed21ab6a68b6a86caf12",
+      "bytes": 8573
+    },
+    {
+      "path": "wout2terps/wout2terps.f90",
+      "sha256": "3f7c3842aca9003c6bc0703e6595b5543cd22a65134a0487df32820216bcfff8",
+      "bytes": 51543
+    }
+  ],
+  "documentation_sources": [
+    {
+      "repository_path": "Documents/FORT18_VALIDATION.md",
+      "sha256": "210252c41e70f1412b7ddb70a5fd6d120af1d53ee7a43c62929657dc0e0d9082",
+      "bytes": 7581,
+      "role": "historical-reference-reviewed-against-current-source",
+      "public_copy_path": null,
+      "version_basis": "Historical 2026-07-28 audit where dated; not a claim about current upstream HEAD."
+    },
+    {
+      "repository_path": "Documents/TERPSICHORE_input_and_result_analysis_guide_zh.md",
+      "sha256": "24148fc8f6209a49f77af924d4ed324a6aecd1020dc9d9a268e8567326cc4d9e",
+      "bytes": 44329,
+      "role": "historical-reference-reviewed-against-current-source",
+      "public_copy_path": null,
+      "version_basis": "Historical 2026-07-28 audit where dated; not a claim about current upstream HEAD."
+    },
+    {
+      "repository_path": "Documents/wout2terps_pySTEL_TERPSICHORE12_accuracy_validation_zh.md",
+      "sha256": "6bccf0ae00f471b6f18b29cede69e8757fa1651d318a654c6de626cf76451724",
+      "bytes": 14694,
+      "role": "historical-reference-reviewed-against-current-source",
+      "public_copy_path": null,
+      "version_basis": "Historical 2026-07-28 audit where dated; not a claim about current upstream HEAD."
+    }
+  ]
+}

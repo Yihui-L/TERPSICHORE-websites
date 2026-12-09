@@ -1,0 +1,40 @@
+{
+  "source_version_commit": "e29943ef6e713d5138c6962407d4c7bc6ee5b3cf",
+  "hashes": {
+    "wout_ncsx_c09r00_fixed.nc": "1005d81729366118ed51926c51b99b08bea21cfa77bb6f2874774632fb0a1e99",
+    "wout2terps": "5cd019a8971a462984a37e3daf4bb4c80e89fd35b607381db99669ee89a8d24a",
+    "tpr_ap.x": "986851cf9c3bf82185dc7b006dde7d62736c78ce1d8cab33812079e41df8c906",
+    "terpsichore_input": "c022fef516d4dcb4a27a910e7beee1576bfe5b3b0f2681cbce78cea08dca196a",
+    "fort.18": "adc44fad131f98ddef0052e055655cbc2be2f2f7a62442de1b0eb2acd0b2f834"
+  },
+  "started_utc": "2026-12-09T05:19:31Z",
+  "commands": [
+    {
+      "stage": "conversion",
+      "args": [
+        "wout2terps",
+        "wout_ncsx_c09r00_fixed.nc",
+        "--mode-n",
+        "1",
+        "--npertmax",
+        "2",
+        "--msmax",
+        "32",
+        "--input",
+        "converter_template"
+      ],
+      "returncode": 0,
+      "wall_seconds": 0.07387752085924149
+    },
+    {
+      "stage": "solver",
+      "args": [
+        "tpr_ap.x"
+      ],
+      "returncode": 0,
+      "wall_seconds": 248.29679679125547
+    }
+  ],
+  "completed": true,
+  "finished_utc": "2026-12-09T05:23:39Z"
+}

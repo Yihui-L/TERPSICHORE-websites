@@ -1,0 +1,117 @@
+{
+  "case": "EX-NCSX-official",
+  "source_version_commit": "e29943ef6e713d5138c6962407d4c7bc6ee5b3cf",
+  "canonical_raw_remote_directory": "LYH-TERPSICHORE/website_benchmarks_20261209/NCSX-official",
+  "publication_is_selected_copy": true,
+  "raw_outputs_preserved_remotely": true,
+  "files": {
+    "LICENSE_STELLOPT.txt": {
+      "bytes": 1104,
+      "sha256": "5302aead7e5bb5327d638f4c4aa9309d0d2da9f5c3eafde5d8f3b0f6cf94d818"
+    },
+    "README.md": {
+      "bytes": 7186,
+      "sha256": "83ed8b8194d76a7e58afa9557ac0993f1332b0e557d04d206eaa886a6dcd4664"
+    },
+    "analyze_benchmarks.py": {
+      "bytes": 7617,
+      "sha256": "a5ebee13d8498dc28e5dcbb467bea03d538d19bef00e53d8d3f61b1f8c5349bb"
+    },
+    "case.json": {
+      "bytes": 997,
+      "sha256": "c7875c1925eec07ff49ebc7de2a451cba73ecc8fc0bd8f6cc40f2013128e5223"
+    },
+    "case_parameters.json": {
+      "bytes": 430,
+      "sha256": "f4de962acd9a6286e440c5ba70362ffc4232b39cc215084d9a30225cf1aa5513"
+    },
+    "comparison.csv": {
+      "bytes": 825,
+      "sha256": "7ec62899ffb9d6a81a71e80cdef0bbdc4c3a42f6132c580f5dcebdd74a2e7b7f"
+    },
+    "comparison.json": {
+      "bytes": 4242,
+      "sha256": "4ae007e4f355435c20b3dfea3d39abdb039e961a3ebd6fa5867b6090ddcd0740"
+    },
+    "conversion.log": {
+      "bytes": 832,
+      "sha256": "c408b67441f9cd4be154c1fb1c0c683513eeece3df613bb70c759e9a744b0263"
+    },
+    "converter_template": {
+      "bytes": 6321,
+      "sha256": "23b874faa921dc7876663068b01998d3389e9a161ca3434e7421d6c84fe13356"
+    },
+    "diagnostics.json": {
+      "bytes": 76710,
+      "sha256": "bd432ed1be418821081c667802287cdf5654f199891214d2399902eb80784f1e"
+    },
+    "figures/harmonics.png": {
+      "bytes": 85278,
+      "sha256": "5cbc2862e850ddd446c5bd938c61fdbe317ca5a68e974466e88eddb4664e91e3"
+    },
+    "figures/harmonics.svg": {
+      "bytes": 56568,
+      "sha256": "83bad34945dddc393562c4c5ddaec685e2fde64896a4152c97d7e993d61255a6"
+    },
+    "figures/radial_structure.png": {
+      "bytes": 308733,
+      "sha256": "d008dafca6e7f4ebd137ed70beea3c9502d2e4c82315dadeb91720ead32f0d75"
+    },
+    "figures/radial_structure.svg": {
+      "bytes": 146025,
+      "sha256": "ee47eeb1c679d64cd8e34b6c038c240f239a85c9d7d71a9e8149835deeeacc65"
+    },
+    "figures/reference_comparison.png": {
+      "bytes": 156871,
+      "sha256": "61ef052cf7488a419ce8a7010c2416d3e4526c3b7214505e22a85564ebba6f46"
+    },
+    "figures/reference_comparison.svg": {
+      "bytes": 81601,
+      "sha256": "3fa10fa44a607417e1a38ddab982db76d874b67df1858efbac16574ab6886933"
+    },
+    "fort.18": {
+      "bytes": 1361608,
+      "sha256": "adc44fad131f98ddef0052e055655cbc2be2f2f7a62442de1b0eb2acd0b2f834"
+    },
+    "input_provenance.json": {
+      "bytes": 1224,
+      "sha256": "4d01994e706201b71bbd948c07f2e10cc8ddff17a1fb49e2e14c1c7e35dc5769"
+    },
+    "official_output_excerpt.txt": {
+      "bytes": 56653,
+      "sha256": "be070f3ef317eaae8e3580707989b8b8ea39db049a33c9f36bddcff283be18a4"
+    },
+    "plot_benchmarks.py": {
+      "bytes": 6093,
+      "sha256": "053e396f89a1cf9c8d9f6642477c44d381d94173f1796f2998c3a96653694506"
+    },
+    "prepare_ncsx.py": {
+      "bytes": 2457,
+      "sha256": "c541bc522c22a815b1df24aef3e53fe78249d397f4873bd466bba6d36ae4dac2"
+    },
+    "reproduce.py": {
+      "bytes": 2792,
+      "sha256": "27f021165a0646d5c1b7a7bb7b9896a8a67d43e43b34d8b0792b03faf7816a1a"
+    },
+    "run_metadata.json": {
+      "bytes": 1149,
+      "sha256": "d260f7ad36804f3fecee3794c4e5244450177cdab10ff189efb2b912956dd210"
+    },
+    "solver.log": {
+      "bytes": 42880,
+      "sha256": "91b68ca4fb89289c892e1e6cc261bc7290cc192cd596dfc5e186133d09f57fd1"
+    },
+    "terpsichore_input": {
+      "bytes": 6328,
+      "sha256": "c022fef516d4dcb4a27a910e7beee1576bfe5b3b0f2681cbce78cea08dca196a"
+    },
+    "terpsichore_input.official": {
+      "bytes": 6226,
+      "sha256": "6465b82d824d093265ee0a41a03bf1a209d853a68c4505adf4236668cd06f5d5"
+    },
+    "wout_ncsx_c09r00_fixed.nc": {
+      "bytes": 564176,
+      "sha256": "1005d81729366118ed51926c51b99b08bea21cfa77bb6f2874774632fb0a1e99"
+    }
+  }
+}

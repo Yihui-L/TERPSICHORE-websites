@@ -1,0 +1,10 @@
+{
+  "title": "QAS3 官方回归",
+  "summary": "原样使用EPFL随附输入和fort.18，当前GCC计算的本征值、能量比、增长率和体积与官方参考在输出精度上一致。",
+  "content": "README.md",
+  "figures": [
+    {"path": "figures/reference_comparison.png", "title": "官方参考与当前回归结果", "caption": "QAS3主要标量在输出精度上一致。原始输入和fort.18均未改；该项覆盖求解器，不覆盖NetCDF转换。"},
+    {"path": "figures/radial_structure.png", "title": "径向诊断与本征向量", "caption": "横轴为原生磁通坐标s，XI/ETA分别在面板内使用统一因子显示；q与Mercier曲线保留原生定义。"},
+    {"path": "figures/harmonics.png", "title": "当前回归向量的谐波构成", "caption": "主要Fourier分量的XIMAX和ETAMAX；同一向量中的谐波不能作为独立本征模判断。"}
+  ]
+}

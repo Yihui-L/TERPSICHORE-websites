@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>数值流程与迭代收敛 | TERPSICHORE</title><meta name="description" content="TERPSICHORE源码知识、wout2terps转换约定与官方算例同参数对比">
+<link rel="stylesheet" href="assets/book.css"><link rel="stylesheet" href="assets/terpsichore.css">
+<script defer src="assets/site.js"></script></head><body>
+<a class="book-skip" href="#book-reading">跳至正文</a>
+<aside class="book-rail"><div class="book-head"><a class="book-brand" href="../index.html"><span>TERPSICHORE<small>理想 MHD 稳定性手册</small></span></a>
+<form class="book-find" role="search" action="search.html"><input type="search" name="q" placeholder="搜索方程、参数或算例" aria-label="搜索全站" required></form></div>
+<nav class="book-toc" aria-label="全站目录"><section><h2><a href="physics.html">源码知识</a></h2><ul><li><a href="physics.html">物理模型与研究范围</a></li><li><a href="ipo.html">输入—处理—输出</a></li><li><a href="numerics.html" aria-current="page">数值流程与迭代收敛</a></li><li><a href="parameters.html">输入参数与推荐设置</a></li><li><a href="results.html">输出文件与结果判读</a></li><li><a href="build.html">编译与运行环境</a></li><li><a href="source-map.html">源码导航与参考</a></li><li><a href="browse.html">源码浏览与下载</a></li></ul></section><section><h2><a href="lyh1.html">改动记录</a></h2><ul><li><a href="lyh1.html">上游与 lyh1 集成</a></li><li><a href="wout2terps.html">wout2terps 转换合同</a></li><li><a href="validation.html">校验与历史经验</a></li></ul></section><section><h2><a href="../index.html#cases">算例</a></h2><ul><li><a href="../EX-NCSX-official/index.html">NCSX 官方教程对照</a></li><li><a href="../EX-QAS3-official/index.html">QAS3 官方回归</a></li></ul></section></nav></aside>
+<div class="book-pane"><div class="book-crumb"><a href="../index.html">TERPSICHORE 首页</a> / 数值流程与迭代收敛</div><main id="book-reading" class="book-document chapter" tabindex="-1"><h1 id="_1">数值流程与迭代收敛</h1>
+<p>角向用 Fourier 表示，径向用有限混合元。首先把背景几何与有关平衡量转换到 Boozer 坐标并计算度规，再对各谐波耦合进行角向积分。离散后得到按径向分块的广义本征矩阵；程序利用块结构分解而非把每一步视作新的平衡计算。<a href="browse.html?file=srcs/materp_ap.f#L20">主程序方法注释</a>、<a href="browse.html?file=srcs/tprgl0_block_ap.f#L1611">矩阵组装</a>。</p>
+<h2 id="_2">带移位的逆向量迭代</h2>
+<p>输入 AL0 是谱移位。程序处理</p>
+<div class="equation"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mo stretchy="false">&#x00028;</mo><mi>A</mi><mo>&#x02212;</mo><mtext mathvariant="monospace">AL0</mtext><mspace width="0.167em" /><mi>B</mi><mo stretchy="false">&#x00029;</mo><mi>x</mi><mo>&#x0003D;</mo><mo stretchy="false">&#x00028;</mo><mi>&#x003BB;</mi><mo>&#x02212;</mo><mtext mathvariant="monospace">AL0</mtext><mo stretchy="false">&#x00029;</mo><mi>B</mi><mi>x</mi><mo>&#x0002E;</mo></mrow></math></div>
+
+<p>迭代可概括为：从当前向量构造 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>B</mi><msub><mi>x</mi><mi>k</mi></msub></mrow></math>，求解移位系统，再归一化得到下一向量。理想条件下逆算子的因子 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1</mn><mo>&#x0002F;</mo><mo stretchy="false">&#x00028;</mo><mi>&#x003BB;</mi><mo>&#x02212;</mo><mtext mathvariant="monospace">AL0</mtext><mo stretchy="false">&#x00029;</mo></mrow></math> 放大靠近移位的分支；因此一次 <code>NEV=1</code> 不保证找到整个模族最负的本征值。<a href="browse.html?file=srcs/pamera_block_24.f#L178">PAMERA 说明</a>、<a href="browse.html?file=srcs/pamera_block_24.f#L579">实际循环</a>。</p>
+<h2 id="_3">当前程序“收敛”的精确定义</h2>
+<p>STPFWD 先把 X/Y 合在一起作欧氏范数归一化，再分别检查每个分量的绝对幅值变化。源码形式为</p>
+<div class="equation"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mo stretchy="true" fence="true" minsize="1.2em" maxsize="1.2em">|</mo><mspace width="0.167em" /><mo stretchy="false">&#x0007C;</mo><msub><mi>X</mi><mrow><mi>k</mi><mo>&#x02212;</mo><mn>1</mn><mo>&#x0002C;</mo><mi>j</mi></mrow></msub><mo stretchy="false">&#x0007C;</mo><mo>&#x02212;</mo><mo stretchy="false">&#x0007C;</mo><msub><mi>X</mi><mrow><mi>k</mi><mo>&#x0002C;</mo><mi>j</mi></mrow></msub><mo stretchy="false">&#x0007C;</mo><mspace width="0.167em" /><mo stretchy="true" fence="true" minsize="1.2em" maxsize="1.2em">|</mo><mo>&#x02264;</mo><mtext mathvariant="monospace">EPSPAM</mtext><mo>&#x0002C;</mo></mrow></math></div>
+
+<p>Y 同理。超过阈值的分量数分别累计为 NXCOMP、NYCOMP；两者都为零时退出迭代。<a href="browse.html?file=srcs/pamera_block_24.f#L2281">归一化与分量判断</a>、<a href="browse.html?file=srcs/pamera_block_24.f#L655">退出条件</a>。</p>
+<p>所以 EPSPAM 不是当前实现中严格的相对本征值残差阈值。它也不是网格收敛条件。即使未收敛分量都是零，也应比较 Rayleigh quotient、normalization eigenvalue、最终 WP/WK，收紧 EPSPAM，并在不同模谱/网格上跟踪同一分支。</p>
+<h2 id="_4">三层检查</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>层次</th>
+<th>改变或核对什么</th>
+<th>通过后说明什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>单次代数求解</td>
+<td>X/Y 未收敛数、三种本征值估计、有限数值、退出码</td>
+<td>对当前有限维矩阵得到可信本征对</td>
+</tr>
+<tr>
+<td>离散化</td>
+<td>NI、NJ/NK、Boozer 与位移谱、IVAC</td>
+<td>目标分支对这些分辨率变化不敏感</td>
+</tr>
+<tr>
+<td>模型/物理</td>
+<td>固定/自由边界、壁距、MODELK、DELTAJP、电流/压力构造</td>
+<td>结果对模型选择的适用范围已明确</td>
+</tr>
+</tbody>
+</table></div>
+<p>把第三层的变化当作“误差”并调到文献数值，会改变所求物理问题；应逐项记录。</p>
+<h2 id="_5">移位惯性计数</h2>
+<p>负主元计数基于 Sylvester 惯性定理，计数对象是在给定 AL0 下分解的移位矩阵。因此 <code>NUMBER OF NEGATIVE EIGENVALUES=0</code> 并不总等于“原问题没有负本征值”。例如 AL0 比某个负本征值更负时，仍可能得到零个更低本征值。<a href="browse.html?file=srcs/pamera_block_24.f#L184">移位定义</a>、<a href="browse.html?file=srcs/pamera_block_24.f#L575">计数汇总</a>。</p>
+<h2 id="_6">多分支搜索</h2>
+<p>推荐先固定物理与离散参数，用 <code>NEV=1</code> 做多个独立 AL0，再对得到的解比较主导 (m,n)、径向形状和归一化后重叠。<code>NEV&gt;1</code> 的当前实现把下一次 AL0 更新成 <code>0.95*max(AL0,ALAM)</code>，且会 rewind 若干输出文件；它不是通用的完整谱枚举器。<a href="browse.html?file=srcs/mtasks_ap.f#L236">后续移位</a>。</p>
+<p>近零正负号若随着网格、容差或分支识别改变，必须保留“近临界、尚未收敛”的结论，不能仅凭一次运行宣布稳定。</p>
+<footer>源码基线：TERPSICHORE-lyh1 · <a href="SOURCE_VERSION.json">版本与文件校验清单</a> · <a href="https://github.com/Yihui-L/TERPSICHORE-websites">网站仓库</a></footer></main></div>
+<dialog id="image-dialog"><button type="button" id="close-image">关闭原图</button><img alt=""><p></p></dialog>
+</body></html>

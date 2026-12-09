@@ -1,0 +1,89 @@
+{
+  "case": "EX-QAS3-official",
+  "source_version_commit": "e29943ef6e713d5138c6962407d4c7bc6ee5b3cf",
+  "canonical_raw_remote_directory": "LYH-TERPSICHORE/website_benchmarks_20261209/QAS3-official",
+  "publication_is_selected_copy": true,
+  "raw_outputs_preserved_remotely": true,
+  "files": {
+    "README.md": {
+      "bytes": 4574,
+      "sha256": "0a4787924cc79801197e7707ac40a9430c8bdc5642211548164049f8c3054ad3"
+    },
+    "analyze_benchmarks.py": {
+      "bytes": 7617,
+      "sha256": "a5ebee13d8498dc28e5dcbb467bea03d538d19bef00e53d8d3f61b1f8c5349bb"
+    },
+    "case.json": {
+      "bytes": 896,
+      "sha256": "08941a9fd0e10deda5097b142c46c126ddd6a02e5696d258525847917bcbb85c"
+    },
+    "case_parameters.json": {
+      "bytes": 213,
+      "sha256": "dbae6fc02219e0bb94a5590017ecbe6b30f5763cc7b4a123225b8fdc76af6aa1"
+    },
+    "comparison.csv": {
+      "bytes": 558,
+      "sha256": "d0fccdb89c0c1ad85a72e39a3fe54ccc1f7969ca9a7d3d02d6a0c8a95d17483c"
+    },
+    "comparison.json": {
+      "bytes": 3841,
+      "sha256": "77fa0f5f69dace724c6419c450a76a0b414e1f7f83015d48cff428ebcf77b8ef"
+    },
+    "diagnostics.json": {
+      "bytes": 89422,
+      "sha256": "24bd7133249d08469c331e5958a950d023937eb17d1ddb067a86ed67ca382017"
+    },
+    "figures/harmonics.png": {
+      "bytes": 84607,
+      "sha256": "812920ca11a7d57c384b892fc1fcb52126fa6175a09ef270c55ba809fbaca901"
+    },
+    "figures/harmonics.svg": {
+      "bytes": 56195,
+      "sha256": "58712d448df3540afe57e90f529f6e12ac1087396b129dc070c029c65afb191e"
+    },
+    "figures/radial_structure.png": {
+      "bytes": 320740,
+      "sha256": "2e28772748c28e1865057a05b5bbc8c8815edf2a1f5b76bdcbd11a48bd85a3bf"
+    },
+    "figures/radial_structure.svg": {
+      "bytes": 150094,
+      "sha256": "26ee63533341479dced1e2bff41e288244d4d58441aab03a9cb3ed285420452f"
+    },
+    "figures/reference_comparison.png": {
+      "bytes": 135306,
+      "sha256": "2b76d0c7c914eea3cae3457ea2dbe3ce0bb3216f85a9169c47c1cbd954674307"
+    },
+    "figures/reference_comparison.svg": {
+      "bytes": 72292,
+      "sha256": "95db734c97ae768186e443ad8f9154079a8935a9d0cec7488570583cc6cf01ec"
+    },
+    "fort.18": {
+      "bytes": 1241594,
+      "sha256": "fb7e5cd2c812615f9cb481f1fb39e187f349f39e31f6e858b056725466caa906"
+    },
+    "official_output_excerpt.txt": {
+      "bytes": 51265,
+      "sha256": "baf17c693637c08dca317b395ab915e1e51b81fb226c2864597b8e84e69a3acd"
+    },
+    "plot_benchmarks.py": {
+      "bytes": 6093,
+      "sha256": "053e396f89a1cf9c8d9f6642477c44d381d94173f1796f2998c3a96653694506"
+    },
+    "reproduce.py": {
+      "bytes": 2792,
+      "sha256": "27f021165a0646d5c1b7a7bb7b9896a8a67d43e43b34d8b0792b03faf7816a1a"
+    },
+    "run_metadata.json": {
+      "bytes": 592,
+      "sha256": "d0e87a2c3cd97bf88a7cd389d218baa6f6734226497d7ec991f6d78ad574ae1f"
+    },
+    "solver.log": {
+      "bytes": 51341,
+      "sha256": "37df86bb52d43be22d201bf3680d39b0d791d6607b35b578dc84109e4e3234ec"
+    },
+    "terpsichore_input": {
+      "bytes": 7089,
+      "sha256": "b59a189874279c58b4397d353adf7ddccb16a47d3a6d5e4b74f2c7e6aea25a26"
+    }
+  }
+}

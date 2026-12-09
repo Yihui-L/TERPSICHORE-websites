@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>编译与运行环境 | TERPSICHORE</title><meta name="description" content="TERPSICHORE源码知识、wout2terps转换约定与官方算例同参数对比">
+<link rel="stylesheet" href="assets/book.css"><link rel="stylesheet" href="assets/terpsichore.css">
+<script defer src="assets/site.js"></script></head><body>
+<a class="book-skip" href="#book-reading">跳至正文</a>
+<aside class="book-rail"><div class="book-head"><a class="book-brand" href="../index.html"><span>TERPSICHORE<small>理想 MHD 稳定性手册</small></span></a>
+<form class="book-find" role="search" action="search.html"><input type="search" name="q" placeholder="搜索方程、参数或算例" aria-label="搜索全站" required></form></div>
+<nav class="book-toc" aria-label="全站目录"><section><h2><a href="physics.html">源码知识</a></h2><ul><li><a href="physics.html">物理模型与研究范围</a></li><li><a href="ipo.html">输入—处理—输出</a></li><li><a href="numerics.html">数值流程与迭代收敛</a></li><li><a href="parameters.html">输入参数与推荐设置</a></li><li><a href="results.html">输出文件与结果判读</a></li><li><a href="build.html" aria-current="page">编译与运行环境</a></li><li><a href="source-map.html">源码导航与参考</a></li><li><a href="browse.html">源码浏览与下载</a></li></ul></section><section><h2><a href="lyh1.html">改动记录</a></h2><ul><li><a href="lyh1.html">上游与 lyh1 集成</a></li><li><a href="wout2terps.html">wout2terps 转换合同</a></li><li><a href="validation.html">校验与历史经验</a></li></ul></section><section><h2><a href="../index.html#cases">算例</a></h2><ul><li><a href="../EX-NCSX-official/index.html">NCSX 官方教程对照</a></li><li><a href="../EX-QAS3-official/index.html">QAS3 官方回归</a></li></ul></section></nav></aside>
+<div class="book-pane"><div class="book-crumb"><a href="../index.html">TERPSICHORE 首页</a> / 编译与运行环境</div><main id="book-reading" class="book-document chapter" tabindex="-1"><h1 id="_1">编译、运行与并行边界</h1>
+<p><code>TERPSICHORE-lyh1/Makefile</code> 是集成入口，分别构建 <code>srcs/tpr_ap.x</code> 与 <code>wout2terps/wout2terps</code>。它保留原组件 Makefile，通过命令行覆盖提供跨环境配置。<a href="browse.html?file=Makefile#L1">统一Makefile</a>。</p>
+<pre><code class="language-bash">cd TERPSICHORE-lyh1
+make
+make test
+</code></pre>
+<p>默认FC=gfortran。转换器依赖GCC兼容的NetCDF-Fortran，通过当前 <code>nf-config --fflags/--flibs</code> 获取参数。集群的NetCDF若由GCC/OpenMPI构建，可令 <code>make FC=mpif90</code>，但应确认wrapper背后的实际编译器和库一致；wrapper名字不是物理计算已并行的证据。</p>
+<pre><code class="language-bash">make FC=/path/to/gfortran NF_CONFIG=/path/to/netcdf-fortran/bin/nf-config
+# 或显式覆盖
+make FC=mpif90 \
+  NETCDF_FFLAGS='-I/netcdf-fortran/include -I/netcdf-c/include' \
+  NETCDF_LIBS='-L/netcdf-fortran/lib -lnetcdff -L/netcdf-c/lib -lnetcdf'
+</code></pre>
+<h2 id="_2">两种精度策略不能混用</h2>
+<p>求解器的传统 <code>real</code> 声明依靠 <code>-fdefault-real-8</code> 获得本版本要求的精度；转换器显式使用 <code>real(real64)</code>，单独用 <code>-O2 -std=f2008 -fimplicit-none</code>。统一入口没有把求解器精度选项传给转换器。GCC&gt;=10 的历史实参接口兼容选项 <code>-fallow-argument-mismatch</code> 仅用于旧求解器。它允许已有接口编译，不是任意参数传递正确性的证明。</p>
+<p>更换编译器、NetCDF或选项后先 <code>make clean</code>，避免混入Intel/GCC不兼容的 <code>.o/.mod</code>。原转换器子目录Makefile含先前集群绝对路径；优先使用版本根入口，直接进入子目录则须自行覆盖变量。</p>
+<h2 id="cpu">当前执行仍是CPU串行</h2>
+<p>公开源码保留历史多任务名称与注释，但当前FOURIN将 <code>npr=1,nprocs=1</code>，原多任务循环已注释，集成入口没有加入MPI、OpenMP、GPU或JAX路径。<a href="browse.html?file=srcs/tprgl5_block_ap.f#L513">FOURIN</a>、<a href="browse.html?file=srcs/tprgl0_block_ap.f#L1608">MTASKA</a>。<code>NPROCS</code> 保持1；不要对这个二进制用 <code>mpirun -np N</code> 来期待分布式求解，否则可能是多个程序争写同一组fort文件。</p>
+<p>统一构建强制求解器子make使用 <code>-j1</code>，目的是遵守原有模块编译顺序；这说的是编译过程，不是新增的运行加速。未来加速应保持能量二次型、边界条件与原始网格语义，并按同一benchmark比较谱、分支与误差。</p>
+<h2 id="_3">当前验收能力</h2>
+<p><code>make test</code> 在隔离目录运行随附QAS3 fort.18/control，检查退出码、有限数值、未收敛分量和五个标量。它验证求解器回归，不能覆盖NetCDF转换器所有边界。编译时现有转换器的 <code>make_case_name</code> 可能出现GCC/LTO字符串告警；集成版本记录它但未修改该实现。<a href="TERPSICHORE-lyh1/VALIDATION.md">集成验证记录</a>。</p>
+<p>最新两个源码副本的哈希对应关系见网站来源清单。每个算例的计算环境和结果放在各自算例目录，而不是写入通用源码说明。</p>
+<footer>源码基线：TERPSICHORE-lyh1 · <a href="SOURCE_VERSION.json">版本与文件校验清单</a> · <a href="https://github.com/Yihui-L/TERPSICHORE-websites">网站仓库</a></footer></main></div>
+<dialog id="image-dialog"><button type="button" id="close-image">关闭原图</button><img alt=""><p></p></dialog>
+</body></html>

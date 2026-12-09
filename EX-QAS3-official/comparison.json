@@ -1,0 +1,133 @@
+{
+  "case": "QAS3",
+  "reference": {
+    "plasma_volume_m3": 83.16997,
+    "rayleigh_quotient": -4.87062e-05,
+    "normalization_eigenvalue": -4.87062e-05,
+    "wp": -9.94991e-05,
+    "wk": 2.04284,
+    "wp_wk": -4.87061836e-05,
+    "signed_growth": 0.00831507674,
+    "iterations": 6,
+    "max_iterations": 1500,
+    "nonconverged_x": 0,
+    "nonconverged_y": 0,
+    "total_cpu_seconds": 24.18,
+    "component_iteration_converged": true,
+    "rayleigh_vs_energy_relative_difference": 3.3671289320254724e-07,
+    "normalization_vs_energy_relative_difference": 3.3671289320254724e-07,
+    "eigenvalue_estimates_consistent_at_rtol_1e_minus4": true
+  },
+  "current": {
+    "plasma_volume_m3": 83.16997,
+    "rayleigh_quotient": -4.87062e-05,
+    "normalization_eigenvalue": -4.87062e-05,
+    "wp": -9.94991e-05,
+    "wk": 2.04284,
+    "wp_wk": -4.87061836e-05,
+    "signed_growth": 0.00831507674,
+    "iterations": 6,
+    "max_iterations": 1500,
+    "nonconverged_x": 0,
+    "nonconverged_y": 0,
+    "total_cpu_seconds": 14.81404,
+    "component_iteration_converged": true,
+    "rayleigh_vs_energy_relative_difference": 3.3671289320254724e-07,
+    "normalization_vs_energy_relative_difference": 3.3671289320254724e-07,
+    "eigenvalue_estimates_consistent_at_rtol_1e_minus4": true
+  },
+  "comparison": [
+    {
+      "quantity": "plasma_volume_m3",
+      "reference": 83.16997,
+      "current_lyh1": 83.16997,
+      "absolute_difference": 0.0,
+      "relative_difference": 0.0
+    },
+    {
+      "quantity": "rayleigh_quotient",
+      "reference": -4.87062e-05,
+      "current_lyh1": -4.87062e-05,
+      "absolute_difference": 0.0,
+      "relative_difference": 0.0
+    },
+    {
+      "quantity": "normalization_eigenvalue",
+      "reference": -4.87062e-05,
+      "current_lyh1": -4.87062e-05,
+      "absolute_difference": 0.0,
+      "relative_difference": 0.0
+    },
+    {
+      "quantity": "wp",
+      "reference": -9.94991e-05,
+      "current_lyh1": -9.94991e-05,
+      "absolute_difference": 0.0,
+      "relative_difference": 0.0
+    },
+    {
+      "quantity": "wk",
+      "reference": 2.04284,
+      "current_lyh1": 2.04284,
+      "absolute_difference": 0.0,
+      "relative_difference": 0.0
+    },
+    {
+      "quantity": "wp_wk",
+      "reference": -4.87061836e-05,
+      "current_lyh1": -4.87061836e-05,
+      "absolute_difference": 0.0,
+      "relative_difference": 0.0
+    },
+    {
+      "quantity": "signed_growth",
+      "reference": 0.00831507674,
+      "current_lyh1": 0.00831507674,
+      "absolute_difference": 0.0,
+      "relative_difference": 0.0
+    },
+    {
+      "quantity": "iterations",
+      "reference": 6,
+      "current_lyh1": 6,
+      "absolute_difference": 0,
+      "relative_difference": 0.0
+    },
+    {
+      "quantity": "max_iterations",
+      "reference": 1500,
+      "current_lyh1": 1500,
+      "absolute_difference": 0,
+      "relative_difference": 0.0
+    },
+    {
+      "quantity": "nonconverged_x",
+      "reference": 0,
+      "current_lyh1": 0,
+      "absolute_difference": 0,
+      "relative_difference": null
+    },
+    {
+      "quantity": "nonconverged_y",
+      "reference": 0,
+      "current_lyh1": 0,
+      "absolute_difference": 0,
+      "relative_difference": null
+    },
+    {
+      "quantity": "total_cpu_seconds",
+      "reference": 24.18,
+      "current_lyh1": 14.81404,
+      "absolute_difference": -9.36596,
+      "relative_difference": -0.38734325889164595
+    }
+  ],
+  "comparison_status": "reproduced at printed precision",
+  "eigenpair_validation_status": "upstream reference reproduced at printed precision",
+  "source_commit": "EPFL supplied reference",
+  "same_control_parameters": true,
+  "diagnostic_notes": [
+    "EPFL supplied QAS3 test input and fort.18 are used without edits.",
+    "QAS3 is identified only by its upstream benchmark name; it is not asserted to be Li383."
+  ]
+}

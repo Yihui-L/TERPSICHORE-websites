@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>输入—处理—输出 | TERPSICHORE</title><meta name="description" content="TERPSICHORE源码知识、wout2terps转换约定与官方算例同参数对比">
+<link rel="stylesheet" href="assets/book.css"><link rel="stylesheet" href="assets/terpsichore.css">
+<script defer src="assets/site.js"></script></head><body>
+<a class="book-skip" href="#book-reading">跳至正文</a>
+<aside class="book-rail"><div class="book-head"><a class="book-brand" href="../index.html"><span>TERPSICHORE<small>理想 MHD 稳定性手册</small></span></a>
+<form class="book-find" role="search" action="search.html"><input type="search" name="q" placeholder="搜索方程、参数或算例" aria-label="搜索全站" required></form></div>
+<nav class="book-toc" aria-label="全站目录"><section><h2><a href="physics.html">源码知识</a></h2><ul><li><a href="physics.html">物理模型与研究范围</a></li><li><a href="ipo.html" aria-current="page">输入—处理—输出</a></li><li><a href="numerics.html">数值流程与迭代收敛</a></li><li><a href="parameters.html">输入参数与推荐设置</a></li><li><a href="results.html">输出文件与结果判读</a></li><li><a href="build.html">编译与运行环境</a></li><li><a href="source-map.html">源码导航与参考</a></li><li><a href="browse.html">源码浏览与下载</a></li></ul></section><section><h2><a href="lyh1.html">改动记录</a></h2><ul><li><a href="lyh1.html">上游与 lyh1 集成</a></li><li><a href="wout2terps.html">wout2terps 转换合同</a></li><li><a href="validation.html">校验与历史经验</a></li></ul></section><section><h2><a href="../index.html#cases">算例</a></h2><ul><li><a href="../EX-NCSX-official/index.html">NCSX 官方教程对照</a></li><li><a href="../EX-QAS3-official/index.html">QAS3 官方回归</a></li></ul></section></nav></aside>
+<div class="book-pane"><div class="book-crumb"><a href="../index.html">TERPSICHORE 首页</a> / 输入—处理—输出</div><main id="book-reading" class="book-document chapter" tabindex="-1"><h1 id="_1">输入、处理与输出</h1>
+<p>独立 VMEC 工作流最小需要 <code>fort.18</code> 和经标准输入读入的控制文件。求解器默认单元号是 input=5、equilibrium=18；并不是旧接口网页所说的所有情境都从 unit 15 读入。<a href="browse.html?file=srcs/tpr_modules_ap.f#L39">当前单元号</a>。</p>
+<pre><code class="language-text">VMEC wout_*.nc
+  → wout2terps
+  → fort.18 + terpsichore_input（模板）
+  → 用户核定谱、边界、模型与求解参数
+  → tpr_ap.x
+  → log.output + fort.16/17/19/22/23 等诊断产物
+</code></pre>
+<h2 id="_2">输入文件承担不同责任</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>文件</th>
+<th>承载信息</th>
+<th>不能由它单独决定的内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>wout_*.nc</td>
+<td>已求得平衡的几何、磁通、iota、压力及 Jacobian 等</td>
+<td>所研究的稳定性模族、导体壁与本征分支</td>
+</tr>
+<tr>
+<td>fort.18</td>
+<td>按当前读取器格式写出的平衡谱与半/全网格数据</td>
+<td>不能证明原始平衡已收敛或稳定</td>
+</tr>
+<tr>
+<td>terpsichore_input</td>
+<td>Boozer 映射谱、位移谱、积分网格、壁面、物理/数值开关</td>
+<td>大多数值不是 wout 的唯一函数</td>
+</tr>
+</tbody>
+</table></div>
+<p>固定格式读取包含跨行 <code>FORMAT</code>、固定列整数以及两张 0/1 表。标题实际仅读第16列起的8个字符；MODELK、NSTA 从固定列读入。重排注释、删去“空行”或用自由格式重写均可能导致错读。<a href="browse.html?file=srcs/tprgl0_block_ap.f#L373">EQINVM 输入顺序</a>、<a href="browse.html?file=srcs/tprgl0_block_ap.f#L1382">STABIN 固定列</a>。</p>
+<h2 id="_3">处理链</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>程序入口</th>
+<th>主要工作与检查</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>读平衡</td>
+<td>EQINVM</td>
+<td>读控制参数、Boozer 表、fort.18、剖面；建立 NI=NRHO−1 与模式索引</td>
+</tr>
+<tr>
+<td>平衡重构</td>
+<td>VEQREC</td>
+<td>几何全/半网格处理、坐标映射所需方程与平衡量重构</td>
+</tr>
+<tr>
+<td>转 Boozer</td>
+<td>MTASKB</td>
+<td>VMTOBO、EXTINT、METRIC；按需要构造 PVI、壁面和伪真空，再计算 BOPHYS</td>
+</tr>
+<tr>
+<td>读扰动</td>
+<td>STABIN</td>
+<td>读 MODELK/NSTA、位移选择表与谱移位；计算模式和差组合</td>
+</tr>
+<tr>
+<td>组矩阵</td>
+<td>MTASKA</td>
+<td>Fourier 积分 FOURIN，组势能 LHSMAT 与动能 RHSMAT</td>
+</tr>
+<tr>
+<td>求本征解</td>
+<td>MTASKS_AP/PAMERA</td>
+<td>移位、分块消元、逆向量迭代、归一化与分量收敛判断</td>
+</tr>
+<tr>
+<td>分析</td>
+<td>ENERGY/PARVEC</td>
+<td>回算 WP/WK、增长率和每个谐波的径向位移</td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="browse.html?file=srcs/materp_ap.f#L135">主程序实际调用</a> 是这条链的组织依据；自动化工具只能帮助保存输入/输出，不能替代物理条件的选择。</p>
+<h2 id="_4">可复现运行</h2>
+<pre><code class="language-bash">cd TERPSICHORE-lyh1
+make
+export TERPSICHORE_LYH1_ROOT=&quot;$PWD&quot;
+mkdir -p runs/case1
+cd runs/case1
+&quot;$TERPSICHORE_LYH1_ROOT/wout2terps/wout2terps&quot; /absolute/path/wout_case.nc --mode-n 1
+# 核定并保存最终 terpsichore_input 后运行
+&quot;$TERPSICHORE_LYH1_ROOT/srcs/tpr_ap.x&quot; &lt; terpsichore_input &gt; log.output 2&gt;&amp;1
+</code></pre>
+<p>每组算例使用新目录，保留原始 wout 的来源、最终 input、fort.18、编译选项、代码提交及日志。部分旧输出采用 <code>status='new'</code>，例如 <code>tpr16_dat_wall</code>；复用有旧输出的目录可能直接导致 I/O 失败。<a href="browse.html?file=srcs/tprgl0_block_ap.f#L1003">壁面文件打开</a>。</p>
+<p>成功转换只保证转换器定义的检查通过；控制模板仍需用户审查。尤其不能把 VMEC 的 <code>LFREEB=F</code> 直接理解为 TERPSICHORE 必须 <code>IVAC=0</code>：固定边界 VMEC 平衡也可以作为自由边界线性本征问题的背景，前提是接受并说明外区模型。</p>
+<footer>源码基线：TERPSICHORE-lyh1 · <a href="SOURCE_VERSION.json">版本与文件校验清单</a> · <a href="https://github.com/Yihui-L/TERPSICHORE-websites">网站仓库</a></footer></main></div>
+<dialog id="image-dialog"><button type="button" id="close-image">关闭原图</button><img alt=""><p></p></dialog>
+</body></html>
