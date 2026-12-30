@@ -1,31 +1,27 @@
 [
   [
-    "源码知识",
+    "使用手册",
     "Source-Code/physics.html",
     [
       [
-        "物理模型与研究范围",
+        "物理模型与适用范围",
         "Source-Code/physics.html"
       ],
       [
-        "输入—处理—输出",
+        "安装与运行环境",
+        "Source-Code/build.html"
+      ],
+      [
+        "输入、处理与输出",
         "Source-Code/ipo.html"
       ],
       [
-        "数值流程与迭代收敛",
+        "数值方法与迭代收敛",
         "Source-Code/numerics.html"
-      ],
-      [
-        "输入参数与推荐设置",
-        "Source-Code/parameters.html"
       ],
       [
         "输出文件与结果判读",
         "Source-Code/results.html"
-      ],
-      [
-        "编译与运行环境",
-        "Source-Code/build.html"
       ],
       [
         "源码导航与参考",
@@ -38,19 +34,29 @@
     ]
   ],
   [
-    "改动记录",
-    "Source-Code/lyh1.html",
+    "输入参数表",
+    "Source-Code/parameters.html",
     [
       [
-        "上游与 lyh1 集成",
-        "Source-Code/lyh1.html"
+        "TOML 参数与推荐设置",
+        "Source-Code/parameters.html"
+      ]
+    ]
+  ],
+  [
+    "TERPSICHORE-lyh2 改动记录",
+    "Source-Code/lyh2.html",
+    [
+      [
+        "Python 重构与加速",
+        "Source-Code/lyh2.html"
       ],
       [
-        "wout2terps 转换合同",
+        "wout2terps：平衡转换与校验",
         "Source-Code/wout2terps.html"
       ],
       [
-        "校验与历史经验",
+        "模块校验与适用边界",
         "Source-Code/validation.html"
       ]
     ]
@@ -64,7 +70,7 @@
         "EX-NCSX-official/index.html"
       ],
       [
-        "QAS3 官方回归",
+        "QAS3 上游回归",
         "EX-QAS3-official/index.html"
       ]
     ]

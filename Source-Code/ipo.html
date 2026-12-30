@@ -1,109 +1,102 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>输入—处理—输出 | TERPSICHORE</title><meta name="description" content="TERPSICHORE源码知识、wout2terps转换约定与官方算例同参数对比">
+<title>输入、处理与输出 | TERPSICHORE</title><meta name="description" content="TERPSICHORE-lyh2 使用手册、TOML 输入参数、VMEC 与 DESC 平衡转换及稳定性算例">
 <link rel="stylesheet" href="assets/book.css"><link rel="stylesheet" href="assets/terpsichore.css">
 <script defer src="assets/site.js"></script></head><body>
 <a class="book-skip" href="#book-reading">跳至正文</a>
-<aside class="book-rail"><div class="book-head"><a class="book-brand" href="../index.html"><span>TERPSICHORE<small>理想 MHD 稳定性手册</small></span></a>
+<aside class="book-rail"><div class="book-head"><a class="book-brand" href="../index.html"><span>TERPSICHORE<small>lyh2 · 理想 MHD 稳定性手册</small></span></a>
 <form class="book-find" role="search" action="search.html"><input type="search" name="q" placeholder="搜索方程、参数或算例" aria-label="搜索全站" required></form></div>
-<nav class="book-toc" aria-label="全站目录"><section><h2><a href="physics.html">源码知识</a></h2><ul><li><a href="physics.html">物理模型与研究范围</a></li><li><a href="ipo.html" aria-current="page">输入—处理—输出</a></li><li><a href="numerics.html">数值流程与迭代收敛</a></li><li><a href="parameters.html">输入参数与推荐设置</a></li><li><a href="results.html">输出文件与结果判读</a></li><li><a href="build.html">编译与运行环境</a></li><li><a href="source-map.html">源码导航与参考</a></li><li><a href="browse.html">源码浏览与下载</a></li></ul></section><section><h2><a href="lyh1.html">改动记录</a></h2><ul><li><a href="lyh1.html">上游与 lyh1 集成</a></li><li><a href="wout2terps.html">wout2terps 转换合同</a></li><li><a href="validation.html">校验与历史经验</a></li></ul></section><section><h2><a href="../index.html#cases">算例</a></h2><ul><li><a href="../EX-NCSX-official/index.html">NCSX 官方教程对照</a></li><li><a href="../EX-QAS3-official/index.html">QAS3 官方回归</a></li></ul></section></nav></aside>
-<div class="book-pane"><div class="book-crumb"><a href="../index.html">TERPSICHORE 首页</a> / 输入—处理—输出</div><main id="book-reading" class="book-document chapter" tabindex="-1"><h1 id="_1">输入、处理与输出</h1>
-<p>独立 VMEC 工作流最小需要 <code>fort.18</code> 和经标准输入读入的控制文件。求解器默认单元号是 input=5、equilibrium=18；并不是旧接口网页所说的所有情境都从 unit 15 读入。<a href="browse.html?file=srcs/tpr_modules_ap.f#L39">当前单元号</a>。</p>
-<pre><code class="language-text">VMEC wout_*.nc
-  → wout2terps
-  → fort.18 + terpsichore_input（模板）
-  → 用户核定谱、边界、模型与求解参数
-  → tpr_ap.x
-  → log.output + fort.16/17/19/22/23 等诊断产物
-</code></pre>
-<h2 id="_2">输入文件承担不同责任</h2>
+<nav class="book-toc" aria-label="全站目录"><section><h2><a href="physics.html">使用手册</a></h2><ul><li><a href="physics.html">物理模型与适用范围</a></li><li><a href="build.html">安装与运行环境</a></li><li><a href="ipo.html" aria-current="page">输入、处理与输出</a></li><li><a href="numerics.html">数值方法与迭代收敛</a></li><li><a href="results.html">输出文件与结果判读</a></li><li><a href="source-map.html">源码导航与参考</a></li><li><a href="browse.html">源码浏览与下载</a></li></ul></section><section><h2><a href="parameters.html">输入参数表</a></h2><ul><li><a href="parameters.html">TOML 参数与推荐设置</a></li></ul></section><section><h2><a href="lyh2.html">TERPSICHORE-lyh2 改动记录</a></h2><ul><li><a href="lyh2.html">Python 重构与加速</a></li><li><a href="wout2terps.html">wout2terps：平衡转换与校验</a></li><li><a href="validation.html">模块校验与适用边界</a></li></ul></section><section><h2><a href="../index.html#cases">算例</a></h2><ul><li><a href="../EX-NCSX-official/index.html">NCSX 官方教程对照</a></li><li><a href="../EX-QAS3-official/index.html">QAS3 上游回归</a></li></ul></section></nav></aside>
+<div class="book-pane"><div class="book-crumb"><a href="../index.html">TERPSICHORE 首页</a> / <a href="physics.html">使用手册</a> / 输入、处理与输出</div><main id="book-reading" class="book-document chapter" tabindex="-1"><h1 id="_1">输入、处理与输出</h1>
+<p><code>TERPSICHORE-lyh2</code> 在给定的三维平衡上求解理想 MHD 线性本征问题。一次计算需要<strong>一个平衡结果和一份完整的 TOML 配置</strong>。平衡决定几何和剖面；你要检验的扰动模族、边界条件、动能模型和目标谱区间由配置决定。</p>
+<h2 id="_2">输入：先选平衡，再选稳定性问题</h2>
+<p>先复制 <a href="browse.html?file=examples/ncsx.toml#L1">NCSX 配置</a> 或 <a href="browse.html?file=examples/qas3.toml#L1">QAS3 配置</a> 为 <code>case.toml</code>，再按实际问题修改。以下三种入口任选一种；<code>equilibrium.path</code> 相对于 <strong>TOML 所在目录</strong> 解析，而不是当前终端目录。</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
+<th><code>equilibrium.format</code></th>
+<th><code>equilibrium.path</code> 指向</th>
+<th>处理方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>"vmec"</code></td>
+<td>VMEC2000 的 <code>wout_*.nc</code></td>
+<td>读取几何谱、Jacobian 和半网格剖面，写出并回读 <code>fort.18</code></td>
+</tr>
+<tr>
+<td><code>"desc"</code></td>
+<td>可信的 DESC 平衡 HDF5</td>
+<td>取单个平衡或续算序列的最后一个平衡，导出 <code>desc_wout.nc</code> 后进入相同转换流程</td>
+</tr>
+<tr>
+<td><code>"fort18"</code></td>
+<td>已有的固定列 <code>fort.18</code></td>
+<td>检查记录、模式及混合网格，保留文件原始字节</td>
+</tr>
+</tbody>
+</table></div>
+<p>例如，使用 VMEC 结果时只替换下面这段；其他组仍需保留。VMEC 的 <code>input.*</code> 或 DESC 的求解输入文件不能代替已求得的平衡。</p>
+<pre><code class="language-toml">[equilibrium]
+format = &quot;vmec&quot;
+path = &quot;wout_case.nc&quot;
+</code></pre>
+<p>开始前核对以下三组条件。完整定义见<a href="parameters.html">输入参数表</a>及<a href="browse.html?file=terpsichore/config.py#L152">输入校验代码</a>。</p>
+<ul>
+<li><strong>谱与网格</strong>：<code>spectrum.boozer</code> 要覆盖平衡的 Nyquist 模式；<code>spectrum.displacement</code> 选择允许耦合的位移谐波。<code>nsta</code> 必须整除平衡场周期数 <code>NFP</code>。将配置移植到其他装置时不能只改文件名。</li>
+<li><strong>物理问题</strong>：<code>physics</code> 选择动能形式、电流与压力处理。<code>grid.ivac = 0</code> 表示固定等离子体边界；大于零时按 <code>boundary</code> 构造伪真空和壁面，等离子体边界可以位移。VMEC 的 <code>LFREEB</code> 不替你做这一选择。伪真空并非给定线圈外场的重建，不读取 <code>mgrid</code>。</li>
+<li><strong>谱搜索与计算资源</strong>：<code>iteration.al0</code> 指定移位。<code>runtime</code> 选择求解器、计算设备、线程数和残差容限。先用 <code>solver = "python"</code>、<code>device = "cpu"</code> 建立对照，再只改变设备，其他设置保持一致。</li>
+</ul>
+<h2 id="_3">处理：从平衡数据到本征解</h2>
+<p>准备和求解可以分开检查。下面两条命令各自从同一份配置出发，用不同的新目录保存产物。确认输入后可直接执行第二条。</p>
+<pre><code class="language-bash">python -m terpsichore prepare case.toml -o runs/check
+python -m terpsichore run case.toml -o runs/name
+</code></pre>
+<ol>
+<li><a href="browse.html?file=terpsichore/equilibrium.py#L298">平衡转换</a>保留全网格几何与半网格剖面。先检查周期数、径向面数、模式覆盖和体积，详见<a href="wout2terps.html">平衡转换与校验</a>。</li>
+<li><a href="browse.html?file=terpsichore/reconstruct.py#L175">平衡重构</a>在每个半网格面上求解周期函数 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003BB;</mi></mrow></math>，重构磁场，再<a href="browse.html?file=terpsichore/boozer.py#L13">映射到 Boozer 坐标</a>。如有外区，按选定模型把界面延拓到壁面。</li>
+<li><a href="browse.html?file=terpsichore/fourier.py#L52">扰动谱与 Fourier 积分</a>给出同一模族内的耦合项。<a href="browse.html?file=terpsichore/elements.py#L117">径向有限元</a>据此组装势能矩阵 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>W</mi></mrow></math> 和动能矩阵 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>K</mi></mrow></math>，求解 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>W</mi><mi>x</mi><mo>&#x0003D;</mo><msup><mi>&#x003C9;</mi><mn>2</mn></msup><mi>K</mi><mi>x</mi></mrow></math>。</li>
+<li>用同一支本征向量<a href="browse.html?file=terpsichore/matrix.py#L137">独立回算能量</a>，检查残差和动能符号。切换设备时还要检查本征值与模结构是否与 CPU 对照一致。</li>
+</ol>
+<h2 id="_4">输出：如何验收一次运行</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>阶段</th>
 <th>文件</th>
-<th>承载信息</th>
-<th>不能由它单独决定的内容</th>
+<th>首先检查什么</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>wout_*.nc</td>
-<td>已求得平衡的几何、磁通、iota、压力及 Jacobian 等</td>
-<td>所研究的稳定性模族、导体壁与本征分支</td>
+<td>准备</td>
+<td><code>config.toml</code>、<code>terpsichore_input</code></td>
+<td>本次采用的配置与固定列对照输入；修改源 TOML 后重新运行</td>
 </tr>
 <tr>
-<td>fort.18</td>
-<td>按当前读取器格式写出的平衡谱与半/全网格数据</td>
-<td>不能证明原始平衡已收敛或稳定</td>
+<td>准备</td>
+<td><code>fort.18</code>、仅 DESC 路径的 <code>desc_wout.nc</code></td>
+<td>实际读入的平衡；复核坐标、分辨率和剖面</td>
 </tr>
 <tr>
-<td>terpsichore_input</td>
-<td>Boozer 映射谱、位移谱、积分网格、壁面、物理/数值开关</td>
-<td>大多数值不是 wout 的唯一函数</td>
+<td>准备</td>
+<td><code>preparation.json</code></td>
+<td>平衡来源摘要、模式数、体积与转换校验信息</td>
+</tr>
+<tr>
+<td>Python 求解</td>
+<td><code>results.json</code></td>
+<td>本征值、收敛信息和能量诊断</td>
+</tr>
+<tr>
+<td>Python 求解</td>
+<td><code>modes.npz</code></td>
+<td>模态及径向数据，用于辨认同一物理分支</td>
 </tr>
 </tbody>
 </table></div>
-<p>固定格式读取包含跨行 <code>FORMAT</code>、固定列整数以及两张 0/1 表。标题实际仅读第16列起的8个字符；MODELK、NSTA 从固定列读入。重排注释、删去“空行”或用自由格式重写均可能导致错读。<a href="browse.html?file=srcs/tprgl0_block_ap.f#L373">EQINVM 输入顺序</a>、<a href="browse.html?file=srcs/tprgl0_block_ap.f#L1382">STABIN 固定列</a>。</p>
-<h2 id="_3">处理链</h2>
-<div class="table-scroll"><table>
-<thead>
-<tr>
-<th>步骤</th>
-<th>程序入口</th>
-<th>主要工作与检查</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>读平衡</td>
-<td>EQINVM</td>
-<td>读控制参数、Boozer 表、fort.18、剖面；建立 NI=NRHO−1 与模式索引</td>
-</tr>
-<tr>
-<td>平衡重构</td>
-<td>VEQREC</td>
-<td>几何全/半网格处理、坐标映射所需方程与平衡量重构</td>
-</tr>
-<tr>
-<td>转 Boozer</td>
-<td>MTASKB</td>
-<td>VMTOBO、EXTINT、METRIC；按需要构造 PVI、壁面和伪真空，再计算 BOPHYS</td>
-</tr>
-<tr>
-<td>读扰动</td>
-<td>STABIN</td>
-<td>读 MODELK/NSTA、位移选择表与谱移位；计算模式和差组合</td>
-</tr>
-<tr>
-<td>组矩阵</td>
-<td>MTASKA</td>
-<td>Fourier 积分 FOURIN，组势能 LHSMAT 与动能 RHSMAT</td>
-</tr>
-<tr>
-<td>求本征解</td>
-<td>MTASKS_AP/PAMERA</td>
-<td>移位、分块消元、逆向量迭代、归一化与分量收敛判断</td>
-</tr>
-<tr>
-<td>分析</td>
-<td>ENERGY/PARVEC</td>
-<td>回算 WP/WK、增长率和每个谐波的径向位移</td>
-</tr>
-</tbody>
-</table></div>
-<p><a href="browse.html?file=srcs/materp_ap.f#L135">主程序实际调用</a> 是这条链的组织依据；自动化工具只能帮助保存输入/输出，不能替代物理条件的选择。</p>
-<h2 id="_4">可复现运行</h2>
-<pre><code class="language-bash">cd TERPSICHORE-lyh1
-make
-export TERPSICHORE_LYH1_ROOT=&quot;$PWD&quot;
-mkdir -p runs/case1
-cd runs/case1
-&quot;$TERPSICHORE_LYH1_ROOT/wout2terps/wout2terps&quot; /absolute/path/wout_case.nc --mode-n 1
-# 核定并保存最终 terpsichore_input 后运行
-&quot;$TERPSICHORE_LYH1_ROOT/srcs/tpr_ap.x&quot; &lt; terpsichore_input &gt; log.output 2&gt;&amp;1
-</code></pre>
-<p>每组算例使用新目录，保留原始 wout 的来源、最终 input、fort.18、编译选项、代码提交及日志。部分旧输出采用 <code>status='new'</code>，例如 <code>tpr16_dat_wall</code>；复用有旧输出的目录可能直接导致 I/O 失败。<a href="browse.html?file=srcs/tprgl0_block_ap.f#L1003">壁面文件打开</a>。</p>
-<p>成功转换只保证转换器定义的检查通过；控制模板仍需用户审查。尤其不能把 VMEC 的 <code>LFREEB=F</code> 直接理解为 TERPSICHORE 必须 <code>IVAC=0</code>：固定边界 VMEC 平衡也可以作为自由边界线性本征问题的背景，前提是接受并说明外区模型。</p>
-<footer>源码基线：TERPSICHORE-lyh1 · <a href="SOURCE_VERSION.json">版本与文件校验清单</a> · <a href="https://github.com/Yihui-L/TERPSICHORE-websites">网站仓库</a></footer></main></div>
+<p>输入校验通过不能证明平衡力残差足够小。求得一个低残差本征对，也不能证明整个模族稳定。判稳前还要固定物理设置，依次加密径向网格、角向积分网格与谱截断，跟踪同一分支。参见<a href="results.html">输出与结果判读</a>。</p>
+<footer><a href="browse.html">TERPSICHORE-lyh2 源码</a> · <a href="SOURCE_VERSION.json">版本与文件校验清单</a> · <a href="https://github.com/Yihui-L/TERPSICHORE-websites">网站仓库</a></footer></main></div>
 <dialog id="image-dialog"><button type="button" id="close-image">关闭原图</button><img alt=""><p></p></dialog>
 </body></html>

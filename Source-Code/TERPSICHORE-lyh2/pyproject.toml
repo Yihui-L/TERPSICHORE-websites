@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "terpsichore-lyh2"
+version = "2.0.0"
+description = "3-D ideal-MHD energy principle with hybrid radial elements"
+requires-python = ">=3.11"
+dependencies = ["numpy>=1.26", "scipy>=1.12", "netCDF4>=1.7", "threadpoolctl>=3.4"]
+license = {file = "LICENSE"}
+
+[project.optional-dependencies]
+gpu = ["warp-lang==1.20.1"]
+desc = ["desc-opt==0.17.4"]
+test = ["pytest>=9"]
+plot = ["matplotlib>=3.8"]
+
+[project.scripts]
+terpsichore = "terpsichore.__main__:main"
+
+[tool.setuptools]
+packages = ["terpsichore"]
+
+[tool.setuptools.package-data]
+terpsichore = ["parameters.json"]

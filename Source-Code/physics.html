@@ -1,30 +1,124 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>物理模型与研究范围 | TERPSICHORE</title><meta name="description" content="TERPSICHORE源码知识、wout2terps转换约定与官方算例同参数对比">
+<title>物理模型与适用范围 | TERPSICHORE</title><meta name="description" content="TERPSICHORE-lyh2 使用手册、TOML 输入参数、VMEC 与 DESC 平衡转换及稳定性算例">
 <link rel="stylesheet" href="assets/book.css"><link rel="stylesheet" href="assets/terpsichore.css">
 <script defer src="assets/site.js"></script></head><body>
 <a class="book-skip" href="#book-reading">跳至正文</a>
-<aside class="book-rail"><div class="book-head"><a class="book-brand" href="../index.html"><span>TERPSICHORE<small>理想 MHD 稳定性手册</small></span></a>
+<aside class="book-rail"><div class="book-head"><a class="book-brand" href="../index.html"><span>TERPSICHORE<small>lyh2 · 理想 MHD 稳定性手册</small></span></a>
 <form class="book-find" role="search" action="search.html"><input type="search" name="q" placeholder="搜索方程、参数或算例" aria-label="搜索全站" required></form></div>
-<nav class="book-toc" aria-label="全站目录"><section><h2><a href="physics.html">源码知识</a></h2><ul><li><a href="physics.html" aria-current="page">物理模型与研究范围</a></li><li><a href="ipo.html">输入—处理—输出</a></li><li><a href="numerics.html">数值流程与迭代收敛</a></li><li><a href="parameters.html">输入参数与推荐设置</a></li><li><a href="results.html">输出文件与结果判读</a></li><li><a href="build.html">编译与运行环境</a></li><li><a href="source-map.html">源码导航与参考</a></li><li><a href="browse.html">源码浏览与下载</a></li></ul></section><section><h2><a href="lyh1.html">改动记录</a></h2><ul><li><a href="lyh1.html">上游与 lyh1 集成</a></li><li><a href="wout2terps.html">wout2terps 转换合同</a></li><li><a href="validation.html">校验与历史经验</a></li></ul></section><section><h2><a href="../index.html#cases">算例</a></h2><ul><li><a href="../EX-NCSX-official/index.html">NCSX 官方教程对照</a></li><li><a href="../EX-QAS3-official/index.html">QAS3 官方回归</a></li></ul></section></nav></aside>
-<div class="book-pane"><div class="book-crumb"><a href="../index.html">TERPSICHORE 首页</a> / 物理模型与研究范围</div><main id="book-reading" class="book-document chapter" tabindex="-1"><h1 id="_1">物理模型与研究范围</h1>
-<p>TERPSICHORE 在给定三维磁流体平衡附近求线性理想 MHD 稳定性。它不重算 VMEC 平衡，也不是非线性时域演化程序。输入的几何、磁通、旋转变换与压力决定背景；扰动谱、奇偶性、壁面和能量模型决定允许搜索的本征问题。</p>
-<p>在各向同性静态平衡的通常写法中，背景满足 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi mathvariant="bold">J</mi><mo>&#x000D7;</mo><mi mathvariant="bold">B</mi><mo>&#x0003D;</mo><mo>&#x02207;</mo><mi>p</mi></mrow></math>、<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo>&#x02207;</mo><mo>&#x000B7;</mo><mi mathvariant="bold">B</mi><mo>&#x0003D;</mo><mn>0</mn></mrow></math>。线性化后可以用位移 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi mathvariant="bold-italic">&#x003BE;</mi></mrow></math> 表示扰动，写成 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo>&#x02212;</mo><mi>&#x003C1;</mi><msup><mi>&#x003C9;</mi><mn>2</mn></msup><mi mathvariant="bold-italic">&#x003BE;</mi><mo>&#x0003D;</mo><mi mathvariant="bold">F</mi><mo stretchy="false">[</mo><mi mathvariant="bold-italic">&#x003BE;</mi><mo stretchy="false">]</mo></mrow></math>。选择有限的 Fourier 与径向有限元空间后，变分问题成为</p>
-<div class="equation"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>A</mi><mi>x</mi><mo>&#x0003D;</mo><mi>&#x003BB;</mi><mi>B</mi><mi>x</mi><mo>&#x0002C;</mo><mspace width="2em" /><mi>&#x003BB;</mi><mo>&#x0003D;</mo><mfrac><mrow><msup><mi>x</mi><mi>T</mi></msup><mi>A</mi><mi>x</mi></mrow><mrow><msup><mi>x</mi><mi>T</mi></msup><mi>B</mi><mi>x</mi></mrow></mfrac><mo>&#x0002E;</mo></mrow></math></div>
+<nav class="book-toc" aria-label="全站目录"><section><h2><a href="physics.html">使用手册</a></h2><ul><li><a href="physics.html" aria-current="page">物理模型与适用范围</a></li><li><a href="build.html">安装与运行环境</a></li><li><a href="ipo.html">输入、处理与输出</a></li><li><a href="numerics.html">数值方法与迭代收敛</a></li><li><a href="results.html">输出文件与结果判读</a></li><li><a href="source-map.html">源码导航与参考</a></li><li><a href="browse.html">源码浏览与下载</a></li></ul></section><section><h2><a href="parameters.html">输入参数表</a></h2><ul><li><a href="parameters.html">TOML 参数与推荐设置</a></li></ul></section><section><h2><a href="lyh2.html">TERPSICHORE-lyh2 改动记录</a></h2><ul><li><a href="lyh2.html">Python 重构与加速</a></li><li><a href="wout2terps.html">wout2terps：平衡转换与校验</a></li><li><a href="validation.html">模块校验与适用边界</a></li></ul></section><section><h2><a href="../index.html#cases">算例</a></h2><ul><li><a href="../EX-NCSX-official/index.html">NCSX 官方教程对照</a></li><li><a href="../EX-QAS3-official/index.html">QAS3 上游回归</a></li></ul></section></nav></aside>
+<div class="book-pane"><div class="book-crumb"><a href="../index.html">TERPSICHORE 首页</a> / <a href="physics.html">使用手册</a> / 物理模型与适用范围</div><main id="book-reading" class="book-document chapter" tabindex="-1"><h1 id="_1">物理模型与边界条件</h1>
+<p>TERPSICHORE-lyh2 回答的是：对已给定的三维平衡，是否存在满足边界条件、能降低系统势能的理想 MHD 位移？这里的边界条件约束<strong>扰动</strong>。同一份平衡可以分别做固定边界和自由边界稳定性计算，两者允许的位移不同。</p>
+<h2 id="_2">从平衡到扰动能量</h2>
+<p>以无流、各向同性的静态平衡为例，背景满足 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x1D409;</mi><mo>&#x000D7;</mo><mi>&#x1D401;</mi><mo>&#x0003D;</mo><mo>&#x02207;</mo><mi>p</mi></mrow></math>、<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo>&#x02207;</mo><mo>&#x000B7;</mo><mi>&#x1D401;</mi><mo>&#x0003D;</mo><mn>0</mn></mrow></math>。令位移随时间按 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>e</mi><mrow><mo>&#x02212;</mo><mi>i</mi><mi>&#x003C9;</mi><mi>t</mi></mrow></msup></mrow></math> 变化，理想冻结条件给出</p>
+<div class="equation"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>&#x003B4;</mi><mi>&#x1D401;</mi><mo>&#x0003D;</mo><mo>&#x02207;</mo><mo>&#x000D7;</mo><mo stretchy="false">&#x00028;</mo><mrow><mi mathvariant="bold-italic">&#x003BE;</mi></mrow><mo>&#x000D7;</mo><mi>&#x1D401;</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002C;</mo><mspace width="2em" /><mo>&#x02212;</mo><msub><mi>&#x003C1;</mi><mi>m</mi></msub><msup><mi>&#x003C9;</mi><mn>2</mn></msup><mrow><mi mathvariant="bold-italic">&#x003BE;</mi></mrow><mo>&#x0003D;</mo><mi>&#x1D405;</mi><mo stretchy="false">[</mo><mrow><mi mathvariant="bold-italic">&#x003BE;</mi></mrow><mo stretchy="false">]</mo><mo>&#x0002E;</mo></mrow></math></div>
 
-<p>这里 A 表示势能二次型，B 表示所选动能二次型；程序假定后者在所求空间正定。当前源码包含 Kruskal–Oberman 与非相互作用高能粒子模型，并分别提供约化/物理动能选项。不能把所有 MODELK 都等同于完全相同的各向同性惯性模型。<a href="browse.html?file=srcs/pamera_block_24.f#L174">本征求解器的对称性与移位约定</a>、<a href="browse.html?file=srcs/tprgl0_block_ap.f#L1423">MODELK 实际分支</a>。</p>
-<h2 id="_2">稳定性的符号</h2>
-<p>当前输出最终令 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mtext mathvariant="monospace">OMEGA2</mtext><mo>&#x0003D;</mo><msub><mi>W</mi><mi>P</mi></msub><mo>&#x0002F;</mo><msub><mi>W</mi><mi>K</mi></msub></mrow></math>。对已收敛、动能为正的本征解，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>W</mi><mi>P</mi></msub><mo>&#x0002F;</mo><msub><mi>W</mi><mi>K</mi></msub><mo>&#x0003C;</mo><mn>0</mn></mrow></math> 表示指数增长的不稳定方向；大于零表示该本征方向稳定。一个稳定解不能证明整个模族稳定：同一模族有许多耦合谐波和不同径向结构的本征分支。<a href="browse.html?file=srcs/tprgl0_block_ap.f#L1770">ENERGY</a>。</p>
-<p><code>MODELK=1</code> 是转换器模板的起点，即完全相互作用 K–O 流体模型配约化动能；本站 NCSX 教程重算采用1，而随附 QAS3 回归原输入采用0。MODELK=0/2 为非相互作用高能粒子模型，2/3 使用物理动能。更换模型可能改变驱动或本征值归一化，不能按纯数值误差处理。</p>
-<h2 id="_3">固定边界与自由边界本征值问题</h2>
-<p><code>IVAC=0</code> 且常规 <code>IGREEN=0</code> 时，程序对最外等离子体磁面施加固定边界矩阵处理；<code>IVAC&gt;0</code> 时构造等离子体边界至理想导体壁的伪真空区域。后者使用无压、无剪切伪等离子体表示真空，并保持等离子体—真空界面几何连续。<a href="browse.html?file=srcs/materp_ap.f#L20">模型注释</a>、<a href="browse.html?file=srcs/tprgl5_block_ap.f#L409">固定边界矩阵</a>、<a href="browse.html?file=srcs/tprgl3_block_ap.f#L430">VACMET</a>。</p>
-<p>这不要求 <code>mgrid</code>。mgrid 用于线圈场驱动的自由边界平衡；此处的外区由界面几何/边界平衡量、伪真空构造及导体壁条件指定。这个近似并不等于重新获得任意线圈产生的真实外部磁场，不能用它替代自由边界平衡或真实线圈真空场验证。</p>
-<p>消费侧的具体证据是：PLAVAC/VACMET用界面与壁面位置构造外区伪磁面、Jacobian和度规；VACMET把边缘两层的FTP/FPP线性外推到外区入口；FOURIN的真空分支随后直接对外区度规组合进行Fourier积分。<a href="browse.html?file=srcs/tprgl3_block_ap.f#L480">真空几何</a>、<a href="browse.html?file=srcs/tprgl3_block_ap.f#L541">边界磁通导数外推</a>、<a href="browse.html?file=srcs/tprgl5_block_ap.f#L519">真空积分</a>。这说明程序使用的是规定外区模型及界面条件，而非从文件中读取三维线圈场。该近似与给定实验线圈真空域的等价程度，仍需要专门文献或外部场对照，不能只凭“不需要mgrid”推出。</p>
-<h2 id="_4">模族与主导谐波</h2>
-<p>对 NFP 个场周期，平衡模式的内部环向数是 <code>NB=N*NPER</code>，稳定性表的内部数是 <code>NS=N*NPER/NSTA</code>，极向数是 <code>MS=M+MPINIT</code>。<a href="browse.html?file=srcs/tprgl0_block_ap.f#L570">平衡索引</a>、<a href="browse.html?file=srcs/tprgl0_block_ap.f#L1474">扰动索引</a>。</p>
-<p>例如三周期位形的 N=1 模族可包含许多 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>n</mi><mo>&#x02261;</mo><mi>&#x000B1;</mi><mn>1</mn><mspace width="1em" /><mo>&#x00028;</mo><mi>mod</mi><mspace width="0.333em" /><mn>3</mn><mo>&#x00029;</mo></mrow></math> 谐波。称某一解“(2,1) 模”，通常是说其最大位移谐波为 (2,1)，不是说它只有这一个 Fourier 分量，更不是说同族 (8,5)、(17,11) 拥有同一个稳定性结论。</p>
-<h2 id="_5">依据</h2>
-<p>本站以公开版 1.2 源码快照和本仓库当前 <code>TERPSICHORE-lyh1</code> 的实际行为为准。<a href="https://gitlab.epfl.ch/spc/public/terpsichore">EPFL 上游</a>、<a href="https://princetonuniversity.github.io/STELLOPT/TERPSICHORE.html">STELLOPT 接口说明</a> 提供背景；网页接口示例与当前固定格式读取器的差别必须逐项核对，不能用名称相同代替版本匹配。</p>
-<footer>源码基线：TERPSICHORE-lyh1 · <a href="SOURCE_VERSION.json">版本与文件校验清单</a> · <a href="https://github.com/Yihui-L/TERPSICHORE-websites">网站仓库</a></footer></main></div>
+<p>其中 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003C1;</mi><mi>m</mi></msub></mrow></math> 是质量密度，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x1D405;</mi></mrow></math> 是线性化恢复力。内积 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo>&#x02212;</mo><mo>&#x0222B;</mo><msup><mrow><mi mathvariant="bold-italic">&#x003BE;</mi></mrow><mrow><mo>&#x0002A;</mo></mrow></msup><mo>&#x000B7;</mo><mi>&#x1D405;</mi><mspace width="0.167em" /><mi>d</mi><mi>V</mi><mo>&#x0002F;</mo><mn>2</mn></mrow></math> 给出等离子体的势能变化；在可动边界问题中还要计入外区贡献。势能的负方向表示扰动能释放平衡中储存的能量。</p>
+<p>这是理解能量原理的起点。程序实际计算的是<strong>选定响应模型与惯性模型</strong>下的离散二次型，不会据此重求平衡、追踪单粒子轨道或模拟饱和振幅。</p>
+<h3 id="_3">平衡数据如何进入算符</h3>
+<ol>
+<li><strong>输入。</strong> VMEC 的 <code>wout*.nc</code> 和 DESC 经 VMEC 表示导出的平衡使用同一套读取规则。当前要求仿星器对称。<code>R,Z</code> 用整网格；Jacobian、旋转变换和压强使用半网格，去掉轴占位后才是物理单元。由 NetCDF 读入时 <code>pres</code> 乘 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003BC;</mi><mn>0</mn></msub></mrow></math>，<code>phips</code> 反号，<code>xn</code> 保留原符号。<a href="browse.html?file=terpsichore/equilibrium.py#L74">平衡读取</a></li>
+<li><strong>重构。</strong> 在 VMEC 角坐标求磁通势的周期修正，再做 Boozer 直磁力线坐标变换，计算度规、压强梯度和电流。<code>lpress</code> 和 <code>lcurrf</code> 会影响进入势能的剖面与电流。<a href="browse.html?file=terpsichore/reconstruct.py#L111">磁通势线性系统</a> · <a href="browse.html?file=terpsichore/boozer.py#L13">Boozer 投影</a> · <a href="browse.html?file=terpsichore/boozer.py#L194">电流构造</a></li>
+<li><strong>装配。</strong> 对给定扰动谱，积分磁场、几何、压强和电流组成的角向系数；每个径向单元只保留当前一组积分，随即组装势能矩阵 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>W</mi></mrow></math> 与惯性矩阵 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>K</mi></mrow></math>。<a href="browse.html?file=terpsichore/fourier.py#L85">角积分</a> · <a href="browse.html?file=terpsichore/elements.py#L117">单元装配</a></li>
+</ol>
+<h3 id="_4">响应与惯性是两项独立选择</h3>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th><code>physics.modelk</code></th>
+<th>响应分支</th>
+<th>惯性分支</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>非相互作用模型</td>
+<td>约化惯性</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Kruskal–Oberman 模型</td>
+<td>约化惯性</td>
+</tr>
+<tr>
+<td>2</td>
+<td>非相互作用模型</td>
+<td>物理动能形式，需另核查</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Kruskal–Oberman 模型</td>
+<td>物理动能形式，需另核查</td>
+</tr>
+</tbody>
+</table></div>
+<p>不能凭“物理动能”这个名称判断精度更高。<code>2/3</code> 分支对 <code>A10</code> 取正弦投影、对 <code>A11</code> 取余弦投影。在仿星器对称且相应场分别为偶、奇函数时，这些投影可接近舍入误差。此时等离子体内部的 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>Y</mi></mrow></math> 惯性也可能退化。应同时检查惯性块、所求向量的 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>z</mi><mi>T</mi></msup><mi>K</mi><mi>z</mi></mrow></math> 和残差；单个向量动能为正不能证明整个惯性矩阵正定。<a href="browse.html?file=terpsichore/fourier.py#L111">投影选择</a> · <a href="browse.html?file=tests/test_variants.py#L54">惯性检查</a></p>
+<h2 id="_5">三维谐波为什么必须耦合求解</h2>
+<p>角向相位为 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>m</mi><mi>&#x003B8;</mi><mo>&#x02212;</mo><mi>n</mi><mi>&#x003B6;</mi></mrow></math>，这里 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>n</mi></mrow></math> 是有符号的全环向模数。设场周期数为 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>N</mi><mrow><mi mathvariant="normal">F</mi><mi mathvariant="normal">P</mi></mrow></msub></mrow></math>，两张表中的行列号与实际模数关系如下。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>表</th>
+<th>列号 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>j</mi></mrow></math> 对应的 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>m</mi></mrow></math></th>
+<th>行标 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>k</mi></mrow></math> 对应的 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>n</mi></mrow></math></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>spectrum.boozer</code></td>
+<td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>j</mi></mrow></math></td>
+<td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>k</mi><msub><mi>N</mi><mrow><mi mathvariant="normal">F</mi><mi mathvariant="normal">P</mi></mrow></msub></mrow></math></td>
+</tr>
+<tr>
+<td><code>spectrum.displacement</code></td>
+<td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>j</mi><mo>&#x0002B;</mo><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">t</mi></mrow></mrow></math></td>
+<td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>k</mi><msub><mi>N</mi><mrow><mi mathvariant="normal">F</mi><mi mathvariant="normal">P</mi></mrow></msub><mo>&#x0002F;</mo><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">a</mi></mrow></mrow></math></td>
+</tr>
+</tbody>
+</table></div>
+<p><code>nsta</code> 必须整除场周期数。实正弦、余弦基相乘产生和频与差频；环向和或差不是场周期数的整数倍时，对各周期求和后该项为零。<a href="browse.html?file=terpsichore/fourier.py#L52">基函数和选择规则</a></p>
+<p>例如三周期平衡的 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>N</mi><mo>&#x0003D;</mo><mn>1</mn></mrow></math> 模族可以同时含有 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>n</mi><mo>&#x0003D;</mo><mn>1</mn><mo>&#x0002C;</mo><mn>2</mn><mo>&#x0002C;</mo><mn>4</mn><mo>&#x0002C;</mo><mn>5</mn><mo>&#x0002C;</mo><mi>&#x02026;</mi></mrow></math> 的实谐波。一个本征向量以 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><mn>2</mn><mo>&#x0002C;</mo><mn>1</mn><mo stretchy="false">&#x00029;</mo></mrow></math> 为主，不代表该谐波可以独立赋予增长率，也不说明同族其他径向分支都稳定或都不稳定。</p>
+<h2 id="_6">径向混合有限元</h2>
+<p>用 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>s</mi></mrow></math> 表示等离子体内的归一化环向磁通，节点 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>s</mi><mi>i</mi></msub></mrow></math> 上放正则化位移系数 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>X</mi><mi>i</mi></msub></mrow></math>，单元中心放 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>Y</mi><mi>i</mi></msub></mrow></math>。每个系数都是长度为 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>M</mi></mrow></math> 的谐波向量。离散未知量和本征方程为</p>
+<div class="equation"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>z</mi><mo>&#x0003D;</mo><mo stretchy="false">&#x00028;</mo><msub><mi>X</mi><mn>0</mn></msub><mo>&#x0002C;</mo><msub><mi>Y</mi><mn>0</mn></msub><mo>&#x0002C;</mo><msub><mi>X</mi><mn>1</mn></msub><mo>&#x0002C;</mo><msub><mi>Y</mi><mn>1</mn></msub><mo>&#x0002C;</mo><mi>&#x02026;</mi><mo>&#x0002C;</mo><msub><mi>Y</mi><mrow><mi>N</mi><mo>&#x02212;</mo><mn>1</mn></mrow></msub><mo>&#x0002C;</mo><msub><mi>X</mi><mi>N</mi></msub><msup><mo stretchy="false">&#x00029;</mo><mi>T</mi></msup><mo>&#x0002C;</mo><mspace width="2em" /><mi>W</mi><mi>z</mi><mo>&#x0003D;</mo><mi>&#x003BB;</mi><mi>K</mi><mi>z</mi><mo>&#x0002C;</mo><mspace width="2em" /><mi>&#x003BB;</mi><mo>&#x0003D;</mo><mfrac><mrow><msup><mi>z</mi><mi>T</mi></msup><mi>W</mi><mi>z</mi></mrow><mrow><msup><mi>z</mi><mi>T</mi></msup><mi>K</mi><mi>z</mi></mrow></mfrac><mo>&#x0002E;</mo></mrow></math></div>
+
+<p>一个单元只连接 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>X</mi><mi>i</mi></msub><mo>&#x0002C;</mo><msub><mi>Y</mi><mi>i</mi></msub><mo>&#x0002C;</mo><msub><mi>X</mi><mrow><mi>i</mi><mo>&#x0002B;</mo><mn>1</mn></mrow></msub></mrow></math>，相邻单元共享节点。程序把两侧对同一节点的贡献相加一次，保留块带状结构。由于所用坐标的 Jacobian 为负，装配时对势能作一次符号修正；分析输出时不应再次反号。<a href="browse.html?file=terpsichore/matrix.py#L44">矩阵作用</a> · <a href="browse.html?file=terpsichore/elements.py#L150">边界装配</a></p>
+<h2 id="_7">固定边界和自由边界</h2>
+<ul>
+<li><strong>固定边界：</strong> <code>grid.ivac = 0</code>。最外等离子体节点的法向扰动为零，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>X</mi><mrow><msub><mi>N</mi><mrow><mi mathvariant="normal">I</mi></mrow></msub></mrow></msub><mo>&#x0003D;</mo><mn>0</mn></mrow></math>。</li>
+<li><strong>自由边界：</strong> <code>grid.ivac &gt; 0</code>。<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>s</mi><mo>&#x0003D;</mo><mn>1</mn></mrow></math> 是可动界面，外侧增加 <code>ivac</code> 个无压、无剪切的伪真空单元。最外层理想导体壁约束 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>X</mi><mi>N</mi></msub><mo>&#x0003D;</mo><mn>0</mn></mrow></math>。真空区对 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>W</mi></mrow></math> 有贡献，对 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>K</mi></mrow></math> 无惯性贡献；界面节点仍保留来自等离子体一侧的惯性。</li>
+<li><strong>共同约束：</strong> 轴上的正则化变量 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>X</mi><mn>0</mn></msub><mo>&#x0003D;</mo><mn>0</mn></mrow></math>。<code>boundary.igreen</code> 取 <code>0</code>。不得把轴、壁的约束对角项解释为物理模，也不能以真空惯性为零为由删掉真空势能。</li>
+</ul>
+<h3 id="mgrid">不提供 mgrid，外区信息从哪里来？</h3>
+<p><a href="browse.html?file=terpsichore/vacuum.py#L21">界面重构</a>给出边界位置、径向斜率及角向导数；<a href="browse.html?file=terpsichore/vacuum.py#L94">伪真空度规</a>根据壁面与这些边界数据构造外区坐标。磁通导数用最后两个等离子体半网格值外推至界面，即 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msubsup><mi>F</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi><mi mathvariant="normal">g</mi><mi mathvariant="normal">e</mi></mrow><mi>&#x02032;</mi></msubsup><mo>&#x0003D;</mo><mn>1.5</mn><msubsup><mi>F</mi><mrow><mi mathvariant="normal">l</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">t</mi></mrow><mi>&#x02032;</mi></msubsup><mo>&#x02212;</mo><mn>0.5</mn><msubsup><mi>F</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">v</mi></mrow><mi>&#x02032;</mi></msubsup></mrow></math>。它们进入<a href="browse.html?file=terpsichore/elements.py#L89">真空单元势能</a>。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th><code>boundary.nowall</code></th>
+<th>外区几何的指定方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-2</code></td>
+<td>各环向截面沿界面曲线法向偏移，偏移量按该截面的半径尺度确定</td>
+</tr>
+<tr>
+<td><code>-1</code></td>
+<td>缩放 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>m</mi><mo>&#x0003E;</mo><mn>0</mn></mrow></math> 的谐波，保留 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>m</mi><mo>&#x0003D;</mo><mn>0</mn></mrow></math> 并施加螺旋轴修正</td>
+</tr>
+<tr>
+<td><code>0</code></td>
+<td>沿界面径向导数外推至计算域外端，仍有有限外边界</td>
+</tr>
+<tr>
+<td><code>1</code></td>
+<td>用指定的 13 项 Fourier 壁面构造</td>
+</tr>
+</tbody>
+</table></div>
+<p>因此不需要线圈场网格 <code>mgrid</code>，也无法从这些条件唯一恢复真实外部线圈磁场。接近临界稳定时，应分别改变壁距、外区层数和面分布，核查解对外区模型的敏感性。即使单元中心的 Jacobian 合格，也要检查壁面本身不穿过大轴、几何不自交。<a href="browse.html?file=terpsichore/vacuum.py#L125">外区检查</a></p>
+<footer><a href="browse.html">TERPSICHORE-lyh2 源码</a> · <a href="SOURCE_VERSION.json">版本与文件校验清单</a> · <a href="https://github.com/Yihui-L/TERPSICHORE-websites">网站仓库</a></footer></main></div>
 <dialog id="image-dialog"><button type="button" id="close-image">关闭原图</button><img alt=""><p></p></dialog>
 </body></html>

@@ -1,13 +1,61 @@
 .book-brand span{font-size:1.45rem}.book-brand small{font-size:.95rem}
-.chapter p,.chapter li{line-height:1.65}.chapter h2{margin-top:2rem}.chapter h3{font-size:1.16rem;margin-top:1.6rem}
+.book-toc h2{line-height:1.5;padding-block:.35rem}
+.book-crumb,.chapter{overflow-wrap:anywhere}
+.chapter p,.chapter li,.chapter dd{line-height:1.7}
+.chapter h1{font-size:1.75rem;line-height:1.38;color:#422451}
+.chapter h2{font-size:1.5rem;margin-top:2rem;color:#205579;border-bottom:1px solid #c7d6e0;padding-bottom:.32rem}
+.chapter h3{font-size:1.25rem;margin:1.4rem 0 .65rem;color:#58366b}
+.chapter h4{font:700 1rem/1.5 var(--book-sans);color:#404040;margin:1.1rem 0 .5rem}
+.chapter li+li{margin-top:.46rem}
+.chapter li::marker{color:#205579;font-weight:700}
+.chapter ul,.chapter ol{padding-inline-start:1.6rem;margin:0 0 1.4rem;max-width:52em}
+.chapter a:focus-visible,.chapter button:focus-visible,.chapter :is(input,select):focus-visible{outline:2px solid #205579;outline-offset:.14rem}
+.chapter math[display="inline"]{max-width:100%;overflow:auto}
+.chapter .book-list>div>dd{min-width:0}
 .chapter code{font:85%/1.5 ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
 .chapter pre{margin:1rem 0;overflow:auto;background:#323232;color:white;padding:1rem;border-left:4px solid #4b006e;max-width:100%}
 .chapter pre code{overflow-wrap:normal}.chapter blockquote{border-left:4px solid #2980b9;padding:.6rem 1rem;background:#e7f2fa;margin:1rem 0}
 .table-scroll,.equation{overflow:auto;max-width:100%;margin:1.2rem 0}.equation{padding:.8rem;border-left:4px solid #4b006e;background:#f3f6f6}.equation math{min-width:max-content;margin:auto}
 table{width:100%;border-collapse:collapse;font-size:.9rem;font-variant-numeric:tabular-nums}th,td{padding:.55rem .7rem;border:1px solid #e1e4e5;text-align:start;vertical-align:top;overflow-wrap:anywhere}tbody tr:nth-child(odd){background:#f3f6f6}td p{margin:.2rem 0!important}
-.parameter-table{min-width:1250px}.parameter-table th:first-child{width:10%}.parameter-table th:nth-child(3){width:20%}.parameter-table th:nth-child(7){width:25%}.param-tools{display:flex;flex-wrap:wrap;align-items:end;gap:1rem}
-input,select,button{font:inherit;max-width:100%}input,select{padding:.45rem .65rem;border:1px solid #999}.param-tools label{display:grid;gap:.35rem;max-width:28rem}#search-form label{display:block;margin-bottom:.6rem}#search-query{width:100%;max-width:38rem}#search-results{padding-left:1.5rem}#search-results li{padding:.8rem 0;border-bottom:1px solid #e1e4e5}#search-results small{display:block;color:#666}#search-results p{margin:.3rem 0}
+.parameter-table{min-width:1060px;table-layout:fixed}
+.parameter-table th:nth-child(1){width:15%}
+.parameter-table th:nth-child(2){width:7%}
+.parameter-table th:nth-child(3){width:17%}
+.parameter-table th:nth-child(4){width:7%}
+.parameter-table th:nth-child(5){width:7%}
+.parameter-table th:nth-child(6){width:8%}
+.parameter-table th:nth-child(7){width:7%}
+.parameter-table th:nth-child(8){width:20%}
+.parameter-table tr:target{background:#fff1b8}
+.parameter-table th{background:#e7eef3;color:#205579}
+.parameter-table th:first-child,.parameter-table td:first-child{position:sticky;left:0;background:inherit}
+.parameter-table tbody tr:nth-child(even){background:#fcfcfc}
+.parameter-table th:first-child{background:#e7eef3}
+.parameter-table tbody tr:target{background:#fff1b8}
+.parameter-table td a{font:85%/1.55 ui-monospace,Menlo,monospace}
+#parameter-reset{cursor:pointer;background:#fcfcfc;color:#205579;border:1px solid #7896ad;padding:.45rem .8rem}
+#parameter-count{margin-block:.7rem}
+.param-tools{display:flex;flex-wrap:wrap;align-items:end;gap:1rem}
+input,select,button{font:inherit;max-width:100%}input,select{padding:.45rem .65rem;border:1px solid #999}.param-tools label{display:grid;grid-template-columns:minmax(0,1fr);gap:.35rem;max-width:min(100%,28rem);min-width:0}#search-form label{display:block;margin-bottom:.6rem}#search-query{width:100%;max-width:38rem}#search-results{padding-left:1.5rem}#search-results li{padding:.8rem 0;border-bottom:1px solid #e1e4e5}#search-results small{display:block;color:#666}#search-results p{margin:.3rem 0}
 figure{margin:1.5rem 0 2.5rem}figcaption{margin-bottom:.8rem;line-height:1.6}figure img{max-width:100%;height:auto;display:block;border:1px solid #e1e4e5}figure a{display:block}dialog{max-width:96vw;max-height:96vh;border:1px solid #777;padding:1rem;background:#fcfcfc}dialog::backdrop{background:#000b}dialog img{max-width:100%;max-height:78vh;display:block;margin:1rem auto}dialog p{margin:.5rem 0}dialog button{padding:.35rem .8rem;background:white;border:1px solid #777}
 .source-code{font:13px/1.6 ui-monospace,Menlo,monospace;max-height:70vh;overflow:auto;border:1px solid #ddd;margin:1rem 0;background:#f3f6f6}.source-line{display:flex;white-space:pre;min-width:max-content}.source-line a{position:sticky;left:0;color:#666;background:#e7e9e9;flex:0 0 5em;text-align:right;padding:0 1em}.source-line code{white-space:pre;overflow-wrap:normal;padding:0 .7rem}.source-line:target{background:#fff1b8}.source-code:empty{display:none}footer{margin-top:2rem;border-top:1px solid #e1e4e5;padding-top:1rem;color:#666;font-size:.85rem;overflow-wrap:anywhere}[hidden]{display:none!important}
 @media(max-width:768px){.book-brand span{font-size:1.2rem}.book-brand small{font-size:.85rem}.book-document{padding:1.4rem 1.3rem}.book-toc li a{font-size:.88rem}.book-toc h2{font-size:.9rem}.source-code{max-height:60vh}}
+@media(max-width:768px){
+  .book-toc{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+  .book-toc section:last-child{grid-column:auto}
+  .book-toc section:last-child ul{display:block}
+  .book-toc h2{font-size:.83rem;overflow-wrap:anywhere}
+  .book-toc li a{line-height:1.45}
+  .book-head{min-width:0}
+  .book-brand{max-width:100%}
+  .chapter h1{font-size:1.55rem}
+  .chapter h2{font-size:1.32rem}
+  .chapter h3{font-size:1.13rem}
+  .parameter-table,.parameter-table tbody,.parameter-table tr{display:block;min-width:0}
+  .parameter-table thead{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+  .parameter-table tr{padding:.5rem 0;border-top:1px solid #c7d6e0}
+  .parameter-table td,.parameter-table td:first-child{display:grid;grid-template-columns:6.5rem minmax(0,1fr);gap:.5rem;border:0;padding:.25rem .4rem;position:static}
+  .parameter-table td::before{content:attr(data-label);font-weight:700;color:#205579}
+  .parameter-table td:first-child code{font-weight:bold;font-size:1em}
+}
 @media print{.source-code{max-height:none;overflow:visible}dialog{display:none}}

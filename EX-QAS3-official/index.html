@@ -1,147 +1,91 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>QAS3 官方回归 | TERPSICHORE</title><meta name="description" content="TERPSICHORE源码知识、wout2terps转换约定与官方算例同参数对比">
+<title>QAS3 上游回归 | TERPSICHORE</title><meta name="description" content="TERPSICHORE-lyh2 使用手册、TOML 输入参数、VMEC 与 DESC 平衡转换及稳定性算例">
 <link rel="stylesheet" href="../Source-Code/assets/book.css"><link rel="stylesheet" href="../Source-Code/assets/terpsichore.css">
 <script defer src="../Source-Code/assets/site.js"></script></head><body>
 <a class="book-skip" href="#book-reading">跳至正文</a>
-<aside class="book-rail"><div class="book-head"><a class="book-brand" href="../index.html"><span>TERPSICHORE<small>理想 MHD 稳定性手册</small></span></a>
+<aside class="book-rail"><div class="book-head"><a class="book-brand" href="../index.html"><span>TERPSICHORE<small>lyh2 · 理想 MHD 稳定性手册</small></span></a>
 <form class="book-find" role="search" action="../Source-Code/search.html"><input type="search" name="q" placeholder="搜索方程、参数或算例" aria-label="搜索全站" required></form></div>
-<nav class="book-toc" aria-label="全站目录"><section><h2><a href="../Source-Code/physics.html">源码知识</a></h2><ul><li><a href="../Source-Code/physics.html">物理模型与研究范围</a></li><li><a href="../Source-Code/ipo.html">输入—处理—输出</a></li><li><a href="../Source-Code/numerics.html">数值流程与迭代收敛</a></li><li><a href="../Source-Code/parameters.html">输入参数与推荐设置</a></li><li><a href="../Source-Code/results.html">输出文件与结果判读</a></li><li><a href="../Source-Code/build.html">编译与运行环境</a></li><li><a href="../Source-Code/source-map.html">源码导航与参考</a></li><li><a href="../Source-Code/browse.html">源码浏览与下载</a></li></ul></section><section><h2><a href="../Source-Code/lyh1.html">改动记录</a></h2><ul><li><a href="../Source-Code/lyh1.html">上游与 lyh1 集成</a></li><li><a href="../Source-Code/wout2terps.html">wout2terps 转换合同</a></li><li><a href="../Source-Code/validation.html">校验与历史经验</a></li></ul></section><section><h2><a href="../index.html#cases">算例</a></h2><ul><li><a href="../EX-NCSX-official/index.html">NCSX 官方教程对照</a></li><li><a href="index.html" aria-current="page">QAS3 官方回归</a></li></ul></section></nav></aside>
-<div class="book-pane"><div class="book-crumb"><a href="../index.html">TERPSICHORE 首页</a> / QAS3 官方回归</div><main id="book-reading" class="book-document chapter" tabindex="-1"><h1 id="qas3epfl">QAS3：EPFL 随附回归对照</h1>
-<p>本例将 EPFL TERPSICHORE 1.2 随附 <code>QAS3_fx_cur_bench_n1</code> 的输入和 <code>fort.18</code> 原样交给当前 TERPSICHORE-lyh1 执行，检查打包后的求解器是否保持官方回归结果。当前运行的主要标量与官方参考在输出精度上完全一致。</p>
-<p>本页使用上游原名 QAS3，不将它擅自等同于 NCSX Li383，也不把该测试描述成现代VMEC NetCDF转换准确性的独立证明。NCSX官方教程的转换与历史差异另见 <a href="../EX-NCSX-official/index.html">NCSX案例</a>。</p>
-<h2 id="_1">来源与输入</h2>
-<ul>
-<li><a href="https://gitlab.epfl.ch/spc/public/terpsichore">EPFL TERPSICHORE源码</a>，tag <code>1.2</code>；其中 <code>QAS3_fx_benchmark/QAS3_fx_cur_bench_n1.data</code>、<code>QAS3_fx_benchmark/fort.18</code> 与 <code>tests/QAS3_fx_cur_bench_n1/QAS3_fx_cur_bench_n1.out_reference</code>。</li>
-<li>当前版本代码提交：<code>e29943ef6e713d5138c6962407d4c7bc6ee5b3cf</code>。</li>
-<li>输入、平衡和参考文件逐字节保留；原输入已有当前读取器所需的尺寸记录，不需要适配。</li>
-</ul>
-<div class="table-scroll"><table>
-<thead>
-<tr>
-<th>设置</th>
-<th>原输入与本次一致</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>NI / IVAC / NVI</td>
-<td>64 / 16 / 80</td>
-</tr>
-<tr>
-<td>NJ / NK</td>
-<td>91 / 73</td>
-</tr>
-<tr>
-<td>MM / NMIN / NMAX</td>
-<td>14 / -10 / +10</td>
-</tr>
-<tr>
-<td>MMS / NSMIN / NSMAX / NSTA</td>
-<td>10 / -14 / 14 / 3</td>
-</tr>
-<tr>
-<td>LCURRF / LPRESS / LMESHP / LMESHV</td>
-<td>1 / 0 / 1 / 2</td>
-</tr>
-<tr>
-<td>MODELK / NOWALL / AWALL</td>
-<td>0 / +1 / 6.5</td>
-</tr>
-<tr>
-<td>PVAC / QONAX / GWALL</td>
-<td>1.6001 / 0.65 / 5.5</td>
-</tr>
-<tr>
-<td>DELTAJP / WCT / CURFAC</td>
-<td>0.04 / 0.66667 / 1</td>
-</tr>
-<tr>
-<td>NEV / NITMAX / AL0 / EPSPAM</td>
-<td>1 / 1500 / -6e-5 / 1e-4</td>
-</tr>
-</tbody>
-</table></div>
-<h2 id="input-process-output">Input → Process → Output</h2>
-<p>既有官方 <code>fort.18</code> + 官方控制输入 → 当前GCC编译的 <code>tpr_ap.x</code> → 与随附参考日志进行标量、分量停止与诊断曲线对照。该流程直接验证求解器路径，不调用 wout2terps。</p>
-<p>2026-12-09 实际运行，Linux x86-64 / GCC 11.4.0，程序退出码0。</p>
-<p>完整原始工作目录保留在远程 <code>LYH-TERPSICHORE/website_benchmarks_20261209/QAS3-official/</code>，运行、提取与绘图脚本保留在其父目录；源码位于同一远程根内的 <code>validation_20261209_lyh1/TERPSICHORE-lyh1/</code>。原始输出和矩阵未删除，本页提供精选公开副本。</p>
+<nav class="book-toc" aria-label="全站目录"><section><h2><a href="../Source-Code/physics.html">使用手册</a></h2><ul><li><a href="../Source-Code/physics.html">物理模型与适用范围</a></li><li><a href="../Source-Code/build.html">安装与运行环境</a></li><li><a href="../Source-Code/ipo.html">输入、处理与输出</a></li><li><a href="../Source-Code/numerics.html">数值方法与迭代收敛</a></li><li><a href="../Source-Code/results.html">输出文件与结果判读</a></li><li><a href="../Source-Code/source-map.html">源码导航与参考</a></li><li><a href="../Source-Code/browse.html">源码浏览与下载</a></li></ul></section><section><h2><a href="../Source-Code/parameters.html">输入参数表</a></h2><ul><li><a href="../Source-Code/parameters.html">TOML 参数与推荐设置</a></li></ul></section><section><h2><a href="../Source-Code/lyh2.html">TERPSICHORE-lyh2 改动记录</a></h2><ul><li><a href="../Source-Code/lyh2.html">Python 重构与加速</a></li><li><a href="../Source-Code/wout2terps.html">wout2terps：平衡转换与校验</a></li><li><a href="../Source-Code/validation.html">模块校验与适用边界</a></li></ul></section><section><h2><a href="../index.html#cases">算例</a></h2><ul><li><a href="../EX-NCSX-official/index.html">NCSX 官方教程对照</a></li><li><a href="index.html" aria-current="page">QAS3 上游回归</a></li></ul></section></nav></aside>
+<div class="book-pane"><div class="book-crumb"><a href="../index.html">TERPSICHORE 首页</a> / <a href="../index.html#cases">算例</a> / QAS3 上游回归</div><main id="book-reading" class="book-document chapter" tabindex="-1"><h1 id="qas3">QAS3：上游数值回归</h1>
+<p><strong>本征值与上游给出的 Rayleigh 商在六位有效数字内一致。</strong> 这是 <a href="https://gitlab.epfl.ch/spc/public/terpsichore">SPC-EPFL 随附的 QAS3</a> 数值算例，不是 Li383；它直接读取已有平衡，不覆盖 VMEC 或 DESC 转换。</p>
+<h2 id="_1">输入和对照</h2>
+<p>使用原始 <a href="fort.18">fort.18</a> 和<a href="terpsichore_input">定列控制文件</a>对应的 TOML。3 个场周期、65 个径向面、16 层伪真空；角网格 91 × 73，Boozer 谱 305 项，位移谱 191 项，动能模型 0，移位 −6e−5。Python 保留谱和边界，改用原方程残差检验本征对。</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
 <th>量</th>
-<th style="text-align: right;">官方参考</th>
-<th style="text-align: right;">当前 -lyh1</th>
+<th style="text-align: right;"><a href="official_output_excerpt.txt">随附参考输出</a></th>
+<th style="text-align: right;">本次 CPU</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>等离子体体积 [m³]</td>
+<td>体积（m³）</td>
 <td style="text-align: right;">83.16997</td>
-<td style="text-align: right;">83.16997</td>
+<td style="text-align: right;">83.1699747</td>
 </tr>
 <tr>
-<td>Rayleigh quotient</td>
-<td style="text-align: right;">-4.87062e-5</td>
-<td style="text-align: right;">-4.87062e-5</td>
+<td>Rayleigh 商（六位有效数字）</td>
+<td style="text-align: right;">−4.87062e−5</td>
+<td style="text-align: right;">−4.87062e−5</td>
 </tr>
 <tr>
-<td>Normalization eigenvalue</td>
-<td style="text-align: right;">-4.87062e-5</td>
-<td style="text-align: right;">-4.87062e-5</td>
+<td>势能 / 动能</td>
+<td style="text-align: right;">−4.87061836e−5</td>
+<td style="text-align: right;">−4.87061838e−5</td>
 </tr>
 <tr>
-<td>WP</td>
-<td style="text-align: right;">-9.94991e-5</td>
-<td style="text-align: right;">-9.94991e-5</td>
-</tr>
-<tr>
-<td>WK</td>
-<td style="text-align: right;">+2.04284</td>
-<td style="text-align: right;">+2.04284</td>
-</tr>
-<tr>
-<td>WP/WK</td>
-<td style="text-align: right;">-4.87061836e-5</td>
-<td style="text-align: right;">-4.87061836e-5</td>
-</tr>
-<tr>
-<td>原生带符号 growth</td>
-<td style="text-align: right;">+8.31507674e-3</td>
-<td style="text-align: right;">+8.31507674e-3</td>
-</tr>
-<tr>
-<td>迭代次数 / 上限</td>
-<td style="text-align: right;">6 / 1500</td>
-<td style="text-align: right;">6 / 1500</td>
-</tr>
-<tr>
-<td>未收敛 X / Y 分量</td>
-<td style="text-align: right;">0 / 0</td>
-<td style="text-align: right;">0 / 0</td>
-</tr>
-<tr>
-<td>原生总CPU时间 [s]</td>
-<td style="text-align: right;">24.18</td>
-<td style="text-align: right;">14.81404</td>
+<td>归一化增长率指标</td>
+<td style="text-align: right;">8.31507674e−3</td>
+<td style="text-align: right;">8.31507676e−3</td>
 </tr>
 </tbody>
 </table></div>
-<p>CPU时间不属于精度验收指标。有限输出小数完全一致，并不意味着内部浮点逐位相同；这里不声称整份日志除时间外逐字节相同。完整标量差值见 <a href="comparison.csv">comparison.csv</a> 与 <a href="comparison.json">comparison.json</a>。</p>
-<p>在当前定义下 WP&lt;0、WK&gt;0，Rayleigh、normalization和WP/WK一致且分量停止检查通过，因此该回归本征解保持上游的不稳定符号。此结果限于该离散设置和本征分支，未进行连续谱、模谱截断、壁面位置或空间网格的独立收敛扫描。</p>
-<h2 id="_2">诊断图如何阅读</h2>
-<p>径向q、Mercier来自原生表格，横轴使用 <code>s=(i-0.5)/NI</code> 的等离子体半网格；原生XI/ETA曲线分别来自全网格/半网格。各面板仅使用单一公共幅度因子，不逐条曲线归一化；这种显示保留同一变量内不同谐波的相对幅度。Fourier谐波是一个耦合本征向量的分量，不能把各谐波幅度解释为独立模的增长率。</p>
-<h2 id="_3">复现与下载</h2>
-<p>检出完整网站仓库并进入本算例目录后：</p>
-<pre><code class="language-bash">python3 reproduce.py --source ../Source-Code/TERPSICHORE-lyh1 --output reproduction
+<p>能量比与参考打印值的相对差约为 4.16e−9。两边本征向量的归一化不同，应比较比值。取动能为 1，当前 CPU 的等离子体势能约 −9.09485e−5，外区约 +4.22423e−5。主导谐波 (2,1) 与其他分量属于同一本征向量。</p>
+<h2 id="_2">物理限制</h2>
+<p>按原参数 <code>nowall=1</code> 构造的壁面采样点中最小柱半径为 <strong>−0.2311 m</strong>。程序给出了几何警告。这里保留原参数用于验证算法的一致性，不能把该负本征值视作真实装置外部不稳定性的定量预测。物理研究需要重新指定有效壁面，检查壁面与等离子体的相对位置，再做收敛扫描。</p>
+<h2 id="_3">如何复算</h2>
+<p>按<a href="../Source-Code/build.html">安装说明</a>准备 Python 环境。在本地新目录中将上面的 fort.18与 <a href="case.toml">case.toml</a> 放在一起。第一条命令只需要 CPU；第二条需要安装 GPU 依赖和可用的 NVIDIA GPU。</p>
+<pre><code class="language-bash">python -m terpsichore run case.toml --device cpu --threads 2 -o runs/cpu
+python -m terpsichore run case.toml --device cuda --threads 2 -o runs/cuda
 </code></pre>
-<p>脚本默认构建求解器，原样复制本页的两个输入文件，在新目录运行并重新提取对比结果；已存在的结果目录会被保留。数值提取仅依赖Python标准库，绘图另需NumPy/Matplotlib。</p>
+<h2 id="_4">设备对照与原始数据</h2>
+<p>两轮以 CPU→CUDA、CUDA→CPU 的次序运行，均使用 2 个 BLAS 线程、相同控制参数和残差阈值 1e−7。CPU 为 Xeon Platinum 8470Q，混合路径另用 RTX 5090 与 Warp 1.20.1。计时取 <code>timing.total_seconds</code>，从准备输入到写出模态，包含两端数据传输，不含启动解释器和首次编译 Warp 内核。每个设备仅两次，未固定 CPU 亲和性，不能外推到其他网格或硬件。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>后端</th>
+<th style="text-align: right;">第一轮 λ</th>
+<th style="text-align: right;">原方程相对残差</th>
+<th style="text-align: right;">时间 1 / 2（s）</th>
+<th style="text-align: right;">平均（s）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CPU</td>
+<td style="text-align: right;">−4.87061838026e−5</td>
+<td style="text-align: right;">6.90e−10</td>
+<td style="text-align: right;">6.46 / 6.50</td>
+<td style="text-align: right;">6.48</td>
+</tr>
+<tr>
+<td>CPU + CUDA</td>
+<td style="text-align: right;">−4.87061838006e−5</td>
+<td style="text-align: right;">6.55e−10</td>
+<td style="text-align: right;">4.75 / 4.81</td>
+<td style="text-align: right;">4.78</td>
+</tr>
+</tbody>
+</table></div>
+<p>两端本征值相对差约 4.20e−11，平均耗时比 1.36。 两轮同设备的本征值在保存精度内相同。将 <code>xi_half</code> 与 <code>eta</code> 分别展平，CPU 与 CUDA 对应向量夹角余弦的绝对值在舍入误差内均为 1；这是同分支的数值证据，不替代分辨率扫描。</p>
 <ul>
-<li><a href="terpsichore_input">官方控制输入</a> · <a href="fort.18">官方fort.18</a> · <a href="official_output_excerpt.txt">官方参考输出</a> · <a href="solver.log">当前完整日志</a></li>
-<li><a href="run_metadata.json">运行哈希与环境记录</a> · <a href="diagnostics.json">径向与谐波数组</a></li>
-<li><a href="reproduce.py">复现脚本</a> · <a href="analyze_benchmarks.py">数值提取脚本</a> · <a href="plot_benchmarks.py">绘图脚本</a></li>
+<li>CPU：<a href="cpu/results.json">第一轮结果</a> · <a href="cpu/modes.npz">模态 NPZ</a> · <a href="cpu/repeat.json">第二轮结果</a></li>
+<li>CUDA：<a href="cuda/results.json">第一轮结果</a> · <a href="cuda/modes.npz">模态 NPZ</a> · <a href="cuda/repeat.json">第二轮结果</a></li>
+<li><a href="comparison.json">对比数据</a> · <a href="compare.py">绘图与复核脚本</a> · <a href="DATA_MANIFEST.json">数据哈希</a> · <a href="../Source-Code/SOURCE_VERSION.json">求解器版本</a></li>
 </ul>
-<p>上游许可与引用见 <a href="../Source-Code/TERPSICHORE-lyh1/LICENSE">源码副本的LICENSE</a> 和 <a href="../Source-Code/TERPSICHORE-lyh1/README.upstream.md">上游README</a>。本次没有修改求解器物理源码。</p><figure><figcaption><strong>官方参考与当前回归结果</strong><br>QAS3主要标量在输出精度上一致。原始输入和fort.18均未改；该项覆盖求解器，不覆盖NetCDF转换。</figcaption><a href="figures/reference_comparison.png" data-full-image><img src="figures/reference_comparison.png" alt="官方参考与当前回归结果" loading="lazy"></a></figure><figure><figcaption><strong>径向诊断与本征向量</strong><br>横轴为原生磁通坐标s，XI/ETA分别在面板内使用统一因子显示；q与Mercier曲线保留原生定义。</figcaption><a href="figures/radial_structure.png" data-full-image><img src="figures/radial_structure.png" alt="径向诊断与本征向量" loading="lazy"></a></figure><figure><figcaption><strong>当前回归向量的谐波构成</strong><br>主要Fourier分量的XIMAX和ETAMAX；同一向量中的谐波不能作为独立本征模判断。</figcaption><a href="figures/harmonics.png" data-full-image><img src="figures/harmonics.png" alt="当前回归向量的谐波构成" loading="lazy"></a></figure>
-<footer>源码基线：TERPSICHORE-lyh1 · <a href="../Source-Code/SOURCE_VERSION.json">版本与文件校验清单</a> · <a href="https://github.com/Yihui-L/TERPSICHORE-websites">网站仓库</a></footer></main></div>
+<p>下载上述两个设备目录及脚本，安装 NumPy 和 Matplotlib 后在算例目录执行 <code>python compare.py</code> 可重建对照数据和下图。详见<a href="../Source-Code/results.html">模态与单元能量定义</a>。</p><figure><figcaption><strong>QAS3 的径向位移与累计势能</strong><br>左图为同一本征向量中峰值最大的五个谐波，共用一个幅值尺度。右图按网格权重累加单元势能；虚线为等离子体边缘，浅色区域为伪真空。</figcaption><a href="mode.png" data-full-image><img src="mode.png" alt="QAS3 的径向位移与累计势能" loading="lazy"></a></figure>
+<footer><a href="../Source-Code/browse.html">TERPSICHORE-lyh2 源码</a> · <a href="../Source-Code/SOURCE_VERSION.json">版本与文件校验清单</a> · <a href="https://github.com/Yihui-L/TERPSICHORE-websites">网站仓库</a></footer></main></div>
 <dialog id="image-dialog"><button type="button" id="close-image">关闭原图</button><img alt=""><p></p></dialog>
 </body></html>

@@ -1,0 +1,80 @@
+# TERPSICHORE-lyh2
+
+从三维静态平衡求理想 MHD 位移本征对。Python 路径独立完成平衡转换、磁坐标重构、能量积分、径向混合有限元组装和移位本征求解；无需编译 Fortran，也不调用 STELLOPT。随附的 SPC-EPFL TERPSICHORE 1.2 源码只用于可选的[分阶段对照](VALIDATION.md)。
+
+## 安装与首次运行
+
+在本版本目录下使用 Python 3.11 或更高版本。以下命令适用于 POSIX shell；运行目录必须不存在。首次测试不需要外部平衡数据。
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -e '.[test]'
+python -m pytest -q -rs
+terpsichore run --help
+```
+
+[安装配置](pyproject.toml)定义依赖及可选功能。`python -m terpsichore` 与 `terpsichore` 等效。只需 VMEC 或已有 `fort.18` 时，无需安装 DESC 或 Warp。
+
+| 配置 | 放在 TOML 旁的输入 | 稳定性边界 |
+| --- | --- | --- |
+| [qas3.toml](examples/qas3.toml) | 上游 `QAS3_fx_benchmark/fort.18`，文件名保留 `fort.18` | 16 层伪真空 |
+| [ncsx.toml](examples/ncsx.toml) | VMEC `wout_ncsx_c09r00_fixed.nc` | 12 层伪真空 |
+| [desc.toml](examples/desc.toml) | DESC `desc-ncsx.h5` | 固定边界 |
+
+源码中的 TOML 是控制参数，不代替平衡数据。可从 [SPC-EPFL 上游](https://gitlab.epfl.ch/spc/public/terpsichore) 取得 QAS3 平衡。已有 VMEC 结果或 QAS3 文件后，选对应的命令：
+
+```sh
+terpsichore prepare examples/ncsx.toml -o runs/ncsx-input
+terpsichore run examples/ncsx.toml -o runs/ncsx-cpu --threads 1
+terpsichore run examples/qas3.toml -o runs/qas3-cpu
+```
+
+`prepare` 只生成并核对输入；`run` 自行完成同样的准备工作，再求解。运行第二条不依赖第一条。`equilibrium.path` 相对于 TOML 所在目录；`-o` 相对于执行命令的目录。使用已有 1.2 固定列控制文件时，可先导入，再检查[参数字典](terpsichore/parameters.json)中的物理与数值选项：
+
+```sh
+terpsichore import-input terpsichore_input -o case.toml --format fort18 --equilibrium fort.18
+```
+
+### 没有外部平衡文件时：DESC 示例
+
+以下示例用 [DESC 内置的已求解平衡](https://desc-docs.readthedocs.io/en/stable/_api/examples/desc.examples.get.html) 生成 HDF5。仅在目标文件不存在时执行生成步骤。
+
+```sh
+python -m pip install -e '.[desc]'
+JAX_PLATFORMS=cpu python -c 'from desc.examples import get; get("NCSX").save("examples/desc-ncsx.h5")'
+terpsichore run examples/desc.toml -o runs/desc-ncsx
+```
+
+仅加载可信的、仿星器对称且无压力各向异性的 DESC HDF5。若为 `EquilibriaFamily`，取最后一个平衡。独立 CPU 子进程在必要时调整极向角原点，调用 `VMECIO.save` 写出 `desc_wout.nc`，再走相同的 VMEC 转换流程。导出分辨率由 `surfaces/mpol/ntor` 控制。两个 NCSX 示例的平衡来源、谱或边界可不同，不能直接将本征值之差归因于文件格式。
+
+### 并行与 GPU
+
+```sh
+python -m pip install -e '.[gpu]'
+terpsichore run examples/qas3.toml -o runs/qas3-warp-cpu --device warp-cpu
+terpsichore run examples/qas3.toml -o runs/qas3-cuda --device cuda --threads 1
+```
+
+`--threads` 控制 CPU 数值库线程，非 MPI 进程数。`warp-cpu` 在 CPU 校验 Warp 内核；`cuda` 需要可用的 NVIDIA CUDA 设备。Warp 加速双精度 Boozer 非均匀角投影和迭代中的 K 乘向量；块 LU、Arnoldi 调度和残差核验仍在 CPU。设备间传输及首次编译会影响运行时间，需对同一输入实测。
+
+## 从输入到结果
+
+- **平衡**：支持仿星器对称的 VMEC NetCDF。保留 `mθ − xnζ` 的有符号全环 `xn`，按模号将普通谱映射到 Nyquist 谱。R、Z 用整网格；Jacobian 和五列剖面保留轴占位及半网格。压力乘 μ₀，磁通导数用 `-phips`。不要在转换前自行插值或反转 `xn`。
+- **边界**：`grid.ivac=0` 约束等离子体边缘法向位移；正值允许界面运动，用伪真空连接到导体壁，不读 `mgrid`，也不重建真实线圈场。此选择独立于输入平衡的生成方式。换平衡时重查场周期、两张谱表、角向积分、壁面和模型；不应仅替换路径。
+- **求解**：在 `iteration.al0` 附近求 `Wz = λKz`。`runtime.eigenpairs` 可取 1–8；按离移位的远近搜索，不保证得到全谱最低值。`runtime.residual_tolerance` 检查原方程的相对残差。需要对照参考路径时，见 [VALIDATION.md](VALIDATION.md)。
+
+| 文件 | 应检查的内容 |
+| --- | --- |
+| `fort.18`、`terpsichore_input`、`config.toml` | 实际平衡、固定列控制和生效配置；归档分享前注意配置内解析后的本机路径 |
+| `preparation.json` | 输入与转换产物的 SHA-256、磁面数、体积和谱容量；转换通过不保证平衡物理精度 |
+| `results.json` | `warnings`、各 `pairs` 的 `accepted`、`residual`、`wp`、`wk`、`eigenvalue`、主谐波以及分阶段计时 |
+| `modes.npz` | `m,n` 为全环模号；`xi,eta,xi_half,wpsi,display_mask` 第一维为本征对序号。可用字段见 `results.json` 的 `arrays` |
+
+Python 路径还输出几何谱标记和力平衡检查量；`runtime.postprocess=true` 时仅在模型允许且分母有效时重构首个本征对的 `rmu`。应同时检查 `rmu_regularized`。未输出不等于物理值为零。
+
+**先验收，再判读。** 有结果但任一本征对未通过验收时，`run` 退出码为 2；先确认结果文件存在并查看原因。`accepted=true` 仅说明该离散本征对满足程序的数值条件，不排除不合理壁面或谱截断。对正动能的合格分支，负 λ 对应不稳定方向；某一正 λ 不能证明全局稳定。`dominant_mn` 是该向量的主要谐波，不是独立本征值。`modelk=2,3` 保留作投影诊断，不予验收。
+
+## 许可与引用
+
+本版本按 [Apache License 2.0](LICENSE) 分发，保留 SPC-EPFL 的 [NOTICE](NOTICE.md)、[上游说明](README.upstream.md) 和 [贡献说明](CONTRIBUTING.md)。本目录的 Python 实现、TOML、测试与构建期审计工具为维护版改动。使用程序结果时请引用 [Anderson 等，1990，TERPSICHORE](https://doi.org/10.1007/978-1-4613-0659-7_8)，并报告实际版本、配置和所用平衡的来源。

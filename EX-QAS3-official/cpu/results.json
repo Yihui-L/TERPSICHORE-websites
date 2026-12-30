@@ -1,0 +1,98 @@
+{
+  "version": "2.0.0",
+  "runtime": {
+    "device": "cpu",
+    "threads": 2,
+    "solver": "python",
+    "residual_tolerance": 1e-07,
+    "max_iterations": 1500,
+    "krylov_dimension": 24,
+    "eigenpairs": 1,
+    "postprocess": true
+  },
+  "environment": {
+    "python": "3.12.14",
+    "numpy": "2.2.5",
+    "scipy": "1.15.3"
+  },
+  "equilibrium": {
+    "format": "fort18",
+    "source_sha256": "fb7e5cd2c812615f9cb481f1fb39e187f349f39e31f6e858b056725466caa906",
+    "nfp": 3,
+    "ns": 65,
+    "mnmax": 94,
+    "max_m": 8,
+    "max_abs_n": 5,
+    "volume": 83.16997466872232,
+    "records": 12286,
+    "sha256": "fb7e5cd2c812615f9cb481f1fb39e187f349f39e31f6e858b056725466caa906",
+    "lmnb": 305,
+    "lmns": 191,
+    "lssl": 1752,
+    "lssd": 553
+  },
+  "ni": 64,
+  "intervals": 80,
+  "modes": 191,
+  "modelk": 0,
+  "shift": -6e-05,
+  "walf": 0.7044522788306141,
+  "wall_min_radius": -0.23109958709421663,
+  "pairs": [
+    {
+      "eigenvalue": -4.870618380263363e-05,
+      "wp": -4.870618380263365e-05,
+      "wk": 1.0000000000000002,
+      "wp_cells": -4.8706183795384535e-05,
+      "residual": 6.897503871535202e-10,
+      "defect": 3.1546780458393043e-13,
+      "accepted": true,
+      "cell_agreement": true,
+      "growth": 0.008315076755226074,
+      "dominant_mn": [
+        2,
+        1
+      ],
+      "initial_residual": 6.897503871535202e-10,
+      "correction_steps": 0,
+      "ritz_value": -4.8706183778847206e-05
+    }
+  ],
+  "timing": {
+    "prepare_seconds": 0.03636886924505234,
+    "mapping_seconds": 3.5432719327509403,
+    "assembly_seconds": 0.8212829418480396,
+    "applications": 25,
+    "factor_seconds": 0.4027872644364834,
+    "arnoldi_seconds": 0.8562005460262299,
+    "verification_seconds": 0.3778819739818573,
+    "residual_mantissa_bits": 64,
+    "total_seconds": 6.455244246870279
+  },
+  "warnings": [
+    "Nonpositive prescribed wall radius: regression only, not physical validation"
+  ],
+  "arrays": [
+    "active_boozer",
+    "angular_weight_mean",
+    "display_mask",
+    "equi",
+    "equiv",
+    "eta",
+    "glm",
+    "glm_valid",
+    "iota",
+    "m",
+    "mb",
+    "n",
+    "nb",
+    "pressure",
+    "ql",
+    "rmu",
+    "rmu_regularized",
+    "s",
+    "wpsi",
+    "xi",
+    "xi_half"
+  ]
+}

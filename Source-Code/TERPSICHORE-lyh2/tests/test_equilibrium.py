@@ -1,0 +1,117 @@
+"""Mixed-grid contract tests; optional independent reference and DESC replays."""
+import json
+import math
+import os
+from pathlib import Path
+import tempfile
+import unittest
+
+from netCDF4 import Dataset
+import numpy as np
+
+from terpsichore.equilibrium import prepare_equilibrium
+
+
+def _fixture(path):
+    """Small asymmetric-in-n spectrum with *stellarator-symmetric* coefficients."""
+    with Dataset(path, "w", format="NETCDF3_64BIT_OFFSET") as f:
+        for name, count in (("radius", 5), ("ordinary", 3), ("nyquist", 4)):
+            f.createDimension(name, count)
+        scalars = dict(nfp=3, ns=5, mpol=2, ntor=1, mnmax=3, mnmax_nyq=4,
+                       lasym__logical__=0, ier_flag=0, gamma=0., wb=.05,
+                       volume_p=4 * math.pi**2 * 2.5)
+        for name, value in scalars.items():
+            f.createVariable(name, "f8" if isinstance(value, float) else "i4")[...] = value
+        for name, values in dict(xm=[1, 0, 1], xn=[0, 0, -3],
+                                 xm_nyq=[0, 1, 1, 1], xn_nyq=[0, -3, 0, 3]).items():
+            dim = "nyquist" if name.endswith("nyq") else "ordinary"
+            f.createVariable(name, "f8", (dim,))[:] = values
+        for name, values in dict(iotas=[0, .3, .4, .5, .6], mass=[0, 5, 4, 3, 2],
+                                 pres=[0, 100., 50., 25., 10.], phips=[0, -1, -1, -1, -1],
+                                 vp=[0, 1, 2, 3, 4]).items():
+            f.createVariable(name, "f8", ("radius",))[:] = values
+        s = np.arange(5.)
+        for name, cols in dict(rmnc=[s, 8.+s, .1*s], zmns=[2*s, 0*s, -.1*s],
+                               gmnc=[-s, .25*s, 1e-105*s, -.25*s]).items():
+            dim = "nyquist" if name == "gmnc" else "ordinary"
+            f.createVariable(name, "f8", ("radius", dim))[:] = np.column_stack(cols)
+
+
+class TestEquilibrium(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.vmec = self.root / "wout.nc"
+        self.output = self.root / "fort.18"
+        self.options = {"format": "vmec", "path": str(self.vmec)}
+        _fixture(self.vmec)
+
+    def test_signed_modes_mixed_grids_and_units(self):
+        result = prepare_equilibrium(self.options, self.output)
+        json.dumps(result, allow_nan=False)
+        self.assertEqual((result["nfp"], result["ns"], result["mnmax"]), (3, 5, 4))
+        self.assertEqual(result["missing_counters"], ["itfsq", "niter"])
+        self.assertAlmostEqual(result["volume"], 10 * math.pi**2)
+        lines = self.output.read_text().splitlines()
+        self.assertEqual((len(lines), len(lines[0])), (46, 93))
+        self.assertEqual([int(lines[0][k:k+4]) for k in range(60, 92, 4)],
+                         [4, 5, 2, 1, 3, 1, 0, 0])
+        self.assertEqual(list(map(float, lines[2].split())), [1, 1, 0, 0])
+        self.assertEqual(list(map(float, lines[4].split())), [0, 0, 0, 0])
+        self.assertEqual(list(map(float, lines[11].split())), [1, -3, .1, -.1, .25])
+        self.assertEqual(list(map(float, lines[15].split())), [1, 3, 0, 0, -.25])
+        self.assertIn("1.00000000000000-105", lines[13])
+        self.assertEqual([float(lines[1+8*i].split()[-1]) for i in range(5)],
+                         [0, -1, -2, -3, -4])
+        profile = np.array([list(map(float, row.split())) for row in lines[-5:]])
+        np.testing.assert_array_equal(profile[0], 0.)
+        np.testing.assert_allclose(profile[1], [.3, 5, 4*math.pi*1e-5, 1, 1], rtol=1e-14)
+        np.testing.assert_array_equal(profile[:, 4], [0, 1, 2, 3, 4])
+
+    def test_invalid_wout_preserves_prior_target(self):
+        self.output.write_bytes(b"prior")
+        for key, idx, value in [
+            ("lasym__logical__", (), 1), ("ier_flag", (), 1), ("ns", (), 998),
+            ("xm", 2, 1.5), ("xn", 2, 1), ("xn_nyq", 3, -3), ("xn", 2, 6),
+            ("xm_nyq", 2, 37), ("xn_nyq", 3, 93), ("gmnc", (1, 0), 2.),
+            ("volume_p", (), .2), ("iotas", 0, .2), ("phips", 2, 0.),
+            ("rmnc", (1, 2), np.nan), ("zmns", (4, 0), 0.),
+        ]:
+            with self.subTest(key=key, idx=idx):
+                _fixture(self.vmec)
+                with Dataset(self.vmec, "a") as f:
+                    f.variables[key][idx] = value
+                with self.assertRaises(ValueError):
+                    prepare_equilibrium(self.options, self.output)
+                self.assertEqual(self.output.read_bytes(), b"prior")
+
+    def test_fort18_passthrough_and_corruption(self):
+        original = prepare_equilibrium(self.options, self.output)
+        copy = self.root / "copy"
+        raw = self.output.read_bytes()
+        options = dict(format="fort18", path=self.output)
+        self.assertEqual(prepare_equilibrium(options, copy)["sha256"], original["sha256"])
+        self.assertEqual(copy.read_bytes(), raw)
+        for damaged in (raw[:-20], raw + b"\n", raw.replace(b"0.00000000000000E+00",
+                                                          b"9.00000000000000E+00", 1)):
+            self.output.write_bytes(damaged)
+            with self.assertRaises(ValueError):
+                prepare_equilibrium(options, copy)
+            self.assertEqual(copy.read_bytes(), raw)
+
+    @unittest.skipUnless(os.environ.get("TERPS_NCSX_DIR"), "optional NCSX fixture")
+    def test_ncsx_reference(self):
+        folder = Path(os.environ["TERPS_NCSX_DIR"])
+        prepare_equilibrium(dict(format="vmec", path=folder / "wout_ncsx_c09r00_fixed.nc"),
+                            self.output)
+        self.assertEqual(self.output.read_bytes(), (folder / "fort.18").read_bytes())
+
+    @unittest.skipUnless(os.environ.get("TERPS_DESC_H5"), "optional trusted DESC HDF5")
+    def test_desc_roundtrip(self):
+        result = prepare_equilibrium(dict(format="desc", path=os.environ["TERPS_DESC_H5"]),
+                                     self.output)
+        vmec = self.root / "desc_wout.nc"
+        second = prepare_equilibrium(dict(format="vmec", path=vmec), self.root / "second")
+        self.assertEqual(result["sha256"], second["sha256"])
+        self.assertEqual(result["wout_sha256"], second["source_sha256"])

@@ -1,113 +1,187 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>输出文件与结果判读 | TERPSICHORE</title><meta name="description" content="TERPSICHORE源码知识、wout2terps转换约定与官方算例同参数对比">
+<title>输出文件与结果判读 | TERPSICHORE</title><meta name="description" content="TERPSICHORE-lyh2 使用手册、TOML 输入参数、VMEC 与 DESC 平衡转换及稳定性算例">
 <link rel="stylesheet" href="assets/book.css"><link rel="stylesheet" href="assets/terpsichore.css">
 <script defer src="assets/site.js"></script></head><body>
 <a class="book-skip" href="#book-reading">跳至正文</a>
-<aside class="book-rail"><div class="book-head"><a class="book-brand" href="../index.html"><span>TERPSICHORE<small>理想 MHD 稳定性手册</small></span></a>
+<aside class="book-rail"><div class="book-head"><a class="book-brand" href="../index.html"><span>TERPSICHORE<small>lyh2 · 理想 MHD 稳定性手册</small></span></a>
 <form class="book-find" role="search" action="search.html"><input type="search" name="q" placeholder="搜索方程、参数或算例" aria-label="搜索全站" required></form></div>
-<nav class="book-toc" aria-label="全站目录"><section><h2><a href="physics.html">源码知识</a></h2><ul><li><a href="physics.html">物理模型与研究范围</a></li><li><a href="ipo.html">输入—处理—输出</a></li><li><a href="numerics.html">数值流程与迭代收敛</a></li><li><a href="parameters.html">输入参数与推荐设置</a></li><li><a href="results.html" aria-current="page">输出文件与结果判读</a></li><li><a href="build.html">编译与运行环境</a></li><li><a href="source-map.html">源码导航与参考</a></li><li><a href="browse.html">源码浏览与下载</a></li></ul></section><section><h2><a href="lyh1.html">改动记录</a></h2><ul><li><a href="lyh1.html">上游与 lyh1 集成</a></li><li><a href="wout2terps.html">wout2terps 转换合同</a></li><li><a href="validation.html">校验与历史经验</a></li></ul></section><section><h2><a href="../index.html#cases">算例</a></h2><ul><li><a href="../EX-NCSX-official/index.html">NCSX 官方教程对照</a></li><li><a href="../EX-QAS3-official/index.html">QAS3 官方回归</a></li></ul></section></nav></aside>
-<div class="book-pane"><div class="book-crumb"><a href="../index.html">TERPSICHORE 首页</a> / 输出文件与结果判读</div><main id="book-reading" class="book-document chapter" tabindex="-1"><h1 id="_1">输出文件与结果分析</h1>
-<p>先检查求解是否完成、是否得到可信本征对，再判断该本征分支的稳定性；最后才比较论文或另一程序。CPU时间、迭代次数或最大谐波名字都不能替代这个顺序。</p>
-<h2 id="_2">文件与读取顺序</h2>
+<nav class="book-toc" aria-label="全站目录"><section><h2><a href="physics.html">使用手册</a></h2><ul><li><a href="physics.html">物理模型与适用范围</a></li><li><a href="build.html">安装与运行环境</a></li><li><a href="ipo.html">输入、处理与输出</a></li><li><a href="numerics.html">数值方法与迭代收敛</a></li><li><a href="results.html" aria-current="page">输出文件与结果判读</a></li><li><a href="source-map.html">源码导航与参考</a></li><li><a href="browse.html">源码浏览与下载</a></li></ul></section><section><h2><a href="parameters.html">输入参数表</a></h2><ul><li><a href="parameters.html">TOML 参数与推荐设置</a></li></ul></section><section><h2><a href="lyh2.html">TERPSICHORE-lyh2 改动记录</a></h2><ul><li><a href="lyh2.html">Python 重构与加速</a></li><li><a href="wout2terps.html">wout2terps：平衡转换与校验</a></li><li><a href="validation.html">模块校验与适用边界</a></li></ul></section><section><h2><a href="../index.html#cases">算例</a></h2><ul><li><a href="../EX-NCSX-official/index.html">NCSX 官方教程对照</a></li><li><a href="../EX-QAS3-official/index.html">QAS3 上游回归</a></li></ul></section></nav></aside>
+<div class="book-pane"><div class="book-crumb"><a href="../index.html">TERPSICHORE 首页</a> / <a href="physics.html">使用手册</a> / 输出文件与结果判读</div><main id="book-reading" class="book-document chapter" tabindex="-1"><h1 id="_1">输出文件与稳定性判读</h1>
+<p>先问两个问题：本征向量是否满足未移位的离散方程？这个离散问题是否代表要研究的平衡、壁面和扰动空间？<code>accepted</code> 主要回答前一个问题。后一个问题需要检查输入、模型适用性和收敛扫描。</p>
+<h2 id="_2">从结果目录开始</h2>
+<p><code>python -m terpsichore run case.toml -o runs/name</code> 完成后，先读 <code>results.json</code> 中的 <code>pairs</code>，再打开 <code>modes.npz</code>。第 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>j</mi></mrow></math> 个结果与模态数组的第 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>j</mi></mrow></math> 项对应，Python 下标从零开始。</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
-<th>输出</th>
-<th>内容和用途</th>
-<th>解释边界</th>
+<th><code>pairs</code> 字段</th>
+<th>应当怎样读</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>标准输出/log.output</td>
-<td>阶段信息、尺寸、主要本征值、未收敛数与计时</td>
-<td>需连同退出码与完整日志保存</td>
+<td><code>accepted</code></td>
+<td>该离散本征对是否通过数值检查。<code>false</code> 不能直接翻译为“稳定”或“不稳定”。</td>
 </tr>
 <tr>
-<td>fort.16</td>
-<td>更完整的平衡、矩阵和位移诊断</td>
-<td>打印量受开关影响；可能比屏幕多很多内容</td>
+<td><code>eigenvalue</code></td>
+<td>原方程的 Rayleigh 商 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003BB;</mi><mo>&#x0003D;</mo><msub><mi>W</mi><mi>P</mi></msub><mo>&#x0002F;</mo><msub><mi>W</mi><mi>K</mi></msub></mrow></math>，不是输入的谱移位 <code>iteration.al0</code>。</td>
 </tr>
 <tr>
-<td>fort.17</td>
-<td>VMEC/Boozer几何谐波数据，含不同LMAP段</td>
-<td>同一文件的各段必须按header解释</td>
+<td><code>ritz_value</code></td>
+<td>Python 求解器由移位反演算符的 Ritz 值 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003BC;</mi></mrow></math> 还原的 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003C3;</mi><mo>&#x0002B;</mo><mn>1</mn><mo>&#x0002F;</mo><mi>&#x003BC;</mi></mrow></math>，与最终向量的 Rayleigh 商分别计算。</td>
 </tr>
 <tr>
-<td>fort.19</td>
-<td>伪真空/PVI/壁面几何相关数据</td>
-<td>实际输出取决于IVAC和壁面分支</td>
+<td><code>initial_residual</code>、<code>correction_steps</code></td>
+<td>Python 求解器修正前的相对残差、尝试评估的残差修正步数。只保留减小残差的候选解。</td>
 </tr>
 <tr>
-<td>fort.22</td>
-<td>NI、LMNS、ω²；压力、iota、δW径向贡献、模式表；各模位移</td>
-<td>文本格式；不能按任意CSV列读取</td>
+<td><code>wp</code>、<code>wk</code></td>
+<td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>z</mi><mi>T</mi></msup><mi>W</mi><mi>z</mi></mrow></math>、<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>z</mi><mi>T</mi></msup><mi>K</mi><mi>z</mi></mrow></math>。Python 求解器对动能为正的向量归一化至 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>W</mi><mi>K</mi></msub><mo>&#x0003D;</mo><mn>1</mn></mrow></math>。</td>
 </tr>
 <tr>
-<td>fort.23</td>
-<td>平衡、位移、度规等完整数据块</td>
-<td>Fortran sequential unformatted；记录标记和实数精度依编译器，不能当无header裸数组</td>
+<td><code>wp_cells</code>、<code>cell_agreement</code></td>
+<td>从各单元的局部矩阵独立累加势能；验收要求与 <code>wp</code> 的差不超过 <code>1e-5 × abs(wp)</code>，为零时要求两者均为零。</td>
 </tr>
 <tr>
-<td>tpr16_dat_pvi / tpr16_dat_wall</td>
-<td>某些壁面路径的几何诊断</td>
-<td>并非每条路径都有；旧文件可能阻止status=new重建</td>
+<td><code>residual</code>、<code>defect</code></td>
+<td>原方程的相对残差和绝对缺陷范数。两者都与迭代次数不同。</td>
+</tr>
+<tr>
+<td><code>growth</code></td>
+<td>带符号的归一化增长率指标；不能直接作为每秒增长率。</td>
+</tr>
+<tr>
+<td><code>dominant_mn</code></td>
+<td>等离子体内 <code>xi_half</code> 绝对峰值最大的谐波，按实际 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>m</mi><mo>&#x0002C;</mo><mi>n</mi></mrow></math> 给出。</td>
 </tr>
 </tbody>
 </table></div>
-<p><a href="browse.html?file=srcs/tpr_modules_ap.f#L42">单元号</a>、<a href="browse.html?file=srcs/tprgl0_block_ap.f#L1158">fort.17写出</a>、<a href="browse.html?file=srcs/tprgl0_block_ap.f#L1940">fort.22/23写出顺序</a>。</p>
-<h2 id="_3">本征值与增长率</h2>
-<div class="table-scroll"><table>
-<thead>
-<tr>
-<th>日志量</th>
-<th>意义</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>EIGENVALUE SHIFT</td>
-<td>本次 AL0，不是最终答案</td>
-</tr>
-<tr>
-<td>RAYLEIGH QUOTIENT</td>
-<td>当前本征向量的Rayleigh估计</td>
-</tr>
-<tr>
-<td>EIGENVALUE FROM NORMALIZATION</td>
-<td>迭代归一化产生的另一估计</td>
-</tr>
-<tr>
-<td>EIGENVALUE FROM WP/WK</td>
-<td>独立能量回算的最终比值；与前两者核对</td>
-</tr>
-<tr>
-<td>NON CONVERGED X/Y COMPONENTS</td>
-<td>超过EPSPAM分量阈值的个数</td>
-</tr>
-<tr>
-<td>NEGATIVE EIGENVALUES / PIVOTS</td>
-<td>移位矩阵分解的惯性计数，须连同AL0理解</td>
-</tr>
-</tbody>
-</table></div>
-<p>ENERGY 的实际公式是</p>
-<div class="equation"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msup><mi>&#x003C9;</mi><mn>2</mn></msup><mo>&#x0003D;</mo><mfrac><mrow><msub><mi>W</mi><mi>P</mi></msub></mrow><mrow><msub><mi>W</mi><mi>K</mi></msub></mrow></mfrac><mo>&#x0002C;</mo><mspace width="2em" /><mtext mathvariant="monospace">growth</mtext><mo>&#x0003D;</mo><mo>&#x02212;</mo><mo>sign</mo><mo stretchy="false">&#x00028;</mo><msup><mi>&#x003C9;</mi><mn>2</mn></msup><mo stretchy="false">&#x00029;</mo><msqrt><mrow><mfrac><mrow><mo stretchy="false">&#x0007C;</mo><msup><mi>&#x003C9;</mi><mn>2</mn></msup><mo stretchy="false">&#x0007C;</mo></mrow><mrow><msub><mi>W</mi><mrow><mi mathvariant="normal">A</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">f</mi></mrow></msub></mrow></mfrac></mrow></msqrt><mo>&#x0002E;</mo></mrow></math></div>
+<h3 id="_3">本征对与迭代收敛</h3>
+<p>设 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>r</mi><mo>&#x0003D;</mo><mi>W</mi><mi>z</mi><mo>&#x02212;</mo><mi>&#x003BB;</mi><mi>K</mi><mi>z</mi></mrow></math>，程序以 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo>&#x02016;</mo><mi>r</mi><msub><mo>&#x02016;</mo><mn>2</mn></msub></mrow></math> 作为绝对缺陷，以</p>
+<div class="equation"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>&#x003F5;</mi><mo>&#x0003D;</mo><mfrac><mrow><mo>&#x02016;</mo><mi>W</mi><mi>z</mi><mo>&#x02212;</mo><mi>&#x003BB;</mi><mi>K</mi><mi>z</mi><msub><mo>&#x02016;</mo><mn>2</mn></msub></mrow><mrow><mo>&#x02016;</mo><mi>W</mi><mi>z</mi><msub><mo>&#x02016;</mo><mn>2</mn></msub><mo>&#x0002B;</mo><mo stretchy="false">&#x0007C;</mo><mi>&#x003BB;</mi><mo stretchy="false">&#x0007C;</mo><mo>&#x02016;</mo><mi>K</mi><mi>z</mi><msub><mo>&#x02016;</mo><mn>2</mn></msub></mrow></mfrac></mrow></math></div>
 
-<p>所以正的 <code>GROWTH RATE</code> 对应负ω²、不稳定；负值是程序对稳定支的带符号标记，不表示真实耗散阻尼。WALF 在此前已经从体积变量改写为 Alfvén 归一化因子；该输出不能不经密度和单位定义就称为 SI 秒⁻¹增长率。<a href="browse.html?file=srcs/tprgl0_block_ap.f#L1332">WALF改写</a>、<a href="browse.html?file=srcs/tprgl0_block_ap.f#L1770">增长率</a>。</p>
-<h2 id="_4">本征函数与主导谐波</h2>
-<p>PARVEC 输出 <code>LC,MS,NS,XIMAX,ETAMAX</code>。XIMAX/ETAMAX 是各模在等离子体径向网格上的绝对峰值；幅值随本征向量归一化改变。最大者可以标识主导谐波，但不直接给该谐波独立的势能或增长率。<a href="browse.html?file=srcs/tprgl0_block_ap.f#L1956">峰值统计</a>。</p>
-<p>fort.22 中每模的三个径向量为：<code>AM=0.5*(XI_i+XI_{i−1})/s_half^QL</code>、<code>PVP=ETA</code>、<code>PVPI=RMU</code>。这里 AM/PVP/PVPI 是在 PARVEC 中复用的工作数组，不要按早期平衡阶段同名数组的含义解释。其前导模式数组给出真实MS/NS，径向横轴应区分s与ρ=√s。<a href="browse.html?file=srcs/tprgl0_block_ap.f#L1963">赋值与写出</a>。</p>
-<p>XPLO与LEFCPL只筛选显示的峰值/详细向量打印，fort.22仍按全部LMNS逐模写出。因此“日志未列出某模”未必表示该模未参加求解。</p>
-<h2 id="_5">比较官方结果时应保存什么</h2>
+<p>作为相对残差。求解器先用单元能量和矩阵二次型相互核对，再检查动能为正、残差不超过 <code>runtime.residual_tolerance</code>，并限制在 <code>modelk=0,1</code> 才接受结果。<code>modelk=2,3</code> 即使得到实数特征值，也只用于研究惯性投影的数值行为。<a href="browse.html?file=terpsichore/solver.py#L73">检查实现</a></p>
+<p><code>iteration.al0</code> 选择谱中关注的区域。移位反演把最靠近该点的有限特征值放大，故首个返回结果未必是最负的特征值。对接近零的分支，分母也可能很小；如果相对残差较大而绝对缺陷很小，应结合网格扫描判断，不宜放宽阈值后直接下结论。<a href="browse.html?file=terpsichore/solver.py#L107">残差修正</a> · <a href="browse.html?file=terpsichore/solver.py#L139">移位反演与排序</a></p>
+<p><code>runtime.solver="python"</code> 使用固定种子生成初始向量。对照求解器 <code>reference</code> 的反迭代采用随机初值，并按归一化后 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>X</mi><mo>&#x0002C;</mo><mi>Y</mi></mrow></math> 各分量绝对幅值的变化量判停。它的 <code>iteration.epspam</code> 和上式 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003F5;</mi></mrow></math> 是两种判据，不能直接对比数值。即使输入完全相同，参考迭代次数也可能不同。应比较同一分支的形状和未移位残差。<a href="browse.html?file=terpsichore/solver.py#L159">Python 初值</a> · <a href="browse.html?file=native/srcs/pamera_block_24.f#L847">参考初值</a> · <a href="browse.html?file=native/srcs/pamera_block_24.f#L2304">参考判停</a></p>
+<h3 id="_4">正负号与归一化</h3>
+<p>计算采用</p>
+<div class="equation"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>g</mi><mo>&#x0003D;</mo><mo>&#x02212;</mo><mo>sign</mo><mo stretchy="false">&#x00028;</mo><mi>&#x003BB;</mi><mo stretchy="false">&#x00029;</mo><msqrt><mrow><mfrac><mrow><mo stretchy="false">&#x0007C;</mo><mi>&#x003BB;</mi><mo stretchy="false">&#x0007C;</mo></mrow><mrow><msub><mi>W</mi><mrow><mi mathvariant="normal">A</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">f</mi></mrow></msub></mrow></mfrac></mrow></msqrt><mo>&#x0002C;</mo><mspace width="2em" /><msub><mi>W</mi><mrow><mi mathvariant="normal">A</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">f</mi></mrow></msub><mo>&#x0003D;</mo><mfrac><mrow><mo stretchy="false">&#x00028;</mo><mn>2</mn><mi>&#x003C0;</mi><msup><mo stretchy="false">&#x00029;</mo><mn>3</mn></msup><msub><mi>R</mi><mrow><mn>00</mn><mo>&#x0002C;</mo><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi><mi mathvariant="normal">g</mi><mi mathvariant="normal">e</mi></mrow></msub><mspace width="0.167em" /><mo stretchy="false">&#x00028;</mo><msup><mi>B</mi><mn>2</mn></msup><msub><mo stretchy="false">&#x00029;</mo><mrow><mn>00</mn><mo>&#x0002C;</mo><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi><mi mathvariant="normal">g</mi><mi mathvariant="normal">e</mi></mrow></msub></mrow><mrow><mi>V</mi></mrow></mfrac><mo>&#x0002E;</mo></mrow></math></div>
+
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>V</mi></mrow></math>
+<p>是等离子体体积，边缘量取最外等离子体半网格上的零次 Boozer 系数。这个归一化不等价于对任意实验密度剖面求得的物理频率。</p>
+<ul>
+<li><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003BB;</mi><mo>&#x0003C;</mo><mn>0</mn></mrow></math> 且 <code>growth</code> 为正：若本征对通过检查且模型适用，这一分支存在理想不稳定性。</li>
+<li><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003BB;</mi><mo>&#x0003E;</mo><mn>0</mn></mrow></math> 且 <code>growth</code> 为负：该分支为振荡解；负号是文件约定，不代表耗散阻尼。</li>
+<li>当 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003BB;</mi></mrow></math> 接近零，且改动网格、截断或输入精度就改变符号时，应报告为临界附近、符号尚未确定。</li>
+</ul>
+<p>参考日志中的 <code>NUMBER OF NEGATIVE EIGENVALUES</code> 统计的是 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>W</mi><mo>&#x02212;</mo><mi>&#x003C3;</mi><mi>K</mi></mrow></math> 消元时的负主元数。以 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003C3;</mi><mo>&#x0003D;</mo><mo>&#x02212;</mo><mn>0.005</mn></mrow></math> 为例，若一支满足 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003BB;</mi><mo>&#x0003D;</mo><mo>&#x02212;</mo><mn>7.7</mn><mo>&#x000D7;</mo><msup><mn>10</mn><mrow><mo>&#x02212;</mo><mn>7</mn></mrow></msup></mrow></math>、<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>W</mi><mi>K</mi></msub><mo>&#x0003E;</mo><mn>0</mn></mrow></math>，则它在移位矩阵上的二次型为 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><mi>&#x003BB;</mi><mo>&#x02212;</mo><mi>&#x003C3;</mi><mo stretchy="false">&#x00029;</mo><msub><mi>W</mi><mi>K</mi></msub><mo>&#x0003E;</mo><mn>0</mn></mrow></math>。所以负主元计数为零与输出负的 Rayleigh 商并不矛盾，也不能由零计数判定整个模族稳定。<a href="browse.html?file=native/srcs/pamera_block_24.f#L767">参考移位</a> · <a href="browse.html?file=native/srcs/pamera_block_24.f#L575">计数位置</a></p>
+<h2 id="_5">如何读取模态数组</h2>
+<p>记等离子体单元数为 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>N</mi><mi>I</mi></msub></mrow></math>，总单元数为 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>N</mi><mo>&#x0003D;</mo><msub><mi>N</mi><mi>I</mi></msub><mo>&#x0002B;</mo><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">v</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">c</mi></mrow></mrow></math>，谐波数为 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>M</mi></mrow></math>，返回的本征对数为 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>P</mi></mrow></math>。<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>s</mi><mo>&#x0003D;</mo><mn>1</mn></mrow></math> 为等离子体边缘；<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>s</mi><mo>&#x0003E;</mo><mn>1</mn></mrow></math> 只是伪真空的延拓坐标。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th><code>modes.npz</code> 数组</th>
+<th>网格或维度</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>s</code></td>
+<td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>N</mi><mo>&#x0002B;</mo><mn>1</mn></mrow></math> 个节点</td>
+<td>整网格。等离子体中为归一化环向磁通，不是 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msqrt><mrow><mi>s</mi></mrow></msqrt></mrow></math>。</td>
+</tr>
+<tr>
+<td><code>m</code>、<code>n</code>、<code>ql</code></td>
+<td>各 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>M</mi></mrow></math> 项</td>
+<td>实际极向数、有符号全环向数、轴正则化指数。只有 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>m</mi><mo>&#x0003D;</mo><mn>1</mn></mrow></math> 使用 <code>physics.qn</code>。</td>
+</tr>
+<tr>
+<td><code>iota</code>、<code>pressure</code></td>
+<td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>N</mi><mi>I</mi></msub></mrow></math> 个单元中心</td>
+<td>旋转变换和输入压强；NetCDF 转换后的压强是 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003BC;</mi><mn>0</mn></msub><mi>p</mi></mrow></math>，不是 Pa。</td>
+</tr>
+<tr>
+<td><code>glm</code></td>
+<td>启用时 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>N</mi><mi>I</mi></msub><mo>&#x000D7;</mo><mn>4</mn></mrow></math></td>
+<td><a href="browse.html?file=terpsichore/boozer.py#L235">局部 Mercier 诊断</a>，前两列为 Kruskal–Oberman，后两列为非相互作用模型。无定义的项为 NaN，不等于全局本征值。</td>
+</tr>
+<tr>
+<td><code>xi</code></td>
+<td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>P</mi><mo>&#x000D7;</mo><mo stretchy="false">&#x00028;</mo><mi>N</mi><mo>&#x0002B;</mo><mn>1</mn><mo stretchy="false">&#x00029;</mo><mo>&#x000D7;</mo><mi>M</mi></mrow></math></td>
+<td>含轴和最外边界的正则化 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>X</mi></mrow></math>。</td>
+</tr>
+<tr>
+<td><code>eta</code></td>
+<td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>P</mi><mo>&#x000D7;</mo><mi>N</mi><mo>&#x000D7;</mo><mi>M</mi></mrow></math></td>
+<td>单元中心的 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>Y</mi></mrow></math>，可能包含伪真空。</td>
+</tr>
+<tr>
+<td><code>xi_half</code></td>
+<td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>P</mi><mo>&#x000D7;</mo><msub><mi>N</mi><mi>I</mi></msub><mo>&#x000D7;</mo><mi>M</mi></mrow></math></td>
+<td>插值到等离子体半网格并去掉正则化的位移系数。</td>
+</tr>
+<tr>
+<td><code>wpsi</code></td>
+<td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>P</mi><mo>&#x000D7;</mo><mi>N</mi></mrow></math></td>
+<td>径向势能贡献，积分时必须恢复单元权重。</td>
+</tr>
+<tr>
+<td><code>display_mask</code></td>
+<td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>P</mi><mo>&#x000D7;</mo><mi>M</mi></mrow></math></td>
+<td>用于绘图的位移阈值标记，不裁减本征问题。</td>
+</tr>
+<tr>
+<td><code>mb</code>、<code>nb</code>、<code>active_boozer</code></td>
+<td>每个 Boozer 谐波一项</td>
+<td>几何谱模号以及超过幅度阈值的标记；未标记项并未从投影中删除。</td>
+</tr>
+<tr>
+<td><code>equiv</code>、<code>equi</code></td>
+<td>各 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>N</mi><mi>I</mi></msub><mo>&#x02212;</mo><mn>1</mn></mrow></math> 项</td>
+<td>VMEC、Boozer 表示下内节点的归一化力平衡偏差，区别于本征方程残差。</td>
+</tr>
+<tr>
+<td><code>angular_weight_mean</code>、<code>glm_valid</code></td>
+<td>分别为 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>N</mi><mi>I</mi></msub></mrow></math>、<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>N</mi><mi>I</mi></msub><mo>&#x000D7;</mo><mn>4</mn></mrow></math></td>
+<td>角坐标变换的平均权重、四列 Mercier 诊断各自的有效性标记。</td>
+</tr>
+</tbody>
+</table></div>
+<p>对同一个谐波，令 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>s</mi><mrow><mi>i</mi><mo>&#x0002B;</mo><mn>1</mn><mo>&#x0002F;</mo><mn>2</mn></mrow></msub><mo>&#x0003D;</mo><mo stretchy="false">&#x00028;</mo><msub><mi>s</mi><mi>i</mi></msub><mo>&#x0002B;</mo><msub><mi>s</mi><mrow><mi>i</mi><mo>&#x0002B;</mo><mn>1</mn></mrow></msub><mo stretchy="false">&#x00029;</mo><mo>&#x0002F;</mo><mn>2</mn></mrow></math>，则</p>
+<div class="equation"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>&#x003BE;</mi><mrow><mi>i</mi><mo>&#x0002B;</mo><mn>1</mn><mo>&#x0002F;</mo><mn>2</mn></mrow></msub><mo>&#x0003D;</mo><mfrac><mrow><msub><mi>X</mi><mi>i</mi></msub><mo>&#x0002B;</mo><msub><mi>X</mi><mrow><mi>i</mi><mo>&#x0002B;</mo><mn>1</mn></mrow></msub></mrow><mrow><mn>2</mn><msubsup><mi>s</mi><mrow><mi>i</mi><mo>&#x0002B;</mo><mn>1</mn><mo>&#x0002F;</mo><mn>2</mn></mrow><mrow><msub><mi>q</mi><mi>l</mi></msub></mrow></msubsup></mrow></mfrac><mo>&#x0002C;</mo><mspace width="2em" /><msub><mi>W</mi><mi>P</mi></msub><mo>&#x0003D;</mo><msub><mi>N</mi><mi>I</mi></msub><munderover><mo>&#x02211;</mo><mrow><mi>i</mi><mo>&#x0003D;</mo><mn>0</mn></mrow><mrow><mi>N</mi><mo>&#x02212;</mo><mn>1</mn></mrow></munderover><mo stretchy="false">&#x00028;</mo><msub><mi>s</mi><mrow><mi>i</mi><mo>&#x0002B;</mo><mn>1</mn></mrow></msub><mo>&#x02212;</mo><msub><mi>s</mi><mi>i</mi></msub><mo stretchy="false">&#x00029;</mo><mspace width="0.167em" /><msub><mrow><mi mathvariant="normal">w</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">i</mi></mrow><mi>i</mi></msub><mo>&#x0002E;</mo></mrow></math></div>
+
+<p>第一式解释了为何不应在轴点直接除以 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>s</mi><mrow><msub><mi>q</mi><mi>l</mi></msub></mrow></msup></mrow></math>；第二式说明加密真空层后直接求和会出错。求单元势能时保留位移之间的交叉项，所以某处 <code>wpsi</code> 为负不等于该磁面上有一个独立的不稳定本征模。<a href="browse.html?file=terpsichore/matrix.py#L131">半网格位移与能量回算</a></p>
+<p>启用 <code>runtime.postprocess</code> 后，首个本征对还可能带有 <code>rmu</code> 和 <code>rmu_regularized</code>。它们只覆盖等离子体。平行响应的分母为 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>m</mi><msubsup><mi>F</mi><mi>P</mi><mi>&#x02032;</mi></msubsup><mo>&#x02212;</mo><mi>n</mi><msubsup><mi>F</mi><mi>T</mi><mi>&#x02032;</mi></msubsup></mrow></math>，其绝对值小于 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mn>10</mn><mrow><mo>&#x02212;</mo><mn>12</mn></mrow></msup></mrow></math> 时替换成正的 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mn>10</mn><mrow><mo>&#x02212;</mo><mn>12</mn></mrow></msup></mrow></math>。被标记点的尖峰不能解释为已分辨的物理发散。<code>modelk=1</code> 跳过该重构，压强导数或环向磁通导数为零时也可能没有有效数组。缺失不等于平行位移为零。<a href="browse.html?file=terpsichore/parallel_displacement.py#L9">平行位移重构</a></p>
+<h2 id="python">用 Python 交叉检查</h2>
+<p>下面的示例同时检查主导谐波与势能。运行位置为含 <code>runs/</code> 的目录。势能分区分别累计到最后一个等离子体单元和其外的所有伪真空单元。</p>
+<pre><code class="language-python">import json
+from pathlib import Path
+import numpy as np
+
+folder = Path(&quot;runs/name&quot;)
+pairs = json.loads((folder / &quot;results.json&quot;).read_text())[&quot;pairs&quot;]
+with np.load(folder / &quot;modes.npz&quot;, allow_pickle=False) as a:
+    ni = a[&quot;iota&quot;].size
+    s = a[&quot;s&quot;]
+    sh = 0.5 * (s[1:] + s[:-1])
+    for j, pair in enumerate(pairs):
+        xi = a[&quot;xi_half&quot;][j]
+        i, k = np.unravel_index(np.argmax(abs(xi)), xi.shape)
+        dwp = ni * np.diff(s) * a[&quot;wpsi&quot;][j]
+        print(j, pair[&quot;accepted&quot;], pair[&quot;residual&quot;], pair[&quot;eigenvalue&quot;])
+        print(&quot;m, n, s_peak:&quot;, a[&quot;m&quot;][k], a[&quot;n&quot;][k], sh[i])
+        print(&quot;plasma, vacuum, total:&quot;, dwp[:ni].sum(), dwp[ni:].sum(), dwp.sum())
+        print(&quot;energy difference:&quot;, dwp.sum() - pair[&quot;wp&quot;])
+</code></pre>
+<h3 id="_6">如何判断两次计算是否追踪同一分支</h3>
 <ol>
-<li>原始平衡来源与hash，转换工具版本及fort.18 hash。</li>
-<li>最终控制文件：两张表、NJ/NK、IVAC、NSTA、PARFAC、MODELK、压力/电流构造、壁模型/位置、AL0/EPSPAM。</li>
-<li>本征值三种估计、实际迭代与未收敛数、主导模及径向分布。</li>
-<li>参考版本、输入是否完整、是否仅增加当前格式必需尺寸行，以及未复现项。</li>
+<li>核对平衡来源、体积、半网格旋转变换与压强；确认两张模式表、周期性、奇偶性、壁距和响应模型相同。</li>
+<li>比较 <code>xi_half</code> 与 <code>eta</code> 的径向形状、节点和主要谐波比例。每幅图采用共同幅值尺度，避免逐谐波归一化。实向量整体翻号不改变物理。</li>
+<li>用相邻移位和更宽的谱窗口寻找相同结构。近简并时向量可能在子空间内旋转，应比较一组向量张成的空间。</li>
+<li>分开加密平衡径向网格、角积分网格、Boozer 谱、扰动谱和真空网格。记录本征值、残差及势能分区如何变化。数值复现不能代替壁面几何、平衡质量和惯性模型的物理核查。</li>
 </ol>
-<p>仅看到数值相近不证明同分支；仅看到数值不同也不能断言官网结论失效。</p>
-<footer>源码基线：TERPSICHORE-lyh1 · <a href="SOURCE_VERSION.json">版本与文件校验清单</a> · <a href="https://github.com/Yihui-L/TERPSICHORE-websites">网站仓库</a></footer></main></div>
+<footer><a href="browse.html">TERPSICHORE-lyh2 源码</a> · <a href="SOURCE_VERSION.json">版本与文件校验清单</a> · <a href="https://github.com/Yihui-L/TERPSICHORE-websites">网站仓库</a></footer></main></div>
 <dialog id="image-dialog"><button type="button" id="close-image">关闭原图</button><img alt=""><p></p></dialog>
 </body></html>

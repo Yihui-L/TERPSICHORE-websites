@@ -1,68 +1,46 @@
-# QAS3：EPFL 随附回归对照
+# QAS3：上游数值回归
 
-本例将 EPFL TERPSICHORE 1.2 随附 `QAS3_fx_cur_bench_n1` 的输入和 `fort.18` 原样交给当前 TERPSICHORE-lyh1 执行，检查打包后的求解器是否保持官方回归结果。当前运行的主要标量与官方参考在输出精度上完全一致。
+**本征值与上游给出的 Rayleigh 商在六位有效数字内一致。** 这是 [SPC-EPFL 随附的 QAS3](https://gitlab.epfl.ch/spc/public/terpsichore) 数值算例，不是 Li383；它直接读取已有平衡，不覆盖 VMEC 或 DESC 转换。
 
-本页使用上游原名 QAS3，不将它擅自等同于 NCSX Li383，也不把该测试描述成现代VMEC NetCDF转换准确性的独立证明。NCSX官方教程的转换与历史差异另见 [NCSX案例](../EX-NCSX-official/index.html)。
+## 输入和对照
 
-## 来源与输入
+使用原始 [fort.18](fort.18) 和[定列控制文件](terpsichore_input)对应的 TOML。3 个场周期、65 个径向面、16 层伪真空；角网格 91 × 73，Boozer 谱 305 项，位移谱 191 项，动能模型 0，移位 −6e−5。Python 保留谱和边界，改用原方程残差检验本征对。
 
-- [EPFL TERPSICHORE源码](https://gitlab.epfl.ch/spc/public/terpsichore)，tag `1.2`；其中 `QAS3_fx_benchmark/QAS3_fx_cur_bench_n1.data`、`QAS3_fx_benchmark/fort.18` 与 `tests/QAS3_fx_cur_bench_n1/QAS3_fx_cur_bench_n1.out_reference`。
-- 当前版本代码提交：`e29943ef6e713d5138c6962407d4c7bc6ee5b3cf`。
-- 输入、平衡和参考文件逐字节保留；原输入已有当前读取器所需的尺寸记录，不需要适配。
-
-| 设置 | 原输入与本次一致 |
-| --- | --- |
-| NI / IVAC / NVI | 64 / 16 / 80 |
-| NJ / NK | 91 / 73 |
-| MM / NMIN / NMAX | 14 / -10 / +10 |
-| MMS / NSMIN / NSMAX / NSTA | 10 / -14 / 14 / 3 |
-| LCURRF / LPRESS / LMESHP / LMESHV | 1 / 0 / 1 / 2 |
-| MODELK / NOWALL / AWALL | 0 / +1 / 6.5 |
-| PVAC / QONAX / GWALL | 1.6001 / 0.65 / 5.5 |
-| DELTAJP / WCT / CURFAC | 0.04 / 0.66667 / 1 |
-| NEV / NITMAX / AL0 / EPSPAM | 1 / 1500 / -6e-5 / 1e-4 |
-
-## Input → Process → Output
-
-既有官方 `fort.18` + 官方控制输入 → 当前GCC编译的 `tpr_ap.x` → 与随附参考日志进行标量、分量停止与诊断曲线对照。该流程直接验证求解器路径，不调用 wout2terps。
-
-2026-12-09 实际运行，Linux x86-64 / GCC 11.4.0，程序退出码0。
-
-完整原始工作目录保留在远程 `LYH-TERPSICHORE/website_benchmarks_20261209/QAS3-official/`，运行、提取与绘图脚本保留在其父目录；源码位于同一远程根内的 `validation_20261209_lyh1/TERPSICHORE-lyh1/`。原始输出和矩阵未删除，本页提供精选公开副本。
-
-| 量 | 官方参考 | 当前 -lyh1 |
+| 量 | [随附参考输出](official_output_excerpt.txt) | 本次 CPU |
 | --- | ---: | ---: |
-| 等离子体体积 [m³] | 83.16997 | 83.16997 |
-| Rayleigh quotient | -4.87062e-5 | -4.87062e-5 |
-| Normalization eigenvalue | -4.87062e-5 | -4.87062e-5 |
-| WP | -9.94991e-5 | -9.94991e-5 |
-| WK | +2.04284 | +2.04284 |
-| WP/WK | -4.87061836e-5 | -4.87061836e-5 |
-| 原生带符号 growth | +8.31507674e-3 | +8.31507674e-3 |
-| 迭代次数 / 上限 | 6 / 1500 | 6 / 1500 |
-| 未收敛 X / Y 分量 | 0 / 0 | 0 / 0 |
-| 原生总CPU时间 [s] | 24.18 | 14.81404 |
+| 体积（m³） | 83.16997 | 83.1699747 |
+| Rayleigh 商（六位有效数字） | −4.87062e−5 | −4.87062e−5 |
+| 势能 / 动能 | −4.87061836e−5 | −4.87061838e−5 |
+| 归一化增长率指标 | 8.31507674e−3 | 8.31507676e−3 |
 
-CPU时间不属于精度验收指标。有限输出小数完全一致，并不意味着内部浮点逐位相同；这里不声称整份日志除时间外逐字节相同。完整标量差值见 [comparison.csv](comparison.csv) 与 [comparison.json](comparison.json)。
+能量比与参考打印值的相对差约为 4.16e−9。两边本征向量的归一化不同，应比较比值。取动能为 1，当前 CPU 的等离子体势能约 −9.09485e−5，外区约 +4.22423e−5。主导谐波 (2,1) 与其他分量属于同一本征向量。
 
-在当前定义下 WP<0、WK>0，Rayleigh、normalization和WP/WK一致且分量停止检查通过，因此该回归本征解保持上游的不稳定符号。此结果限于该离散设置和本征分支，未进行连续谱、模谱截断、壁面位置或空间网格的独立收敛扫描。
+## 物理限制
 
-## 诊断图如何阅读
+按原参数 `nowall=1` 构造的壁面采样点中最小柱半径为 **−0.2311 m**。程序给出了几何警告。这里保留原参数用于验证算法的一致性，不能把该负本征值视作真实装置外部不稳定性的定量预测。物理研究需要重新指定有效壁面，检查壁面与等离子体的相对位置，再做收敛扫描。
 
-径向q、Mercier来自原生表格，横轴使用 `s=(i-0.5)/NI` 的等离子体半网格；原生XI/ETA曲线分别来自全网格/半网格。各面板仅使用单一公共幅度因子，不逐条曲线归一化；这种显示保留同一变量内不同谐波的相对幅度。Fourier谐波是一个耦合本征向量的分量，不能把各谐波幅度解释为独立模的增长率。
+## 如何复算
 
-## 复现与下载
-
-检出完整网站仓库并进入本算例目录后：
+按[安装说明](../Source-Code/build.html)准备 Python 环境。在本地新目录中将上面的 fort.18与 [case.toml](case.toml) 放在一起。第一条命令只需要 CPU；第二条需要安装 GPU 依赖和可用的 NVIDIA GPU。
 
 ```bash
-python3 reproduce.py --source ../Source-Code/TERPSICHORE-lyh1 --output reproduction
+python -m terpsichore run case.toml --device cpu --threads 2 -o runs/cpu
+python -m terpsichore run case.toml --device cuda --threads 2 -o runs/cuda
 ```
 
-脚本默认构建求解器，原样复制本页的两个输入文件，在新目录运行并重新提取对比结果；已存在的结果目录会被保留。数值提取仅依赖Python标准库，绘图另需NumPy/Matplotlib。
+## 设备对照与原始数据
 
-- [官方控制输入](terpsichore_input) · [官方fort.18](fort.18) · [官方参考输出](official_output_excerpt.txt) · [当前完整日志](solver.log)
-- [运行哈希与环境记录](run_metadata.json) · [径向与谐波数组](diagnostics.json)
-- [复现脚本](reproduce.py) · [数值提取脚本](analyze_benchmarks.py) · [绘图脚本](plot_benchmarks.py)
+两轮以 CPU→CUDA、CUDA→CPU 的次序运行，均使用 2 个 BLAS 线程、相同控制参数和残差阈值 1e−7。CPU 为 Xeon Platinum 8470Q，混合路径另用 RTX 5090 与 Warp 1.20.1。计时取 `timing.total_seconds`，从准备输入到写出模态，包含两端数据传输，不含启动解释器和首次编译 Warp 内核。每个设备仅两次，未固定 CPU 亲和性，不能外推到其他网格或硬件。
 
-上游许可与引用见 [源码副本的LICENSE](../Source-Code/TERPSICHORE-lyh1/LICENSE) 和 [上游README](../Source-Code/TERPSICHORE-lyh1/README.upstream.md)。本次没有修改求解器物理源码。
+| 后端 | 第一轮 λ | 原方程相对残差 | 时间 1 / 2（s） | 平均（s） |
+| --- | ---: | ---: | ---: | ---: |
+| CPU | −4.87061838026e−5 | 6.90e−10 | 6.46 / 6.50 | 6.48 |
+| CPU + CUDA | −4.87061838006e−5 | 6.55e−10 | 4.75 / 4.81 | 4.78 |
+
+两端本征值相对差约 4.20e−11，平均耗时比 1.36。 两轮同设备的本征值在保存精度内相同。将 `xi_half` 与 `eta` 分别展平，CPU 与 CUDA 对应向量夹角余弦的绝对值在舍入误差内均为 1；这是同分支的数值证据，不替代分辨率扫描。
+
+- CPU：[第一轮结果](cpu/results.json) · [模态 NPZ](cpu/modes.npz) · [第二轮结果](cpu/repeat.json)
+- CUDA：[第一轮结果](cuda/results.json) · [模态 NPZ](cuda/modes.npz) · [第二轮结果](cuda/repeat.json)
+- [对比数据](comparison.json) · [绘图与复核脚本](compare.py) · [数据哈希](DATA_MANIFEST.json) · [求解器版本](../Source-Code/SOURCE_VERSION.json)
+
+下载上述两个设备目录及脚本，安装 NumPy 和 Matplotlib 后在算例目录执行 `python compare.py` 可重建对照数据和下图。详见[模态与单元能量定义](../Source-Code/results.html)。

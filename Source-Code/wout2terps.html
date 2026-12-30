@@ -1,61 +1,108 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>wout2terps 转换合同 | TERPSICHORE</title><meta name="description" content="TERPSICHORE源码知识、wout2terps转换约定与官方算例同参数对比">
+<title>wout2terps：平衡转换与校验 | TERPSICHORE</title><meta name="description" content="TERPSICHORE-lyh2 使用手册、TOML 输入参数、VMEC 与 DESC 平衡转换及稳定性算例">
 <link rel="stylesheet" href="assets/book.css"><link rel="stylesheet" href="assets/terpsichore.css">
 <script defer src="assets/site.js"></script></head><body>
 <a class="book-skip" href="#book-reading">跳至正文</a>
-<aside class="book-rail"><div class="book-head"><a class="book-brand" href="../index.html"><span>TERPSICHORE<small>理想 MHD 稳定性手册</small></span></a>
+<aside class="book-rail"><div class="book-head"><a class="book-brand" href="../index.html"><span>TERPSICHORE<small>lyh2 · 理想 MHD 稳定性手册</small></span></a>
 <form class="book-find" role="search" action="search.html"><input type="search" name="q" placeholder="搜索方程、参数或算例" aria-label="搜索全站" required></form></div>
-<nav class="book-toc" aria-label="全站目录"><section><h2><a href="physics.html">源码知识</a></h2><ul><li><a href="physics.html">物理模型与研究范围</a></li><li><a href="ipo.html">输入—处理—输出</a></li><li><a href="numerics.html">数值流程与迭代收敛</a></li><li><a href="parameters.html">输入参数与推荐设置</a></li><li><a href="results.html">输出文件与结果判读</a></li><li><a href="build.html">编译与运行环境</a></li><li><a href="source-map.html">源码导航与参考</a></li><li><a href="browse.html">源码浏览与下载</a></li></ul></section><section><h2><a href="lyh1.html">改动记录</a></h2><ul><li><a href="lyh1.html">上游与 lyh1 集成</a></li><li><a href="wout2terps.html" aria-current="page">wout2terps 转换合同</a></li><li><a href="validation.html">校验与历史经验</a></li></ul></section><section><h2><a href="../index.html#cases">算例</a></h2><ul><li><a href="../EX-NCSX-official/index.html">NCSX 官方教程对照</a></li><li><a href="../EX-QAS3-official/index.html">QAS3 官方回归</a></li></ul></section></nav></aside>
-<div class="book-pane"><div class="book-crumb"><a href="../index.html">TERPSICHORE 首页</a> / wout2terps 转换合同</div><main id="book-reading" class="book-document chapter" tabindex="-1"><h1 id="wout2terps">wout2terps 的转换合同</h1>
-<p><code>wout2terps</code> 是独立Fortran命令，不调用pySTEL、LIBSTELL或TERPSICHORE库。主程序先读NetCDF，再写fort.18，最后生成控制模板；二进制以NetCDF-Fortran与GCC环境构建。<a href="browse.html?file=wout2terps/wout2terps.f90#L1282">主调用</a>。</p>
-<pre><code class="language-bash">wout2terps wout_case.nc --mode-n 1 --npertmax 2 --msmax 32
+<nav class="book-toc" aria-label="全站目录"><section><h2><a href="physics.html">使用手册</a></h2><ul><li><a href="physics.html">物理模型与适用范围</a></li><li><a href="build.html">安装与运行环境</a></li><li><a href="ipo.html">输入、处理与输出</a></li><li><a href="numerics.html">数值方法与迭代收敛</a></li><li><a href="results.html">输出文件与结果判读</a></li><li><a href="source-map.html">源码导航与参考</a></li><li><a href="browse.html">源码浏览与下载</a></li></ul></section><section><h2><a href="parameters.html">输入参数表</a></h2><ul><li><a href="parameters.html">TOML 参数与推荐设置</a></li></ul></section><section><h2><a href="lyh2.html">TERPSICHORE-lyh2 改动记录</a></h2><ul><li><a href="lyh2.html">Python 重构与加速</a></li><li><a href="wout2terps.html" aria-current="page">wout2terps：平衡转换与校验</a></li><li><a href="validation.html">模块校验与适用边界</a></li></ul></section><section><h2><a href="../index.html#cases">算例</a></h2><ul><li><a href="../EX-NCSX-official/index.html">NCSX 官方教程对照</a></li><li><a href="../EX-QAS3-official/index.html">QAS3 上游回归</a></li></ul></section></nav></aside>
+<div class="book-pane"><div class="book-crumb"><a href="../index.html">TERPSICHORE 首页</a> / <a href="lyh2.html">TERPSICHORE-lyh2 改动记录</a> / wout2terps：平衡转换与校验</div><main id="book-reading" class="book-document chapter" tabindex="-1"><h1 id="wout2terps">wout2terps：平衡转换与校验</h1>
+<p><code>TERPSICHORE-lyh2</code> 将转换功能放在 Python 模块 <a href="browse.html?file=terpsichore/equilibrium.py#L1">equilibrium.py</a> 中。<code>prepare</code> 只准备输入，<code>run</code> 包含同一准备步骤。两者都从 TOML 读取稳定性设置，不会根据一份 <code>wout</code> 猜测模族、壁面或求解器移位。</p>
+<h2 id="desc">DESC 如何进入相同的计算链</h2>
+<p>只接受可信来源的 DESC HDF5 平衡，不反序列化 pickle。若输入是 <code>EquilibriaFamily</code>，程序选最后一个成员；需要检查中间态时，先在 DESC 中单独保存该平衡。当前导出要求仿星器对称、各向同性。</p>
+<p>下面是替换算例中 <code>[equilibrium]</code> 的示例，其余 TOML 参数组仍需按目标平衡配置。</p>
+<pre><code class="language-toml">[equilibrium]
+format = &quot;desc&quot;
+path = &quot;equilibrium.h5&quot;
+surfaces = 128
+mpol = 0
+ntor = 0
 </code></pre>
-<p>默认输出名为 <code>fort.18</code>、<code>terpsichore_input</code>。<code>--fort18</code>、<code>--input</code>、<code>--name</code>可覆盖路径/8字符标题。三个输入输出文件名必须不同；更复杂的路径别名/软链接关系不能仅由字符串比较保证，因此使用独立输出目录。<a href="browse.html?file=wout2terps/wout2terps.f90#L1283">文件名检查</a>。</p>
-<h2 id="_1">混合径向网格：转换器不做半到全插值</h2>
+<p><a href="browse.html?file=terpsichore/equilibrium.py#L239">DESC 适配器</a>调用 <a href="https://desc-docs.readthedocs.io/en/stable/_api/vmec/VMECIO/desc.vmec.VMECIO.save.html">DESC 官方 VMECIO.save</a>，写出 <code>desc_wout.nc</code>。这是对原平衡的采样与谱表示变换，不会调用 VMEC 重新求平衡。</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
-<th>量</th>
-<th>wout布局</th>
-<th>写入fort.18</th>
-<th>当前求解器如何消费</th>
+<th>TOML 参数</th>
+<th>取 0 的含义</th>
+<th>显式指定时的约束</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>rmnc / zmns</td>
-<td>全网格1:NS</td>
-<td>按(m,n)映射到Nyquist模式槽，数值不作径向插值</td>
-<td>EQINVM映射为内部0:NI，随后INTEXT计算几何半网格</td>
+<td><code>surfaces</code></td>
+<td>128 个全网格面，含轴和边界</td>
+<td>5–997；等间隔的是归一化环向磁通 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>s</mi><mo>&#x0003D;</mo><msup><mi>&#x003C1;</mi><mn>2</mn></msup></mrow></math>，不是 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003C1;</mi></mrow></math></td>
 </tr>
 <tr>
-<td>gmnc</td>
-<td>第1项轴占位，2:NS为有效半网格</td>
-<td>原样保留</td>
-<td>第J输入项映射到J−1内部项，1:NI保留有效半网格</td>
+<td><code>mpol</code></td>
+<td>DESC 的 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>M</mi><mo>&#x0002B;</mo><mn>4</mn></mrow></math></td>
+<td>派生量的 Nyquist 最大极向模数，至少覆盖 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>M</mi></mrow></math>，不超过 36</td>
 </tr>
 <tr>
-<td>iotas / mass / pres / phips / vp</td>
-<td>第1项轴占位，2:NS为有效半网格</td>
-<td>保留排列；仅作规定单位/符号处理</td>
-<td>剖面明确读取J+1以构建NI=NS−1层</td>
+<td><code>ntor</code></td>
+<td>三维平衡取 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>N</mi><mo>&#x0002B;</mo><mn>2</mn></mrow></math>，轴对称取 0</td>
+<td>每场周期 Nyquist 最大环向模数，至少覆盖 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>N</mi></mrow></math>，不超过 30；轴对称保持 0</td>
 </tr>
 </tbody>
 </table></div>
-<p>因此 <code>fort.18</code> 不是统一的全网格文件。当前转换器明确 <code>gmnc_out=gmnc</code>、<code>vp_out=vp</code>，没有h2f/h2fmn。<a href="browse.html?file=wout2terps/wout2terps.f90#L453">写出赋值</a>。求解器 <a href="browse.html?file=srcs/tprgl0_block_ap.f#L664">J−1映射</a>、<a href="browse.html?file=srcs/tprgl0_block_ap.f#L799">剖面J+1</a> 和 <a href="browse.html?file=srcs/tprgl1_block_ap.f#L222">INTEXT调用</a> 是这个合同的消费侧依据。</p>
-<h2 id="_2">模式与相位</h2>
-<p>NetCDF的普通R/Z谱和Nyquist Jacobian谱可以有不同长度。转换器以完整 <code>(xm,xn)</code> 对逐项匹配普通谱到Nyquist表；没有R/Z模式的Nyquist槽补零，每个普通模式必须恰好命中一次。<a href="browse.html?file=wout2terps/wout2terps.f90#L461">模式匹配</a>。</p>
-<p><code>xn_nyq</code> 按NetCDF原始符号写出，不做n翻号。求解器明确使用 <code>cos(m*theta−n*zeta)</code> / <code>sin(m*theta−n*zeta)</code>。<a href="browse.html?file=wout2terps/wout2terps.f90#L522">写模式</a>、<a href="browse.html?file=srcs/tprgl1_block_ap.f#L59">求解器相位</a>。</p>
-<p>这里说的是相位前的减号与模式数组的有符号数配合；不能把“公式是减nζ”混同为“数组xn必须一律为负”。改符号必须同时改变对应坐标/系数约定，并通过几何重构证明等价，不能为了匹配一个本征值翻号。</p>
-<h2 id="_3">单位与附加量</h2>
-<p>剖面输出顺序是 <code>iotas, mass, pres*mu0, −phips, vp</code>，其中 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003BC;</mi><mn>0</mn></msub><mo>&#x0003D;</mo><mn>4</mn><mi>&#x003C0;</mi><mo>&#x000D7;</mo><msup><mn>10</mn><mrow><mo>&#x02212;</mo><mn>7</mn></mrow></msup></mrow></math>。几何行后写辅助各向同性数据：零谐波sigc=tauc=1，其余辅助谱为零。<a href="browse.html?file=wout2terps/wout2terps.f90#L515">辅助行</a>、<a href="browse.html?file=wout2terps/wout2terps.f90#L537">剖面写出</a>。这不能表示任意新增各向异性压力分布。</p>
-<p>header中 <code>MPNT=mnmax_nyq</code>、<code>NRHO=NS</code>、<code>ENM1=1/NFP</code>，保留读取器的旧字段语义；不要凭MPOL/NTOR字段猜测文件中实际Jacobian模数。</p>
-<h2 id="_4">控制模板哪些是推导，哪些是选择</h2>
-<p>Boozer表覆盖实际Nyquist范围，LSSL/LSSD计算模式和差组合；NSTA默认NFP。<code>--mode-n</code>和sidebands生成 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>n</mi><mo>&#x0003D;</mo><mi>&#x000B1;</mi><msub><mi>n</mi><mn>0</mn></msub><mo>&#x0002B;</mo><mi>j</mi><mspace width="0.167em" /><mrow><mi mathvariant="normal">N</mi><mi mathvariant="normal">F</mi><mi mathvariant="normal">P</mi></mrow></mrow></math> 的位移族，最大m由MSMAX决定。NJ/NK、IVAC、壁面与求解初值是生成器选择的起点，不是VMEC平衡的唯一属性。<a href="browse.html?file=wout2terps/wout2terps.f90#L946">模板计算</a>。</p>
-<p>特别是WCT目前取第二个普通R系数的轴值，这是具体实现的模板赋值，不能将其解释为从VMEC唯一确定的物理导体壁参数；用户必须按NOWALL模型核定壁面。<a href="browse.html?file=wout2terps/wout2terps.f90#L1028">WCT取值</a>、<a href="browse.html?file=wout2terps/wout2terps.f90#L1257">辅助函数</a>。</p>
-<h2 id="_5">支持范围</h2>
-<p>当前路径拒绝LASYM=T；要求NS≥3且≤997、Nyquist m≤36、|n|/NFP≤30，并检查变量秩/维数、有限数值、模式整数性与唯一性、轴占位、gmnc零模与vp关系。<a href="browse.html?file=wout2terps/wout2terps.f90#L219">读取与LASYM</a>、<a href="browse.html?file=wout2terps/wout2terps.f90#L583">范围和输入校验</a>。这些是当前格式和实现的范围，不代表VMEC本身只能用这些分辨率。</p>
-<footer>源码基线：TERPSICHORE-lyh1 · <a href="SOURCE_VERSION.json">版本与文件校验清单</a> · <a href="https://github.com/Yihui-L/TERPSICHORE-websites">网站仓库</a></footer></main></div>
+<p>这里的 <code>mpol</code>、<code>ntor</code> 不改动 DESC 几何谱，也不同于 <code>spectrum.mm</code>、<code>spectrum.mms</code>。例如 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>M</mi><mo>&#x0003D;</mo><mn>12</mn><mo>&#x0002C;</mo><mi>N</mi><mo>&#x0003D;</mo><mn>8</mn></mrow></math> 时，默认导出上限是 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>16</mn><mo>&#x0002C;</mo><mn>10</mn></mrow></math>。即使模式数足够，也要逐项检查 Boozer 表是否包含实际的有符号模式。对于 <code>vmec</code> 和 <code>fort18</code>，上述三个导出参数均保留为 0。</p>
+<h3 id="_1">极向角与方向约定</h3>
+<p>导出前，程序在 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003B6;</mi><mo>&#x0003D;</mo><mn>0</mn></mrow></math> 比较边界 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003B8;</mi><mo>&#x0003D;</mo><mn>0</mn></mrow></math> 的大半径与磁轴大半径。若该点在内侧，调用 <code>flip_theta</code>，将极向坐标原点平移 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003C0;</mi></mrow></math> 后再次检查。这个操作会同时改变奇数 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>m</mi></mrow></math> 的多个谱系数，不是改变磁场螺旋度。<code>theta_shift_pi</code> 记录是否实施了平移。</p>
+<p>DESC 到 VMEC 的坐标手征变换由 <code>VMECIO.save</code> 处理。转换器不再翻转 <code>iotas</code> 或 <code>xn</code>。导出成功不等于平衡已收敛；需回到原 DESC 解检查力平衡误差，并为派生量做分辨率扫描。</p>
+<h2 id="vmec-fort18">VMEC 数据怎样写入 fort.18</h2>
+<h3 id="_2">模式配对与相位</h3>
+<p><code>xm,xn</code> 描述几何谱，<code>xm_nyq,xn_nyq</code> 描述 Jacobian 谱，两者长度和排列可以不同。转换器按完整的 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><mi>m</mi><mo>&#x0002C;</mo><mi>n</mi><mo stretchy="false">&#x00029;</mo></mrow></math> <a href="browse.html?file=terpsichore/equilibrium.py#L108">一一配对</a>：普通模式必须全部找到，Nyquist 表中没有对应几何项的槽位只把 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>R</mi><mo>&#x0002C;</mo><mi>Z</mi></mrow></math> 补零，保留 Jacobian。头部 <code>MPNT</code> 取 <code>mnmax_nyq</code>，不是 <code>mnmax</code>。</p>
+<p>平衡的实空间展开使用</p>
+<div class="equation"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>R</mi><mo>&#x0003D;</mo><munder><mo>&#x02211;</mo><mrow><mi>m</mi><mo>&#x0002C;</mo><mi>n</mi></mrow></munder><msub><mi>R</mi><mrow><mi>m</mi><mi>n</mi></mrow></msub><mi>cos</mi><mo stretchy="false">&#x00028;</mo><mi>m</mi><mi>&#x003B8;</mi><mo>&#x02212;</mo><mi>n</mi><mi>&#x003B6;</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002C;</mo><mspace width="2em" /><mi>Z</mi><mo>&#x0003D;</mo><munder><mo>&#x02211;</mo><mrow><mi>m</mi><mo>&#x0002C;</mo><mi>n</mi></mrow></munder><msub><mi>Z</mi><mrow><mi>m</mi><mi>n</mi></mrow></msub><mi>sin</mi><mo stretchy="false">&#x00028;</mo><mi>m</mi><mi>&#x003B8;</mi><mo>&#x02212;</mo><mi>n</mi><mi>&#x003B6;</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002E;</mo></mrow></math></div>
+
+<p>这里的 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>n</mi></mrow></math> 是带符号的全环 <code>xn</code>。例如 <code>NFP=3</code>、<code>xn=-6</code> 时，Boozer 表中的行号是 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo>&#x02212;</mo><mn>2</mn></mrow></math>，相位为 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>m</mi><mi>&#x003B8;</mi><mo>&#x0002B;</mo><mn>6</mn><mi>&#x003B6;</mi></mrow></math>。不可再对 <code>xn</code> 整体取负。读取后，<a href="browse.html?file=terpsichore/reconstruct.py#L61">几何重构</a>按边界 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>Z</mi><mrow><mn>1</mn><mo>&#x0002C;</mo><mn>0</mn></mrow></msub></mrow></math> 的符号同步调整 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>Z</mi></mrow></math> 与 Jacobian 的方向，这是独立的坐标处理。</p>
+<h3 id="_3">混合径向网格和单位</h3>
+<p>设 <code>NI = NS - 1</code>。转换器不做半网格到全网格插值。数组位置按 Python 从 0 起算。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>数据</th>
+<th>径向位置</th>
+<th>写出与使用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>rmnc, zmns</code></td>
+<td>全网格 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>s</mi><mi>i</mi></msub><mo>&#x0003D;</mo><mi>i</mi><mo>&#x0002F;</mo><mrow><mi mathvariant="normal">N</mi><mi mathvariant="normal">I</mi></mrow></mrow></math></td>
+<td>几何单位 m；保留全网格。求解时才按 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>s</mi><mrow><mi>m</mi><mo>&#x0002F;</mo><mn>2</mn></mrow></msup></mrow></math> 的近轴行为<a href="browse.html?file=terpsichore/reconstruct.py#L51">插到单元中心</a></td>
+</tr>
+<tr>
+<td><code>gmnc</code></td>
+<td>首行是轴占位，随后为 <code>NI</code> 个半网格面</td>
+<td>原样写入，计算时使用有效半网格</td>
+</tr>
+<tr>
+<td><code>iotas, mass, pres, phips, vp</code></td>
+<td>同样保留首项零占位</td>
+<td>依次写 <code>iotas, mass, μ₀ pres, −phips, vp</code>；<code>pres</code> 输入单位为 Pa</td>
+</tr>
+<tr>
+<td>辅助谱</td>
+<td>随每个模式写一行</td>
+<td>各向同性转换中，只有零模的 <code>sigc=tauc=1</code>；其余为零</td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="browse.html?file=terpsichore/equilibrium.py#L123">写出代码</a>采用 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003BC;</mi><mn>0</mn></msub><mo>&#x0003D;</mo><mn>4</mn><mi>&#x003C0;</mi><mo>&#x000D7;</mo><msup><mn>10</mn><mrow><mo>&#x02212;</mo><mn>7</mn></mrow></msup></mrow></math> 的程序约定。读取剖面后，<code>FTP = −phips</code>，<code>FPP = iotas × FTP</code>。<code>wout</code> 中的全网格 <code>iotaf</code> 不是这一项的数据源。若缺少 <code>itfsq</code> 或 <code>niter</code>，仅在头部用 0 占位并在 <code>missing_counters</code> 中记录；不补造物理量。</p>
+<h2 id="_4">如何排查转换偏差</h2>
+<ol>
+<li><strong>读取前</strong>：检查仿星器对称性、变量维数、缺失值、模式唯一性以及 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>n</mi></mrow></math> 能否被 <code>NFP</code> 整除。模式超出实现上限会报错，不截断。</li>
+<li><strong>检查半网格</strong>：轴占位应为零，真实半网格的 <code>vp</code> 为正，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x0007C;</mo><msub><mi>g</mi><mrow><mn>00</mn></mrow></msub><mo stretchy="false">&#x0007C;</mo><mo>&#x0003D;</mo><msub><mi>v</mi><mi>p</mi></msub></mrow></math>。使用原始半网格数据计算</li>
+</ol>
+<div class="equation"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>V</mi><mrow><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">h</mi></mrow></mrow></msub><mo>&#x0003D;</mo><mfrac><mrow><mn>4</mn><msup><mi>&#x003C0;</mi><mn>2</mn></msup></mrow><mrow><mrow><mi mathvariant="normal">N</mi><mi mathvariant="normal">S</mi></mrow><mo>&#x02212;</mo><mn>1</mn></mrow></mfrac><munderover><mo>&#x02211;</mo><mrow><mi>i</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mrow><mrow><mi mathvariant="normal">N</mi><mi mathvariant="normal">S</mi></mrow><mo>&#x02212;</mo><mn>1</mn></mrow></munderover><msub><mi>v</mi><mi>p</mi></msub><mo stretchy="false">[</mo><mi>i</mi><mo stretchy="false">]</mo><mo>&#x0002E;</mo></mrow></math></div>
+
+<ol start="3">
+<li><strong>检查体积</strong>：来自 NetCDF 时，要求上述结果与 <code>volume_p</code> 的相对差不超过 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mn>10</mn><mrow><mo>&#x02212;</mo><mn>5</mn></mrow></msup></mrow></math>。超差时先检查输入量是否已做半到全插值；DESC 导出还需加密径向面复核。不要人为缩放 <code>vp</code> 来消除差异。</li>
+<li><strong>检查固定列文件</strong>：<a href="browse.html?file=terpsichore/equilibrium.py#L177">逐字段回读</a>临时文件，核对头部、模式、几何、辅助量、剖面及文件末尾。记录数应为 <code>1 + NS × (2 × MPNT + 1)</code>。全部通过才替换目标文件。</li>
+</ol>
+<p>直接读取已有 <code>fort.18</code> 时没有原始 <code>volume_p</code> 可供外部核对。文件内的一致性只说明记录和部分不变量通过检查，不能单独确认坐标变换、物理平衡或本征解正确。可进一步查看<a href="browse.html?file=tests/test_equilibrium.py#L50">独立转换测试</a>和<a href="browse.html?file=tests/test_reconstruct.py#L24">重构方程的实空间积分对照</a>。</p>
+<footer><a href="browse.html">TERPSICHORE-lyh2 源码</a> · <a href="SOURCE_VERSION.json">版本与文件校验清单</a> · <a href="https://github.com/Yihui-L/TERPSICHORE-websites">网站仓库</a></footer></main></div>
 <dialog id="image-dialog"><button type="button" id="close-image">关闭原图</button><img alt=""><p></p></dialog>
 </body></html>

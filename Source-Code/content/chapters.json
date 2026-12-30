@@ -1,12 +1,12 @@
 [
-  {"group":"源码知识","title":"物理模型与研究范围","slug":"physics","file":"01-physics.md"},
-  {"group":"源码知识","title":"输入—处理—输出","slug":"ipo","file":"02-ipo.md"},
-  {"group":"源码知识","title":"数值流程与迭代收敛","slug":"numerics","file":"03-numerics.md"},
-  {"group":"源码知识","title":"输入参数与推荐设置","slug":"parameters","file":"04-parameters.md","parameters":"parameters.json"},
-  {"group":"源码知识","title":"输出文件与结果判读","slug":"results","file":"05-results.md"},
-  {"group":"源码知识","title":"编译与运行环境","slug":"build","file":"06-build.md"},
-  {"group":"源码知识","title":"源码导航与参考","slug":"source-map","file":"07-sources.md"},
-  {"group":"改动记录","title":"上游与 lyh1 集成","slug":"lyh1","file":"11-lyh1.md"},
-  {"group":"改动记录","title":"wout2terps 转换合同","slug":"wout2terps","file":"12-wout2terps.md"},
-  {"group":"改动记录","title":"校验与历史经验","slug":"validation","file":"13-validation.md"}
+  {"group":"使用手册","title":"物理模型与适用范围","slug":"physics","file":"01-physics.md"},
+  {"group":"使用手册","title":"安装与运行环境","slug":"build","file":"06-build.md"},
+  {"group":"使用手册","title":"输入、处理与输出","slug":"ipo","file":"02-ipo.md"},
+  {"group":"使用手册","title":"数值方法与迭代收敛","slug":"numerics","file":"03-numerics.md"},
+  {"group":"使用手册","title":"输出文件与结果判读","slug":"results","file":"05-results.md"},
+  {"group":"使用手册","title":"源码导航与参考","slug":"source-map","file":"07-sources.md"},
+  {"group":"输入参数表","title":"TOML 参数与推荐设置","slug":"parameters","file":"04-parameters.md","parameters":"terpsichore/parameters.json"},
+  {"group":"TERPSICHORE-lyh2 改动记录","title":"Python 重构与加速","slug":"lyh2","file":"11-lyh2.md"},
+  {"group":"TERPSICHORE-lyh2 改动记录","title":"wout2terps：平衡转换与校验","slug":"wout2terps","file":"12-wout2terps.md"},
+  {"group":"TERPSICHORE-lyh2 改动记录","title":"模块校验与适用边界","slug":"validation","file":"13-validation.md"}
 ]

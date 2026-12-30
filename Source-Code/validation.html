@@ -1,108 +1,139 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>校验与历史经验 | TERPSICHORE</title><meta name="description" content="TERPSICHORE源码知识、wout2terps转换约定与官方算例同参数对比">
+<title>模块校验与适用边界 | TERPSICHORE</title><meta name="description" content="TERPSICHORE-lyh2 使用手册、TOML 输入参数、VMEC 与 DESC 平衡转换及稳定性算例">
 <link rel="stylesheet" href="assets/book.css"><link rel="stylesheet" href="assets/terpsichore.css">
 <script defer src="assets/site.js"></script></head><body>
 <a class="book-skip" href="#book-reading">跳至正文</a>
-<aside class="book-rail"><div class="book-head"><a class="book-brand" href="../index.html"><span>TERPSICHORE<small>理想 MHD 稳定性手册</small></span></a>
+<aside class="book-rail"><div class="book-head"><a class="book-brand" href="../index.html"><span>TERPSICHORE<small>lyh2 · 理想 MHD 稳定性手册</small></span></a>
 <form class="book-find" role="search" action="search.html"><input type="search" name="q" placeholder="搜索方程、参数或算例" aria-label="搜索全站" required></form></div>
-<nav class="book-toc" aria-label="全站目录"><section><h2><a href="physics.html">源码知识</a></h2><ul><li><a href="physics.html">物理模型与研究范围</a></li><li><a href="ipo.html">输入—处理—输出</a></li><li><a href="numerics.html">数值流程与迭代收敛</a></li><li><a href="parameters.html">输入参数与推荐设置</a></li><li><a href="results.html">输出文件与结果判读</a></li><li><a href="build.html">编译与运行环境</a></li><li><a href="source-map.html">源码导航与参考</a></li><li><a href="browse.html">源码浏览与下载</a></li></ul></section><section><h2><a href="lyh1.html">改动记录</a></h2><ul><li><a href="lyh1.html">上游与 lyh1 集成</a></li><li><a href="wout2terps.html">wout2terps 转换合同</a></li><li><a href="validation.html" aria-current="page">校验与历史经验</a></li></ul></section><section><h2><a href="../index.html#cases">算例</a></h2><ul><li><a href="../EX-NCSX-official/index.html">NCSX 官方教程对照</a></li><li><a href="../EX-QAS3-official/index.html">QAS3 官方回归</a></li></ul></section></nav></aside>
-<div class="book-pane"><div class="book-crumb"><a href="../index.html">TERPSICHORE 首页</a> / 校验与历史经验</div><main id="book-reading" class="book-document chapter" tabindex="-1"><h1 id="_1">校验层次与已确认的经验</h1>
-<p>转换准确性需要数据合同、写出完整性、求解器消费和独立参考共同支撑。任一单个PASS、旧教程标签或主导模名称都不能单独完成这条证据链。</p>
-<h2 id="_2">当前已有的检查</h2>
+<nav class="book-toc" aria-label="全站目录"><section><h2><a href="physics.html">使用手册</a></h2><ul><li><a href="physics.html">物理模型与适用范围</a></li><li><a href="build.html">安装与运行环境</a></li><li><a href="ipo.html">输入、处理与输出</a></li><li><a href="numerics.html">数值方法与迭代收敛</a></li><li><a href="results.html">输出文件与结果判读</a></li><li><a href="source-map.html">源码导航与参考</a></li><li><a href="browse.html">源码浏览与下载</a></li></ul></section><section><h2><a href="parameters.html">输入参数表</a></h2><ul><li><a href="parameters.html">TOML 参数与推荐设置</a></li></ul></section><section><h2><a href="lyh2.html">TERPSICHORE-lyh2 改动记录</a></h2><ul><li><a href="lyh2.html">Python 重构与加速</a></li><li><a href="wout2terps.html">wout2terps：平衡转换与校验</a></li><li><a href="validation.html" aria-current="page">模块校验与适用边界</a></li></ul></section><section><h2><a href="../index.html#cases">算例</a></h2><ul><li><a href="../EX-NCSX-official/index.html">NCSX 官方教程对照</a></li><li><a href="../EX-QAS3-official/index.html">QAS3 上游回归</a></li></ul></section></nav></aside>
+<div class="book-pane"><div class="book-crumb"><a href="../index.html">TERPSICHORE 首页</a> / <a href="lyh2.html">TERPSICHORE-lyh2 改动记录</a> / 模块校验与适用边界</div><main id="book-reading" class="book-document chapter" tabindex="-1"><h1 id="_1">模块校验与适用边界</h1>
+<p>从同一份 <code>fort.18</code> 出发，TERPSICHORE-lyh2 在 QAS3 和 NCSX 上独立重构的势能、惯性矩阵与原生导出的矩阵十分接近。把 Python 的本征向量交给原生能量例程，也得到接近的能量比。但 <strong>QAS3 的规定壁面存在几何问题，NCSX 尚未复现教程结果</strong>。这两件事都不能由矩阵对照或小残差抵消。</p>
+<h2 id="_2">先定位模块，再比较算例</h2>
+<p>每轮先在可控的小问题上检查局部公式，再把相邻模块接起来。两条实现从同一数据开始，避免把平衡输入变化误判为求解器差异。</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
-<th>层次</th>
-<th>实际检查</th>
-<th>能证明与不能证明</th>
+<th>检查环节</th>
+<th>易错点与核对方法</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>输入结构</td>
-<td>NetCDF秩/维数、有限值、整数模数、重复/缺失模式、轴占位</td>
-<td>证明输入满足实现要求；不能证明VMEC平衡已数值收敛</td>
+<td><a href="browse.html?file=tests/test_equilibrium.py#L50">输入转换</a></td>
+<td>用普通谱和 Nyquist 谱次序不同的样本检查模对映射、半网格、单位与符号。对错误文件检查拒绝路径，防止覆盖已有数据。</td>
 </tr>
 <tr>
-<td>模式映射</td>
-<td>普通R/Z模式在Nyquist表恰好命中一次</td>
-<td>防止漏模/重模；不能独立证明全套相位物理约定</td>
+<td><a href="browse.html?file=tests/test_reconstruct.py#L24">平衡重构</a></td>
+<td>用直接角积分核对磁通势线性系统，另测磁轴正则性与力平衡。体积一致不能排除局部谐波错误。</td>
 </tr>
 <tr>
-<td>体积合同</td>
-<td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>4</mn><msup><mi>&#x003C0;</mi><mn>2</mn></msup><mo>&#x02211;</mo><mi>v</mi><mi>p</mi><mo>&#x0002F;</mo><mo stretchy="false">&#x00028;</mo><mi>N</mi><mi>S</mi><mo>&#x02212;</mo><mn>1</mn><mo stretchy="false">&#x00029;</mo></mrow></math> 与volume_p比较</td>
-<td>检查半网格积分和整体尺度；不能排除所有局部误差</td>
+<td><a href="browse.html?file=tests/test_boozer.py#L70">Boozer 变换</a></td>
+<td>用恒等映射检查度规，分别测试电流的零次谐波、共振处理及零剪切时诊断的有效性。</td>
 </tr>
 <tr>
-<td>内容回读</td>
-<td>用EQINVM格式重新读header、谱、剖面、EOF</td>
-<td>防止写格式/精度/行数问题；同一写法回读仍非独立实现对照</td>
+<td><a href="browse.html?file=tests/test_vacuum.py#L43">真空与边界</a></td>
+<td>在可控几何上检查四种壁面构造、螺旋轴修正符号与异常几何；独立核对固定边界、可动界面和非均匀真空网格。</td>
 </tr>
 <tr>
-<td>原子替换</td>
-<td>临时文件通过校验后rename为fort.18</td>
-<td>保护先前fort.18免受部分写入；不是两个输出文件的联合事务</td>
+<td><a href="browse.html?file=tests/test_variants.py#L28">角积分</a></td>
+<td>在三个场周期上直接求和，对照单周期 FFT 的正弦和余弦投影，覆盖有符号环向数、奇偶性与频率混叠。该测试核对离散求和，不证明网格足够细。</td>
 </tr>
 <tr>
-<td>求解器回归</td>
-<td>随附QAS3官方fort.18/control与参考输出比较</td>
-<td>检查求解器构建；不验证NetCDF转换全过程</td>
+<td><a href="browse.html?file=tests/test_elements.py#L36">单元与能量</a></td>
+<td>检查局部耦合、轴和壁约束、真空零惯性及 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>m</mi><mo>&#x0003D;</mo><mn>1</mn></mrow></math> 正则化；将单元势能累加与整体矩阵二次型比较。</td>
 </tr>
 <tr>
-<td>教程同参数对比</td>
-<td>当前-lyh1转换并运行官方案例</td>
-<td>以真实结果标明一致和不一致项；不调参强行匹配</td>
+<td><a href="browse.html?file=tests/test_solver.py#L13">本征求解</a></td>
+<td>在含和不含真空的小矩阵上，以完整稠密线性求解核对块消元，以稠密广义本征求解核对移位附近的有限本征值。对人为扰动的向量确认残差检查会拒绝。</td>
+</tr>
+<tr>
+<td><a href="browse.html?file=tests/test_boozer.py#L42">设备对照</a></td>
+<td>分开比较角投影与<a href="browse.html?file=tests/test_solver.py#L38">块稀疏矩阵乘积</a>，再用同一算例比较完整 CPU 与 CUDA 结果。</td>
 </tr>
 </tbody>
 </table></div>
-<p><a href="browse.html?file=wout2terps/wout2terps.f90#L560">体积检查</a>、<a href="browse.html?file=wout2terps/wout2terps.f90#L690">完整回读</a>、<a href="browse.html?file=wout2terps/wout2terps.f90#L897">rename</a>。</p>
-<p>程序先完成fort.18，再写控制模板；如果生成模板失败，已经验证的fort.18可能仍已更新。只有同时看到成功退出与最终两个文件完成提示，才称“一次命令成功生成两个文件”。</p>
-<h2 id="_3">后续独立验证的标准</h2>
-<p>优先获得同一个wout的权威fort.18或另一独立转换实现；按变量、(m,n)、径向网格逐项比较，而不是只看文本diff。进一步重构R/Z/Jacobian与iota/压力/磁通，比较边界几何、体积和径向不变量，再用完全相同的稳定性输入跟踪同一本征分支。体积一致是必要的一项，不是全部充分条件。</p>
-<p>“最新版pySTEL与当前读取器有差别”即使被逐提交证明，也只说明需要解释接口合同；它不能逻辑上证明自写转换器自动正确。本站没有本次重新核验pySTEL所有最新提交，因此不作“pySTEL目前整体过时”的断言。</p>
-<h2 id="_4">本任务保留的经验纠正</h2>
-<ul>
-<li><code>LNYQUIST=T</code>代表谱可能不同，必须区分普通和Nyquist模式表；本转换器按两表匹配处理，不能只用数组位置代替模式对。</li>
-<li>不预先把gmnc/vp半网格变全网格；消费侧仍按有效半网格索引使用它们。</li>
-<li>Fourier相位是mθ−nζ，但xn数组本身按原始有符号数保留；两件事不能混淆。</li>
-<li>输入里的谱选择、壁模型、MODELK、DELTAJP影响所求问题；RPLMIN/XPLO主要是显示阈值，二者不能替代谱收敛。</li>
-<li>EPSPAM针对向量分量幅值变化，不是严格本征残差；负主元计数与AL0有关。</li>
-<li>单次收敛到稳定(2,1)分支，不排除同族的其他不稳定分支。</li>
-<li>“官网旧”不足以证明旧输出不可信；要列出版本、转换合同、模型、参数和实际差异。</li>
-<li>GCC成功而Intel失败提示工具链/运行时/精度或未定义行为等方向，但不自动排除源码接口问题；本-lyh1选择GCC路线并记录实测基线。</li>
-</ul>
-<h2 id="documents">既有 Documents 资料如何使用</h2>
-<p>建站时完整阅读了三个历史Markdown。其内容已用于本站问题追踪与源码核对；随后经用户确认删除了原 <code>Documents/</code> 目录，原文件仍可从源码仓库 Git 提交 <code>8eab93a1acad2d6cd76e553fd393a1119295068e</code> 恢复。本站没有将整份文档重复公开，也没有把历史时点的“最新”延伸到现在。</p>
+<h3 id="_3">固定边界与四种响应、惯性组合</h3>
+<p>在 QAS3 平衡上另设 <code>grid.ivac=0</code>，使用 18 个扰动谐波、<code>physics.qn=0.5</code>，按模型配置两种奇偶性。<code>modelk=0,1,2,3</code> 四组均通过<a href="browse.html?file=tests/test_variants.py#L74">固定边界回归</a>。先向 Python 装配程序提供原生导出的场，隔离角积分和单元误差；随后由 Python 从 <code>fort.18</code> 重新计算各场，再比较矩阵。这组试验改变了边界与扰动谱，不是下面完整算例的本征值对照。</p>
+<p><code>modelk=2,3</code> 仍只用于诊断。在仿星器对称条件下，偶函数的正弦投影和奇函数的余弦投影可能接近零；<a href="browse.html?file=terpsichore/fourier.py#L111">相应惯性项</a>会使等离子体内部的 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>Y</mi></mrow></math> 分量也几乎没有惯性。这不同于真空区按模型要求无惯性。与参考实现一致只能说明重现了投影公式，不能证明该惯性模型可用。检查局部主子矩阵能发现某些负方向，但不能证明整体正定。</p>
+<h2 id="_4">完整算例：先比较方程</h2>
+<p>原生程序在完成 Jacobian 符号处理后、施加谱移位前<a href="browse.html?file=native_export/instrument.py#L19">导出矩阵</a>。Python 独立读取同一份 <code>fort.18</code>，完成 Boozer 映射、角积分和有限元装配，不把导出的矩阵作为求解输入。下表分别给出 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>W</mi></mrow></math> 和 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>K</mi></mrow></math> 各块相对 Frobenius 误差的最大值。最后一列把 Python 向量<a href="browse.html?file=native_export/instrument.py#L69">回传给原生 ENERGY</a> 后单独计算。</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
-<th>历史文件</th>
-<th>本站沿用的内容</th>
-<th>当前源码核对后的限定或纠正</th>
+<th>算例</th>
+<th style="text-align: right;"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>W</mi></mrow></math> 最大相对误差</th>
+<th style="text-align: right;"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>K</mi></mrow></math> 最大相对误差</th>
+<th style="text-align: right;">原生回算 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>W</mi><mi>P</mi></msub><mo>&#x0002F;</mo><msub><mi>W</mi><mi>K</mi></msub></mrow></math></th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>TERPSICHORE_input_and_result_analysis_guide_zh.md</td>
-<td>IPO、分支跟踪、三种本征值估计、固定/自由边界与归档逻辑</td>
-<td>EPSPAM是归一化向量分量绝对幅值变化；RPLMIN/XPLO是展示阈值；LMESHP/LITERS当前无活动计算用途；fort.22的WPSI是径向势能贡献，AM/PVP/PVPI是PARVEC复用的位移数组，不是径向坐标/压力或真空界面幅度</td>
+<td>QAS3</td>
+<td style="text-align: right;">8.81259e−13</td>
+<td style="text-align: right;">8.88560e−15</td>
+<td style="text-align: right;">−4.8706184e−05</td>
 </tr>
 <tr>
-<td>FORT18_VALIDATION.md</td>
-<td>混合网格、模式一一映射、原始vp体积不变量、字段与单位检查</td>
-<td>其中22样本数字是该历史审计记录，本次没有重新声称完整复验那22份数据；当前实现合同由本网站逐行源码和本次算例共同说明</td>
-</tr>
-<tr>
-<td>wout2terps_pySTEL_TERPSICHORE12_accuracy_validation_zh.md</td>
-<td>锁定提交后的pySTEL/Fortran接口路径区别、两次符号翻转、半网格合同与支持范围</td>
-<td>“最新pySTEL”仅指文档标明的2026-07-28及提交14b2d440…；不能据此断言2026-12-09远端全部路径仍相同，也不把旧文“高置信度”替代新算例的独立证据</td>
+<td>NCSX</td>
+<td style="text-align: right;">4.24846e−13</td>
+<td style="text-align: right;">1.10787e−14</td>
+<td style="text-align: right;">−1.1574838e−06</td>
 </tr>
 </tbody>
 </table></div>
-<p>以上修正只更新网站解释。当前Fortran与转换器字节内容仍与集成基线一致；未来若修代码应作为明确的新提交和回归任务记录。</p>
-<h2 id="_5">当前明确未改的内容</h2>
-<p>此次版本集成及旧文档整理均未修改Fortran方程或转换实现。GCC/LTO的 <code>make_case_name</code> 字符串告警保留记录；LASYM、范围限制和自动壁参数的适用边界仍由当前代码决定。网站的输入解释以活动语句为准，旧文档的出处与哈希保存在来源清单中。</p>
-<footer>源码基线：TERPSICHORE-lyh1 · <a href="SOURCE_VERSION.json">版本与文件校验清单</a> · <a href="https://github.com/Yihui-L/TERPSICHORE-websites">网站仓库</a></footer></main></div>
+<p>回算使用的是同一个向量，不是原生反迭代独立找到的本征解。对照从 <code>fort.18</code> 开始，因此不能据此单独证明 <code>wout</code> 到 <code>fort.18</code> 的转换准确。转换要另查<a href="wout2terps.html">网格、模对与归一化</a>。</p>
+<h2 id="_5">再比较本征对和运行后端</h2>
+<p>下表的 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003BB;</mi></mrow></math> 为未移位方程的 Rayleigh 商。相对残差按 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo fence="false" stretchy="false">&#x02016;</mo><mi>W</mi><mi>z</mi><mo>&#x02212;</mo><mi>&#x003BB;</mi><mi>K</mi><mi>z</mi><msub><mo fence="false" stretchy="false">&#x02016;</mo><mn>2</mn></msub><mo>&#x0002F;</mo><mo stretchy="false">&#x00028;</mo><mo fence="false" stretchy="false">&#x02016;</mo><mi>W</mi><mi>z</mi><msub><mo fence="false" stretchy="false">&#x02016;</mo><mn>2</mn></msub><mo>&#x0002B;</mo><mo stretchy="false">&#x0007C;</mo><mi>&#x003BB;</mi><mo stretchy="false">&#x0007C;</mo><mo fence="false" stretchy="false">&#x02016;</mo><mi>K</mi><mi>z</mi><msub><mo fence="false" stretchy="false">&#x02016;</mo><mn>2</mn></msub><mo stretchy="false">&#x00029;</mo></mrow></math> 计算。主导谐波取等离子体半网格法向位移绝对峰值最大的 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><mi>m</mi><mo>&#x0002C;</mo><mi>n</mi><mo stretchy="false">&#x00029;</mo></mrow></math>，不是单个谐波独立求得的增长率。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>算例</th>
+<th>后端</th>
+<th style="text-align: right;"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003BB;</mi></mrow></math></th>
+<th style="text-align: right;">相对残差</th>
+<th>主导谐波</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>QAS3</td>
+<td>CPU</td>
+<td style="text-align: right;">−4.8706184e−5</td>
+<td style="text-align: right;">&lt; 2e−8</td>
+<td>(2, 1)</td>
+</tr>
+<tr>
+<td>QAS3</td>
+<td>CUDA</td>
+<td style="text-align: right;">−4.8706184e−5</td>
+<td style="text-align: right;">&lt; 2e−8</td>
+<td>(2, 1)</td>
+</tr>
+<tr>
+<td>NCSX</td>
+<td>CPU</td>
+<td style="text-align: right;">−1.1574837e−6</td>
+<td style="text-align: right;">&lt; 2e−8</td>
+<td>(6, 4)</td>
+</tr>
+<tr>
+<td>NCSX</td>
+<td>CUDA</td>
+<td style="text-align: right;">−1.1574837e−6</td>
+<td style="text-align: right;">&lt; 2e−8</td>
+<td>(6, 4)</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="qas3">QAS3：数值回归与壁面检查</h3>
+<p>规定壁面的采样最小柱半径约为 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo>&#x02212;</mo><mn>0.2311</mn><mtext>&#x000A0;</mtext><mi>&#x0006D;</mi></mrow></math>。即便所有真空单元中心的 Jacobian 都通过检查，壁面本身仍到达非物理的负半径区域。为保留同参数数值对照，程序在此配置发出<a href="browse.html?file=terpsichore/vacuum.py#L150">几何警告</a>。研究实际壁面稳定性前，应重新指定不穿过大轴、不自交的壁面并单独做壁距和真空网格扫描。</p>
+<h3 id="ncsx">NCSX：为何保留“教程未复现”</h3>
+<p>当前离散问题得到负的 Rayleigh 商，主导谐波为 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><mn>6</mn><mo>&#x0002C;</mo><mn>4</mn><mo stretchy="false">&#x00029;</mo></mrow></math>。CPU 和 CUDA 算出的数值接近，但没有复现教程。原生对照求解器采用随机初值，按归一化向量分量幅值变化判停；Python 检查原方程残差。两种判据不同，不能只凭迭代次数、负主元计数或主导谐波认定两次计算追踪了同一分支。仍需逐项核对平衡文件、谱表、边界、移位和本征函数，不能据此断定教程已失效。</p>
+<h3 id="desc">DESC 示例：只验证独立输入路径</h3>
+<p>另用 DESC 0.17.4 自带的 NCSX 平衡执行固定边界端到端测试。导出 49 个径向面，普通谱 213 项、Nyquist 谱 347 项；得到 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003BB;</mi><mo>&#x0003D;</mo><mo>&#x02212;</mo><mn>3.4890855</mn><mo>&#x000D7;</mo><msup><mn>10</mn><mrow><mo>&#x02212;</mo><mn>6</mn></mrow></msup></mrow></math>，相对残差小于 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>2</mn><mo>&#x000D7;</mo><msup><mn>10</mn><mrow><mo>&#x02212;</mo><mn>8</mn></mrow></msup></mrow></math>。这个示例验证了 DESC 读取、VMEC 表示导出、转换与求解流程。它与上表不是同一份平衡，不能把本征值差当作两种输入格式的转换误差。</p>
+<h2 id="_6">复查新算例时</h2>
+<p>先查看 <code>preparation.json</code> 中的输入哈希、谱大小和网格信息，再看 <code>results.json</code> 的 <code>warnings</code>、<code>wall_min_radius</code> 与各本征对残差。最后用 <code>modes.npz</code> 比较位移结构和势能分区，分别加密平衡、映射谱、扰动谱与真空网格。<a href="results.html">结果判读与能量回算</a>给出了可直接运行的检查示例。</p>
+<footer><a href="browse.html">TERPSICHORE-lyh2 源码</a> · <a href="SOURCE_VERSION.json">版本与文件校验清单</a> · <a href="https://github.com/Yihui-L/TERPSICHORE-websites">网站仓库</a></footer></main></div>
 <dialog id="image-dialog"><button type="button" id="close-image">关闭原图</button><img alt=""><p></p></dialog>
 </body></html>

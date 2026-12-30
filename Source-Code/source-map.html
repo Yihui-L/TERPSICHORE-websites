@@ -1,83 +1,94 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>源码导航与参考 | TERPSICHORE</title><meta name="description" content="TERPSICHORE源码知识、wout2terps转换约定与官方算例同参数对比">
+<title>源码导航与参考 | TERPSICHORE</title><meta name="description" content="TERPSICHORE-lyh2 使用手册、TOML 输入参数、VMEC 与 DESC 平衡转换及稳定性算例">
 <link rel="stylesheet" href="assets/book.css"><link rel="stylesheet" href="assets/terpsichore.css">
 <script defer src="assets/site.js"></script></head><body>
 <a class="book-skip" href="#book-reading">跳至正文</a>
-<aside class="book-rail"><div class="book-head"><a class="book-brand" href="../index.html"><span>TERPSICHORE<small>理想 MHD 稳定性手册</small></span></a>
+<aside class="book-rail"><div class="book-head"><a class="book-brand" href="../index.html"><span>TERPSICHORE<small>lyh2 · 理想 MHD 稳定性手册</small></span></a>
 <form class="book-find" role="search" action="search.html"><input type="search" name="q" placeholder="搜索方程、参数或算例" aria-label="搜索全站" required></form></div>
-<nav class="book-toc" aria-label="全站目录"><section><h2><a href="physics.html">源码知识</a></h2><ul><li><a href="physics.html">物理模型与研究范围</a></li><li><a href="ipo.html">输入—处理—输出</a></li><li><a href="numerics.html">数值流程与迭代收敛</a></li><li><a href="parameters.html">输入参数与推荐设置</a></li><li><a href="results.html">输出文件与结果判读</a></li><li><a href="build.html">编译与运行环境</a></li><li><a href="source-map.html" aria-current="page">源码导航与参考</a></li><li><a href="browse.html">源码浏览与下载</a></li></ul></section><section><h2><a href="lyh1.html">改动记录</a></h2><ul><li><a href="lyh1.html">上游与 lyh1 集成</a></li><li><a href="wout2terps.html">wout2terps 转换合同</a></li><li><a href="validation.html">校验与历史经验</a></li></ul></section><section><h2><a href="../index.html#cases">算例</a></h2><ul><li><a href="../EX-NCSX-official/index.html">NCSX 官方教程对照</a></li><li><a href="../EX-QAS3-official/index.html">QAS3 官方回归</a></li></ul></section></nav></aside>
-<div class="book-pane"><div class="book-crumb"><a href="../index.html">TERPSICHORE 首页</a> / 源码导航与参考</div><main id="book-reading" class="book-document chapter" tabindex="-1"><h1 id="_1">源码导航与参考依据</h1>
-<p>网站保存实际 <code>TERPSICHORE-lyh1/</code> 源码副本，浏览器中的逐行链接指向这个快照。解释应首先与活动语句核对；旧注释、旧网页、变量名相似都不构成行为一致的证明。</p>
+<nav class="book-toc" aria-label="全站目录"><section><h2><a href="physics.html">使用手册</a></h2><ul><li><a href="physics.html">物理模型与适用范围</a></li><li><a href="build.html">安装与运行环境</a></li><li><a href="ipo.html">输入、处理与输出</a></li><li><a href="numerics.html">数值方法与迭代收敛</a></li><li><a href="results.html">输出文件与结果判读</a></li><li><a href="source-map.html" aria-current="page">源码导航与参考</a></li><li><a href="browse.html">源码浏览与下载</a></li></ul></section><section><h2><a href="parameters.html">输入参数表</a></h2><ul><li><a href="parameters.html">TOML 参数与推荐设置</a></li></ul></section><section><h2><a href="lyh2.html">TERPSICHORE-lyh2 改动记录</a></h2><ul><li><a href="lyh2.html">Python 重构与加速</a></li><li><a href="wout2terps.html">wout2terps：平衡转换与校验</a></li><li><a href="validation.html">模块校验与适用边界</a></li></ul></section><section><h2><a href="../index.html#cases">算例</a></h2><ul><li><a href="../EX-NCSX-official/index.html">NCSX 官方教程对照</a></li><li><a href="../EX-QAS3-official/index.html">QAS3 上游回归</a></li></ul></section></nav></aside>
+<div class="book-pane"><div class="book-crumb"><a href="../index.html">TERPSICHORE 首页</a> / <a href="physics.html">使用手册</a> / 源码导航与参考</div><main id="book-reading" class="book-document chapter" tabindex="-1"><h1 id="_1">源码导航与参考</h1>
+<p>网站对应 <a href="TERPSICHORE-lyh2.zip">TERPSICHORE-lyh2 源码包</a>。<a href="SOURCE_VERSION.json">版本清单</a>追踪源码与来源；下表的链接定位到源码浏览器中的具体行。先确认输入、平衡和网格，再比较矩阵与本征值，通常比从末尾的增长率倒推更容易定位问题。</p>
+<h2 id="_2">从输入到平衡</h2>
 <div class="table-scroll"><table>
 <thead>
 <tr>
-<th>文件/入口</th>
-<th>从这里回答什么问题</th>
+<th>入口</th>
+<th>可以核对的问题</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><a href="browse.html?file=srcs/materp_ap.f#L135">materp_ap.f</a></td>
-<td>主处理链、模块调用、阶段计时</td>
+<td><a href="browse.html?file=terpsichore/pipeline.py#L1">pipeline.py</a></td>
+<td>各阶段怎样串联、选择哪条计算路径、结果存在哪里？</td>
 </tr>
 <tr>
-<td><a href="browse.html?file=srcs/tpr_modules_ap.f#L36">tpr_modules_ap.f</a></td>
-<td>动态尺寸、默认unit号、模块工作数组</td>
+<td><a href="browse.html?file=terpsichore/config.py#L152">config.py</a> · <a href="TERPSICHORE-lyh2/terpsichore/parameters.json">参数字典</a></td>
+<td>TOML 的类型、默认值和互斥条件是什么？<a href="browse.html?file=terpsichore/config.py#L104">谱容量</a>怎样计算？</td>
 </tr>
 <tr>
-<td><a href="browse.html?file=srcs/tprgl0_block_ap.f#L256">EQINVM</a></td>
-<td>固定格式input、fort.18、混合网格、模式索引</td>
+<td><a href="browse.html?file=terpsichore/equilibrium.py#L74">equilibrium.py</a></td>
+<td>VMEC 的两套谱如何对齐？如何<a href="browse.html?file=terpsichore/equilibrium.py#L239">导出 DESC 平衡</a>及<a href="browse.html?file=terpsichore/equilibrium.py#L177">回读验证</a>？</td>
 </tr>
 <tr>
-<td><a href="browse.html?file=srcs/tprgl0_block_ap.f#L1037">veqrec/mtaskb</a></td>
-<td>VMEC重构到Boozer、度规、伪真空、背景物理量</td>
+<td><a href="browse.html?file=terpsichore/reconstruct.py#L61">reconstruct.py</a></td>
+<td>轴正则性、定向、混合网格和 <a href="browse.html?file=terpsichore/reconstruct.py#L111">λ 方程</a>怎样处理？</td>
 </tr>
 <tr>
-<td><a href="browse.html?file=srcs/tprgl0_block_ap.f#L1349">STABIN</a></td>
-<td>MODELK/NSTA、位移谱、谱和差容量</td>
+<td><a href="browse.html?file=terpsichore/boozer.py#L13">boozer.py</a></td>
+<td>怎样做非均匀角度求积、<a href="browse.html?file=terpsichore/boozer.py#L107">度规重构</a>、<a href="browse.html?file=terpsichore/boozer.py#L194">电流重构</a>和 <a href="browse.html?file=terpsichore/boozer.py#L235">Mercier 诊断</a>？</td>
 </tr>
 <tr>
-<td><a href="browse.html?file=srcs/tprgl1_block_ap.f#L24">tprgl1_block_ap.f</a></td>
-<td>相位mθ−nζ、全网格几何与半网格插值</td>
-</tr>
-<tr>
-<td><a href="browse.html?file=srcs/tprgl2_block_ap.f#L22">tprgl2_block_ap.f</a></td>
-<td>VMTOBO/EXTINT/METRIC/BOPHYS/MERCIER</td>
-</tr>
-<tr>
-<td><a href="browse.html?file=srcs/tprgl3_block_ap.f#L22">tprgl3_block_ap.f</a></td>
-<td>PVI、NOWALL分支、VACMET几何</td>
-</tr>
-<tr>
-<td><a href="browse.html?file=srcs/tprgl5_block_ap.f#L23">tprgl5_block_ap.f</a></td>
-<td>Fourier积分、势能/动能矩阵、外边界处理</td>
-</tr>
-<tr>
-<td><a href="browse.html?file=srcs/pamera_block_24.f#L174">pamera_block_24.f</a></td>
-<td>移位逆迭代、负主元计数、实际分量收敛</td>
-</tr>
-<tr>
-<td><a href="browse.html?file=srcs/mtasks_ap.f#L166">mtasks_ap.f</a></td>
-<td>NEV循环、ENERGY/PARVEC与后续移位</td>
-</tr>
-<tr>
-<td><a href="browse.html?file=wout2terps/wout2terps.f90#L219">wout2terps.f90</a></td>
-<td>NetCDF变量检查、模式映射、输出、模板生成</td>
+<td><a href="browse.html?file=terpsichore/vacuum.py#L125">vacuum.py</a></td>
+<td>怎样从界面延拓伪真空，解析壁、比例缩放与法向偏移有何区别？</td>
 </tr>
 </tbody>
 </table></div>
-<h2 id="_2">上游与文献</h2>
+<h2 id="_3">从扰动到本征对</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>入口</th>
+<th>可以核对的问题</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="browse.html?file=terpsichore/fourier.py#L52">fourier.py</a></td>
+<td>如何把行号转换成全环模号，排除不满足周期性的和差项？</td>
+</tr>
+<tr>
+<td><a href="browse.html?file=terpsichore/elements.py#L117">elements.py</a></td>
+<td>等离子体单元和伪真空单元如何组合，轴与导体壁上施加什么约束？</td>
+</tr>
+<tr>
+<td><a href="browse.html?file=terpsichore/matrix.py#L90">matrix.py</a></td>
+<td>位移向量如何排列？如何由<a href="browse.html?file=terpsichore/matrix.py#L137">单元积分</a>复核总势能？</td>
+</tr>
+<tr>
+<td><a href="browse.html?file=terpsichore/solver.py#L20">solver.py</a></td>
+<td>如何消去单元中心变量、复用移位 LU 分解，并用 <a href="browse.html?file=terpsichore/solver.py#L102">Arnoldi 搜索</a>和<a href="browse.html?file=terpsichore/solver.py#L72">原方程残差</a>检查本征对？</td>
+</tr>
+<tr>
+<td><a href="browse.html?file=terpsichore/parallel_displacement.py#L9">parallel_displacement.py</a></td>
+<td>哪些条件下可重构平行位移？有理面附近的分母怎样处理？</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="_4">并行范围与交叉验证</h2>
 <ul>
-<li><a href="https://gitlab.epfl.ch/spc/public/terpsichore">EPFL公共源码仓库</a>：求解器上游。当前本地基线的发布记录见<a href="browse.html?file=README_tags#L19">README_tags</a>：1.1为公开源码发布，1.2修正文档链接。不能据标签名推断所有科学代码的后续变更。</li>
-<li><a href="https://princetonuniversity.github.io/STELLOPT/TERPSICHORE.html">STELLOPT TERPSICHORE</a>：接口和用户背景；部分格式与参数说明须与当前源码核对。</li>
-<li><a href="https://princetonuniversity.github.io/STELLOPT/Tutorial%20TERPSICHORE%20NCSX">STELLOPT NCSX教程</a>：公开算例背景，页面自身标注旧教程。本站用当前版本同参数对比时保留实际差异。</li>
-<li><a href="https://doi.org/10.1007/978-1-4613-0659-7_8">Anderson等，1990年程序说明</a>：方法的原始文献来源；引用要求与作者信息同时见<a href="TERPSICHORE-lyh1/README.upstream.md">上游README</a>。</li>
-<li><a href="https://ncsx.pppl.gov/pvr/Physics_Validation_Report/Chapter_5.pdf">NCSX Physics Validation Report第5章</a>：历史LI383稳定性与高模分支分析。该背景不等于当前所展示教程case就是同一个LI383平衡。</li>
+<li><a href="browse.html?file=terpsichore/warp_mapping.py#L11">warp_mapping.py</a> 用 FP64 合并 Boozer 非均匀投影的十个通道。<a href="browse.html?file=terpsichore/warp_ops.py#L20">warp_ops.py</a>把动能矩阵的非零块放在设备上，迭代时传入与传出向量。分块 LU、Arnoldi 控制和结果验收仍在 CPU 上。GPU 性能必须按相同精度、相同输入和相同计时范围实测。</li>
+<li><a href="browse.html?file=tests/test_config.py#L1">输入回归</a>核对算例参数与谱表；<a href="browse.html?file=tests/test_reconstruct.py#L1">重构测试</a>以直接积分对照 FFT 组装；<a href="browse.html?file=tests/test_boozer.py#L1">映射测试</a>覆盖构造场、共振项、Mercier 极限和可选的 Warp 对照。</li>
+<li><a href="browse.html?file=tests/test_matrix.py#L1">矩阵测试</a>区分矩阵作用、单元能量与参考文件回放；<a href="browse.html?file=tests/test_variants.py#L1">分支测试</a>检查不同模型下的固定边界结果。外部数据或设备缺失时跳过的测试不计为已验证。</li>
+<li><code>native/</code> 和 <a href="browse.html?file=native_export/instrument.py#L1">导出工具</a>用于生成独立算法对照。比较同一底层模型的两条实现能发现移植错误；它不能替代与独立物理模型、文献或实验的验证。</li>
 </ul>
-<h2 id="_3">证据等级</h2>
-<p>本网站将源码可证行为、输入生成器默认、案例实测结果、历史文献结论分别标明。没有完整输入、外区模型或原始平衡时，不把“数字看起来相近”升级为严格复现；没有独立转换参考时，也不把内部回读PASS升级为从第一性原理证明无误。</p>
-<p>网站改动记录用于持续保留已查明的格式与解释经验。原 <code>Documents/</code> 旧目录已删除，历史文档仍保存在源码仓库的 Git 提交 <code>8eab93a1acad2d6cd76e553fd393a1119295068e</code> 中；遇到与当前活动语句不同的表述，以本网站注明的源码核对结果为准。</p>
-<footer>源码基线：TERPSICHORE-lyh1 · <a href="SOURCE_VERSION.json">版本与文件校验清单</a> · <a href="https://github.com/Yihui-L/TERPSICHORE-websites">网站仓库</a></footer></main></div>
+<h2 id="_5">方法出处</h2>
+<ul>
+<li><a href="https://gitlab.epfl.ch/spc/public/terpsichore">SPC-EPFL TERPSICHORE</a> 与 <a href="TERPSICHORE-lyh2/README.upstream.md">上游引用说明</a>：物理方程与离散方法的来源。源码许可见 <a href="TERPSICHORE-lyh2/LICENSE">Apache 2.0</a>。</li>
+<li><a href="https://doi.org/10.1007/978-1-4613-0659-7_8">Anderson 等，TERPSICHORE: A Three-Dimensional Ideal Magnetohydrodynamic Stability Program</a>：三维理想 MHD 稳定性计算的程序背景。</li>
+<li><a href="https://princetonuniversity.github.io/STELLOPT/Tutorial%20TERPSICHORE%20NCSX.html">STELLOPT NCSX 教程</a>：NCSX 的公开控制参数与示例输出。参数一致不自动保证平衡文件或迭代终点一致。</li>
+<li><a href="https://nvidia.github.io/warp/v1.19/user_guide/programming_model/tiles.html">NVIDIA Warp 分块运算</a>：解释线程块协作、归约次序和 CPU 测试后端的行为；实际运行版本以算例记录为准。</li>
+</ul>
+<footer><a href="browse.html">TERPSICHORE-lyh2 源码</a> · <a href="SOURCE_VERSION.json">版本与文件校验清单</a> · <a href="https://github.com/Yihui-L/TERPSICHORE-websites">网站仓库</a></footer></main></div>
 <dialog id="image-dialog"><button type="button" id="close-image">关闭原图</button><img alt=""><p></p></dialog>
 </body></html>

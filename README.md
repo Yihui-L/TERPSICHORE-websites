@@ -1,16 +1,14 @@
-# TERPSICHORE 理想 MHD 稳定性手册与官方算例
+# TERPSICHORE-lyh2 理想 MHD 稳定性手册
 
-[进入 TERPSICHORE 手册与算例](https://yihui-l.github.io/TERPSICHORE-websites/)
+[进入 TERPSICHORE-lyh2 手册与算例](https://yihui-l.github.io/TERPSICHORE-websites/)
 
 | 栏目 | 内容 |
 | --- | --- |
-| [源码知识](https://yihui-l.github.io/TERPSICHORE-websites/Source-Code/) | 物理模型、IPO、平衡重构、本征求解、输入参数及结果分析。 |
-| [改动记录](https://yihui-l.github.io/TERPSICHORE-websites/Source-Code/lyh1.html) | 上游与 lyh1 集成的边界、wout2terps 的网格/符号/归一化及校验范围。 |
-| [NCSX 官方教程重算](https://yihui-l.github.io/TERPSICHORE-websites/EX-NCSX-official/) | 按官方控制参数运行 lyh1，量化差异并检查历史参考的收敛状态。 |
-| [QAS3 上游回归](https://yihui-l.github.io/TERPSICHORE-websites/EX-QAS3-official/) | 随附输入与 fort.18 的求解器回归，不将其标作 Li383。 |
+| [使用手册](https://yihui-l.github.io/TERPSICHORE-websites/Source-Code/physics.html) | 理想 MHD 能量原理、运行环境、VMEC/DESC 输入、离散求解及结果判读。 |
+| [输入参数表](https://yihui-l.github.io/TERPSICHORE-websites/Source-Code/parameters.html) | 按 TOML 分组查看含义、单位、取值建议和源码。 |
+| [TERPSICHORE-lyh2 改动记录](https://yihui-l.github.io/TERPSICHORE-websites/Source-Code/lyh2.html) | Python 重构、Warp 加速、平衡转换和分模块检查。 |
+| [算例](https://yihui-l.github.io/TERPSICHORE-websites/#cases) | [QAS3 上游回归](EX-QAS3-official/) 和 [NCSX 教程对照](EX-NCSX-official/)，附 CPU、CUDA 结果与模态数据。 |
 
-稳定性结论对应具体本征分支和边界条件。历史教程输出不是自动成立的收敛基准；转换器的内容回读也不构成独立物理正确性证明。各页保留输入、参考来源、重算结果与限制。
+QAS3 用于离散实现回归，规定壁面存在几何问题；NCSX 未复现历史教程。单个本征对通过残差检查不等于全谱或网格收敛。
 
-GitHub Pages 从 `main:/` 发布。`Source-Code/` 保存实际源码副本、文章、字体许可与构建工具；每个算例在根目录下独立保存输入、对比数据、图表和复现脚本。源码版本及 SHA-256 见 [SOURCE_VERSION.json](Source-Code/SOURCE_VERSION.json)。私有维护仓库为 [TERPSICHORE-docs](https://github.com/Yihui-L/TERPSICHORE-docs)。
-
-构建：`python -m pip install -r Source-Code/tools/requirements.txt`，然后 `python Source-Code/tools/build_site.py`、`python Source-Code/tools/check_site.py`。本机预览执行 `python -m http.server 8000`，打开 `http://localhost:8000/`。
+GitHub Pages 从 `main:/` 发布。[Source-Code](Source-Code/) 保存[源码副本](Source-Code/TERPSICHORE-lyh2/)、[版本及校验值](Source-Code/SOURCE_VERSION.json)、手册和构建工具。每个 `EX-*` 目录独立保存输入、数据和图表。仓库根目录执行 `python -m http.server 8000` 后访问 <http://localhost:8000/>。

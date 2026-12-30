@@ -1,0 +1,100 @@
+{
+  "version": "2.0.0",
+  "runtime": {
+    "device": "cuda",
+    "threads": 2,
+    "solver": "python",
+    "residual_tolerance": 1e-07,
+    "max_iterations": 1500,
+    "krylov_dimension": 24,
+    "eigenpairs": 1,
+    "postprocess": true
+  },
+  "environment": {
+    "python": "3.12.14",
+    "numpy": "2.2.5",
+    "scipy": "1.15.3",
+    "warp": "1.20.1",
+    "target": "NVIDIA GeForce RTX 5090"
+  },
+  "equilibrium": {
+    "format": "vmec",
+    "source_sha256": "1005d81729366118ed51926c51b99b08bea21cfa77bb6f2874774632fb0a1e99",
+    "volume_p": 2.9628141556296685,
+    "volume_relative_error": 2.7824114446154984e-07,
+    "ordinary_modes": 137,
+    "missing_counters": [],
+    "nfp": 3,
+    "ns": 49,
+    "mnmax": 137,
+    "max_m": 10,
+    "max_abs_n": 6,
+    "volume": 2.962813331252867,
+    "records": 13476,
+    "sha256": "adc44fad131f98ddef0052e055655cbc2be2f2f7a62442de1b0eb2acd0b2f834",
+    "lmnb": 1073,
+    "lmns": 325,
+    "lssl": 6288,
+    "lssd": 871
+  },
+  "ni": 48,
+  "intervals": 60,
+  "modes": 325,
+  "modelk": 1,
+  "shift": -0.005,
+  "walf": 321.7420608515817,
+  "wall_min_radius": 0.8641361003183212,
+  "pairs": [
+    {
+      "eigenvalue": -1.1574837301489937e-06,
+      "wp": -1.1574837301489935e-06,
+      "wk": 0.9999999999999998,
+      "wp_cells": -1.1574837368855753e-06,
+      "residual": 1.4627302595138242e-08,
+      "defect": 5.817524939749761e-14,
+      "accepted": true,
+      "cell_agreement": true,
+      "growth": 5.9979594863500624e-05,
+      "dominant_mn": [
+        6,
+        4
+      ],
+      "initial_residual": 1.842378439577634e-06,
+      "correction_steps": 1,
+      "ritz_value": -1.1574837877389305e-06
+    }
+  ],
+  "timing": {
+    "prepare_seconds": 0.08288532868027687,
+    "mapping_seconds": 4.7520325891673565,
+    "assembly_seconds": 1.5535968877375126,
+    "applications": 181,
+    "factor_seconds": 1.6542669534683228,
+    "arnoldi_seconds": 7.530832655727863,
+    "verification_seconds": 3.412377320230007,
+    "residual_mantissa_bits": 64,
+    "total_seconds": 19.03339082747698
+  },
+  "warnings": [],
+  "arrays": [
+    "active_boozer",
+    "angular_weight_mean",
+    "display_mask",
+    "equi",
+    "equiv",
+    "eta",
+    "glm",
+    "glm_valid",
+    "iota",
+    "m",
+    "mb",
+    "n",
+    "nb",
+    "pressure",
+    "ql",
+    "s",
+    "wpsi",
+    "xi",
+    "xi_half"
+  ]
+}

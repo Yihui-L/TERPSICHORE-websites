@@ -1,134 +1,40 @@
 {
-  "case": "NCSX",
-  "reference": {
-    "plasma_volume_m3": 3.024308,
-    "rayleigh_quotient": -0.239144,
-    "normalization_eigenvalue": -0.0055374,
-    "wp": 7.41194e-05,
-    "wk": -0.000303093,
-    "wp_wk": -0.244543359,
-    "signed_growth": 0.0278355982,
-    "iterations": 1500,
-    "max_iterations": 1500,
-    "nonconverged_x": 3682,
-    "nonconverged_y": 1151,
-    "total_cpu_seconds": 514.0674,
-    "component_iteration_converged": false,
-    "rayleigh_vs_energy_relative_difference": 0.022079352398197787,
-    "normalization_vs_energy_relative_difference": 0.9773561628389998,
-    "eigenvalue_estimates_consistent_at_rtol_1e_minus4": false
+  "cpu": {
+    "eigenvalue": -1.1574837298590903e-06,
+    "residual": 4.755709455272963e-09,
+    "dominant_mn": [
+      6,
+      4
+    ],
+    "growth": 5.997959485598938e-05,
+    "wp_plasma": -1.2413859253528008e-06,
+    "wp_exterior": 8.390219687806808e-08,
+    "seconds": [
+      34.57138243690133,
+      34.14812870696187
+    ],
+    "mean_seconds": 34.3597555719316,
+    "repeat_delta": 0.0
   },
-  "current": {
-    "plasma_volume_m3": 2.962813,
-    "rayleigh_quotient": -3.65423e-07,
-    "normalization_eigenvalue": -4.60437e-07,
-    "wp": -7.09484e-07,
-    "wk": 1.94154,
-    "wp_wk": -3.65422931e-07,
-    "signed_growth": 3.37010924e-05,
-    "iterations": 611,
-    "max_iterations": 1500,
-    "nonconverged_x": 0,
-    "nonconverged_y": 0,
-    "total_cpu_seconds": 248.1151,
-    "component_iteration_converged": true,
-    "rayleigh_vs_energy_relative_difference": 1.8882230460134772e-07,
-    "normalization_vs_energy_relative_difference": 0.2600112388677655,
-    "eigenvalue_estimates_consistent_at_rtol_1e_minus4": false
+  "cuda": {
+    "eigenvalue": -1.1574837301489937e-06,
+    "residual": 1.4627302595138242e-08,
+    "dominant_mn": [
+      6,
+      4
+    ],
+    "growth": 5.9979594863500624e-05,
+    "wp_plasma": -1.241385933364528e-06,
+    "wp_exterior": 8.390219647895255e-08,
+    "seconds": [
+      19.03339082747698,
+      18.002508979290724
+    ],
+    "mean_seconds": 18.51794990338385,
+    "repeat_delta": 0.0
   },
-  "comparison": [
-    {
-      "quantity": "plasma_volume_m3",
-      "reference": 3.024308,
-      "current_lyh1": 2.962813,
-      "absolute_difference": -0.061494999999999855,
-      "relative_difference": -0.02033357713566206
-    },
-    {
-      "quantity": "rayleigh_quotient",
-      "reference": -0.239144,
-      "current_lyh1": -3.65423e-07,
-      "absolute_difference": 0.239143634577,
-      "relative_difference": 0.9999984719541364
-    },
-    {
-      "quantity": "normalization_eigenvalue",
-      "reference": -0.0055374,
-      "current_lyh1": -4.60437e-07,
-      "absolute_difference": 0.005536939562999999,
-      "relative_difference": 0.9999168496045074
-    },
-    {
-      "quantity": "wp",
-      "reference": 7.41194e-05,
-      "current_lyh1": -7.09484e-07,
-      "absolute_difference": -7.4828884e-05,
-      "relative_difference": -1.0095721767850252
-    },
-    {
-      "quantity": "wk",
-      "reference": -0.000303093,
-      "current_lyh1": 1.94154,
-      "absolute_difference": 1.9418430930000001,
-      "relative_difference": 6406.756648949333
-    },
-    {
-      "quantity": "wp_wk",
-      "reference": -0.244543359,
-      "current_lyh1": -3.65422931e-07,
-      "absolute_difference": 0.244542993577069,
-      "relative_difference": 0.9999985056926817
-    },
-    {
-      "quantity": "signed_growth",
-      "reference": 0.0278355982,
-      "current_lyh1": 3.37010924e-05,
-      "absolute_difference": -0.027801897107599997,
-      "relative_difference": -0.9987892808281734
-    },
-    {
-      "quantity": "iterations",
-      "reference": 1500,
-      "current_lyh1": 611,
-      "absolute_difference": -889,
-      "relative_difference": -0.5926666666666667
-    },
-    {
-      "quantity": "max_iterations",
-      "reference": 1500,
-      "current_lyh1": 1500,
-      "absolute_difference": 0,
-      "relative_difference": 0.0
-    },
-    {
-      "quantity": "nonconverged_x",
-      "reference": 3682,
-      "current_lyh1": 0,
-      "absolute_difference": -3682,
-      "relative_difference": -1.0
-    },
-    {
-      "quantity": "nonconverged_y",
-      "reference": 1151,
-      "current_lyh1": 0,
-      "absolute_difference": -1151,
-      "relative_difference": -1.0
-    },
-    {
-      "quantity": "total_cpu_seconds",
-      "reference": 514.0674,
-      "current_lyh1": 248.1151,
-      "absolute_difference": -265.95230000000004,
-      "relative_difference": -0.5173490869096155
-    }
-  ],
-  "comparison_status": "not reproduced",
-  "eigenpair_validation_status": "component stopping passed; normalization estimate remains inconsistent",
-  "source_commit": "86832521a47c230f638c3bf5b022886c398d16cd",
-  "same_control_parameters": true,
-  "diagnostic_notes": [
-    "NCSX: published control input is unchanged except the allocation-size record needed by the 1.2 reader.",
-    "The published wout sample, not a new VMEC equilibrium solve, is used.",
-    "A historical unconverged output is a comparison target, not a certified stability eigenpair."
-  ]
+  "xi_half_abs_cosine": 1.0,
+  "eta_abs_cosine": 1.0000000000000002,
+  "relative_difference": 2.504600971064974e-10,
+  "mean_time_ratio": 1.8554837739167294
 }

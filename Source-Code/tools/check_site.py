@@ -15,12 +15,13 @@ import re
 import subprocess
 import sys
 from urllib.parse import parse_qs, unquote, urlsplit
+from zipfile import BadZipFile, ZipFile
 
 
 ROOT = Path(__file__).resolve().parents[2]
-VERSION = "TERPSICHORE-lyh1"
+VERSION = "TERPSICHORE-lyh2"
 SOURCE = ROOT / "Source-Code" / VERSION
-GROUPS = ["源码知识", "改动记录", "算例"]
+GROUPS = ["使用手册", "输入参数表", VERSION + " 改动记录", "算例"]
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}
 
 
@@ -182,27 +183,22 @@ def check_manifest(errors):
         errors.append("missing Source-Code/SOURCE_VERSION.json")
         return 0
     data = json.loads(path.read_text())
-    raw = data.get("files", {})
-    entries = []
-    if isinstance(raw, dict):
-        for name, value in raw.items():
-            entries.append({"path": name, "sha256": value} if isinstance(value, str)
-                           else dict(value, path=name))
-    elif isinstance(raw, list):
-        entries = raw
-    else:
-        errors.append("manifest files must be a list or mapping")
+    if data.get("version") != VERSION:
+        errors.append("wrong public source version")
+    for field in ("source_commit", "source_tree"):
+        if not re.fullmatch(r"[0-9a-f]{40}", data.get(field, "")):
+            errors.append("invalid Git object identifier: " + field)
+    archive = SOURCE.with_suffix(".zip")
+    if not archive.is_file() or sha256(archive) != data.get("zip_sha256"):
+        errors.append("source ZIP missing or hash mismatch")
+    entries = data.get("files")
+    if not isinstance(entries, list):
+        errors.append("manifest files must be a list")
         return 0
     seen = set()
     for entry in entries:
         name = entry.get("path", "")
-        if name.startswith("Source-Code/"):
-            target = ROOT / name
-        elif name.startswith(VERSION + "/"):
-            target = ROOT / "Source-Code" / name
-        else:
-            target = SOURCE / name
-        target = target.resolve()
+        target = (SOURCE / name).resolve()
         if not within(target, SOURCE):
             errors.append("manifest path outside source copy: " + name)
             continue
@@ -210,12 +206,12 @@ def check_manifest(errors):
         if key in seen:
             errors.append("duplicate manifest path: " + name)
         seen.add(key)
-        expected = entry.get("sha256", entry.get("hash", ""))
+        expected = entry.get("sha256", "")
         if not re.fullmatch(r"[0-9a-fA-F]{64}", str(expected)):
             errors.append("invalid SHA-256 in manifest: " + name)
         elif not target.is_file() or sha256(target) != expected.lower():
             errors.append("source manifest hash mismatch: " + name)
-        elif "size" in entry and target.stat().st_size != entry["size"]:
+        elif target.stat().st_size != entry.get("bytes"):
             errors.append("source manifest size mismatch: " + name)
     actual = {p.relative_to(SOURCE).as_posix() for p in SOURCE.rglob("*") if p.is_file()}
     if not actual:
@@ -224,7 +220,40 @@ def check_manifest(errors):
         errors.append("source copy missing from manifest: " + missing)
     for extra in sorted(seen - actual):
         errors.append("manifest source file missing on disk: " + extra)
+    if archive.is_file():
+        with ZipFile(archive) as bundle:
+            zipped = [p for p in bundle.namelist() if not p.endswith("/")]
+            if sorted(zipped) != sorted(VERSION + "/" + name for name in actual):
+                errors.append("source ZIP contents do not match the public source tree")
+            else:
+                for name in sorted(actual):
+                    if bundle.read(VERSION + "/" + name) != (SOURCE / name).read_bytes():
+                        errors.append("source ZIP data mismatch: " + name)
     return len(seen)
+
+
+def check_parameters(pages, errors):
+    rows = json.loads((SOURCE / "terpsichore" / "parameters.json").read_text())
+    base = "Source-Code/parameters.html"
+    table = pages.get(ROOT / base)
+    keys = {"param-" + re.sub(r"[^A-Za-z0-9_-]", "-", row["name"]) for row in rows}
+    if not rows or len(keys) != len(rows):
+        errors.append("empty or duplicate TOML parameter IDs")
+    if not table or {k for k in table.ids if k.startswith("param-")} != keys:
+        errors.append("parameter table differs from bundled schema")
+    raw = (SOURCE.parent / "assets" / "search-index.js").read_text().strip()
+    index = json.loads(raw.removeprefix("window.bookIndex=").removesuffix(";"))
+    indexed = set()
+    for row in index:
+        url, _, anchor = row["url"].partition("#")
+        target = pages.get(ROOT / url)
+        if not target or (anchor and anchor not in target.ids) or row["group"] not in GROUPS:
+            errors.append("invalid search index entry: " + row["url"])
+        if url == base and anchor:
+            indexed.add(anchor)
+    if indexed != keys:
+        errors.append("parameter search index differs from bundled schema")
+    return len(rows)
 
 
 def check_private_copy(repository, errors):
@@ -233,6 +262,14 @@ def check_private_copy(repository, errors):
         errors.append("source repository version directory not found: " + str(source))
         return 0
     if (repository / ".git").exists():
+        manifest = json.loads((SOURCE.parent / "SOURCE_VERSION.json").read_text())
+        commit = manifest.get("source_commit", "")
+        if re.fullmatch(r"[0-9a-f]{40}", commit):
+            for revision in ("HEAD", commit):
+                tree = subprocess.check_output(["git", "-C", str(repository), "rev-parse",
+                                                revision + ":" + VERSION]).decode().strip()
+                if tree != manifest.get("source_tree"):
+                    errors.append("private tree differs from source manifest: " + revision)
         result = subprocess.run(["git", "-C", str(repository), "ls-files", "-z", "--", VERSION],
                                 capture_output=True, check=True)
         names = [Path(name).relative_to(VERSION).as_posix()
@@ -310,6 +347,9 @@ def main():
     parser.add_argument("--report", type=Path, help="optional JSON report outside the site checkout")
     args = parser.parse_args()
     errors = []
+    versions = {p.name for p in SOURCE.parent.glob("TERPSICHORE-lyh*")}
+    if versions != {VERSION, VERSION + ".zip"}:
+        errors.append("publish exactly one current source version and ZIP")
     required = {".nojekyll", "README.md", "index.html", "Source-Code"}
     names = {p.name for p in ROOT.iterdir() if p.name != ".git"}
     for name in sorted(required - names):
@@ -338,12 +378,13 @@ def main():
     links, source_links = check_links(pages, errors)
     files = check_clean_tree(errors)
     hashes = check_manifest(errors)
+    parameters = check_parameters(pages, errors)
     case_hashes = check_case_manifests(errors)
     source_count = check_private_copy(args.source_repo.resolve(), errors) if args.source_repo else None
     report = {"status": "passed" if not errors else "failed", "html_pages": len(pages),
               "local_links": links, "source_browser_links": source_links,
               "source_hashes": hashes, "private_source_files": source_count,
-              "case_data_hashes": case_hashes,
+              "case_data_hashes": case_hashes, "toml_parameters": parameters,
               "published_files": files, "errors": errors}
     if args.report:
         if within(args.report, ROOT):
@@ -357,6 +398,6 @@ def main():
 if __name__ == "__main__":
     try:
         sys.exit(main())
-    except (OSError, ValueError, subprocess.SubprocessError) as error:
+    except (BadZipFile, OSError, ValueError, subprocess.SubprocessError) as error:
         print(json.dumps({"status": "failed", "errors": [str(error)]}, ensure_ascii=False))
         sys.exit(1)

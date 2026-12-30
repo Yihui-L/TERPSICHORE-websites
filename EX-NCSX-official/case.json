@@ -1,10 +1,12 @@
 {
   "title": "NCSX 官方教程对照",
-  "summary": "同教程控制输入的实际重算。当前达到分量停止条件，但归一化估计仍差26%；官网原日志也未收敛，不能把差异直接解释为版本失效。",
+  "summary": "从公开 VMEC 平衡重算，主导谐波 (6,4)。CPU 和 CUDA 均满足原方程残差要求，未复现历史教程。",
   "content": "README.md",
   "figures": [
-    {"path": "figures/reference_comparison.png", "title": "官网记录与当前计算", "caption": "原生本征值估计、未收敛分量数与重构体积。当前分量停止不等于全部本征值估计相互一致；官网原记录本身未收敛。"},
-    {"path": "figures/radial_structure.png", "title": "径向诊断与当前本征向量", "caption": "横轴为原生磁通网格s；q与Mercier保留原生定义，XI/ETA在各自面板用统一因子缩放，未逐谐波单独归一化。"},
-    {"path": "figures/harmonics.png", "title": "当前向量的Fourier谐波", "caption": "按XIMAX排序的主要谐波。XIMAX/ETAMAX是同一耦合本征向量的分量，不是各谐波独立本征值。"}
+    {
+      "path": "mode.png",
+      "title": "NCSX 的径向位移与累计势能",
+      "caption": "左图为同一本征向量中峰值最大的五个谐波，共用一个幅值尺度。右图按网格权重累加单元势能；虚线为等离子体边缘，浅色区域为伪真空。"
+    }
   ]
 }
