@@ -1,6 +1,6 @@
 {
   "title": "NCSX 官方教程对照",
-  "summary": "从公开 VMEC 平衡重算，主导谐波 (6,4)。CPU 和 CUDA 均满足原方程残差要求，未复现历史教程。",
+  "summary": "为什么分量停止变化仍不等于本征解收敛？用同一套 Fortran 矩阵核对 (6,4) 分支，区分教程 8.47 和重算 9.0 平衡。",
   "content": "README.md",
   "figures": [
     {

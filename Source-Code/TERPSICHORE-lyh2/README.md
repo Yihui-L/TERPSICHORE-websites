@@ -1,4 +1,4 @@
-# TERPSICHORE-lyh2
+# TERPSICHORE-lyh2 · 2.1.0
 
 从三维静态平衡求理想 MHD 位移本征对。Python 路径独立完成平衡转换、磁坐标重构、能量积分、径向混合有限元组装和移位本征求解；无需编译 Fortran，也不调用 STELLOPT。随附的 SPC-EPFL TERPSICHORE 1.2 源码只用于可选的[分阶段对照](VALIDATION.md)。
 
@@ -18,22 +18,31 @@ terpsichore run --help
 
 | 配置 | 放在 TOML 旁的输入 | 稳定性边界 |
 | --- | --- | --- |
-| [qas3.toml](examples/qas3.toml) | 上游 `QAS3_fx_benchmark/fort.18`，文件名保留 `fort.18` | 16 层伪真空 |
+| [qas3.toml](examples/qas3.toml) | 上游 `QAS3_fx_benchmark/wout_QAS3_fx_cur75_bench.txt`（VMEC 8.52） | 16 层伪真空 |
 | [ncsx.toml](examples/ncsx.toml) | VMEC `wout_ncsx_c09r00_fixed.nc` | 12 层伪真空 |
 | [desc.toml](examples/desc.toml) | DESC `desc-ncsx.h5` | 固定边界 |
 
 源码中的 TOML 是控制参数，不代替平衡数据。可从 [SPC-EPFL 上游](https://gitlab.epfl.ch/spc/public/terpsichore) 取得 QAS3 平衡。已有 VMEC 结果或 QAS3 文件后，选对应的命令：
 
 ```sh
-terpsichore prepare examples/ncsx.toml -o runs/ncsx-input
 terpsichore run examples/ncsx.toml -o runs/ncsx-cpu --threads 1
 terpsichore run examples/qas3.toml -o runs/qas3-cpu
 ```
 
-`prepare` 只生成并核对输入；`run` 自行完成同样的准备工作，再求解。运行第二条不依赖第一条。`equilibrium.path` 相对于 TOML 所在目录；`-o` 相对于执行命令的目录。使用已有 1.2 固定列控制文件时，可先导入，再检查[参数字典](terpsichore/parameters.json)中的物理与数值选项：
+**只需一份 TOML 和一份平衡结果，无需 fort.18。** `run` 将平衡数组直接交给重构与求解器，不经过固定列文本舍入，不生成 `fort.18` 或 `terpsichore_input`。在完整的示例 TOML 中按实际文件替换下面一组：
+
+```toml
+[equilibrium]
+format = "vmec"
+path = "wout_case.nc"
+```
+
+`equilibrium.path` 相对于 TOML 所在目录；`-o` 相对于执行命令的目录。VMEC NetCDF 用 `vmec`，DESC HDF5 用 `desc`；`vmec852` 只支持 QAS3 随附的 VMEC 8.52 文本记录布局，不自动猜测其他文本版本。已有老平衡仍可用 `format="fort18"` 加载，程序不会将其复制到输出目录。归档时需要另外保留原始平衡。
+
+仅在向 Fortran 导出或审计时，执行 `terpsichore prepare examples/ncsx.toml -o runs/ncsx-input`。它和 `--solver reference` 仍生成并验证固定列文件。旧版兼容导出存在字段宽度和精度限制，不对 Python 直接读取的浮点数组做同样的舍入。使用已有 1.2 固定列控制文件时，可先导入，再检查[参数字典](terpsichore/parameters.json)中的物理与数值选项：
 
 ```sh
-terpsichore import-input terpsichore_input -o case.toml --format fort18 --equilibrium fort.18
+terpsichore import-input terpsichore_input -o case.toml --format vmec --equilibrium wout_case.nc
 ```
 
 ### 没有外部平衡文件时：DESC 示例
@@ -46,7 +55,7 @@ JAX_PLATFORMS=cpu python -c 'from desc.examples import get; get("NCSX").save("ex
 terpsichore run examples/desc.toml -o runs/desc-ncsx
 ```
 
-仅加载可信的、仿星器对称且无压力各向异性的 DESC HDF5。若为 `EquilibriaFamily`，取最后一个平衡。独立 CPU 子进程在必要时调整极向角原点，调用 `VMECIO.save` 写出 `desc_wout.nc`，再走相同的 VMEC 转换流程。导出分辨率由 `surfaces/mpol/ntor` 控制。两个 NCSX 示例的平衡来源、谱或边界可不同，不能直接将本征值之差归因于文件格式。
+仅加载可信的、仿星器对称且无压力各向异性的 DESC HDF5。若为 `EquilibriaFamily`，取最后一个平衡。独立 CPU 子进程在必要时调整极向角原点，调用 `VMECIO.save` 生成临时 `desc_wout.nc`，载入数组后清理临时文件；显式 `prepare` 则保留它。导出分辨率由 `surfaces/mpol/ntor` 控制。两个 NCSX 示例的平衡来源、谱或边界可不同，不能直接将本征值之差归因于文件格式。
 
 ### 并行与 GPU
 
@@ -66,8 +75,8 @@ terpsichore run examples/qas3.toml -o runs/qas3-cuda --device cuda --threads 1
 
 | 文件 | 应检查的内容 |
 | --- | --- |
-| `fort.18`、`terpsichore_input`、`config.toml` | 实际平衡、固定列控制和生效配置；归档分享前注意配置内解析后的本机路径 |
-| `preparation.json` | 输入与转换产物的 SHA-256、磁面数、体积和谱容量；转换通过不保证平衡物理精度 |
+| `config.toml` | 生效配置；归档分享前注意配置内解析后的本机路径 |
+| `preparation.json` | 原平衡 SHA-256、输入方式、磁面数、体积、谱容量和可用的 `wout_version`；DESC 还记录 `desc_version`。前者是文件中的版本号，不是 STELLOPT 发布号；通过不保证平衡物理精度 |
 | `results.json` | `warnings`、各 `pairs` 的 `accepted`、`residual`、`wp`、`wk`、`eigenvalue`、主谐波以及分阶段计时 |
 | `modes.npz` | `m,n` 为全环模号；`xi,eta,xi_half,wpsi,display_mask` 第一维为本征对序号。可用字段见 `results.json` 的 `arrays` |
 

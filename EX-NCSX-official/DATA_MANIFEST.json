@@ -1,54 +1,58 @@
 {
   "case": "EX-NCSX-official",
-  "source_version_commit": "09e7ebb8cae6b200cd30f3fdd3db39c31592aca0",
+  "source_version_commit": "5f22202ec99ba44519024b29074046af4b55b2bb",
   "files": {
     "LICENSE_STELLOPT.txt": {
       "bytes": 1104,
       "sha256": "5302aead7e5bb5327d638f4c4aa9309d0d2da9f5c3eafde5d8f3b0f6cf94d818"
     },
     "README.md": {
-      "bytes": 4276,
-      "sha256": "2b39815ffa01159cf42c8bb5e97afb3a7901312e0750d718c4045e7980c9d99e"
+      "bytes": 6922,
+      "sha256": "b6618b95cacd455a7c4310dd8389d734b17f4823dff7fd874f93d26c189f8b69"
     },
     "case.json": {
-      "bytes": 523,
-      "sha256": "533f38c511ea19c16603b3d43728c25886e9e8ea6ac92823e4a6786d4a3d1e5c"
+      "bytes": 549,
+      "sha256": "275998442351c1e2d3280dd04412e6811355bcd109f0b7918eb5fc16f788a08e"
     },
     "case.toml": {
       "bytes": 3913,
       "sha256": "861094038e0af2edc770cce9487ffee8c912650fb8d7740a6937f3bfd725c7aa"
     },
     "compare.py": {
-      "bytes": 3034,
-      "sha256": "7cb47d1dd80ce7ff2da33e956a5b1b24e57d2caaa25692e771413126b5c7f3e2"
+      "bytes": 3252,
+      "sha256": "1ef8a8492bc1e310c0d4fc653d28cc7ae082b506f613c3436a615e52405e8a9a"
     },
     "comparison.json": {
-      "bytes": 963,
-      "sha256": "459233bc1706b1b5efda39bcd4e9a994ad8742369472ad27d45cac27daf9f10f"
+      "bytes": 1139,
+      "sha256": "cde02082633998b5340d480dbbbe6d1ea2bd506818c3389f4e303b702d843f6f"
+    },
+    "controlled.toml": {
+      "bytes": 3897,
+      "sha256": "face93e7eeb06e3ba0c3796089574f077dded6a83bbdd1d04a36163d2a2e21ac"
     },
     "cpu/modes.npz": {
-      "bytes": 430084,
-      "sha256": "f72b181906081ad416f74e86f5216e2b2b5b28e8d5c8e793996e8c5ffb4dcc3c"
+      "bytes": 430042,
+      "sha256": "020db04e86577c7a61107557a5cdfe1ce41ea19ee9ae0b0f274f6eeea5e55e4e"
     },
     "cpu/repeat.json": {
-      "bytes": 2246,
-      "sha256": "2d4ff4ad0d1b02318c3808c725209aa0ab98b9ac425af24a0a2d71c8ad31c5ab"
+      "bytes": 2145,
+      "sha256": "1846a1d6888980331529054666c30c21dd0182753268ada529d5152b56acecab"
     },
     "cpu/results.json": {
-      "bytes": 2246,
-      "sha256": "ff3edc227494441f3ad178e46beb8b9a309b71efec3fc9bf73f275f9d616088c"
+      "bytes": 2145,
+      "sha256": "649439c499751b69909f76e170d6acc5064054125cefcc002b600c6eef0cd812"
     },
     "cuda/modes.npz": {
-      "bytes": 429991,
-      "sha256": "b1adcd16a6a0e0c03dc06dadef79bd4eeda11ba4ba09a23d962c16dbc7a10557"
+      "bytes": 430072,
+      "sha256": "e3b7d4cb7144fee5017c8ed1aaddb52ba6f65daf416d7acffa0d94b62b23761a"
     },
     "cuda/repeat.json": {
-      "bytes": 2326,
-      "sha256": "11f95ed5e1559ee80e5e2c2296ace3d58d044b0d1ca586c012ec0017a275d5c4"
+      "bytes": 2208,
+      "sha256": "dce293d7a40c316711b1eb5dbdc6438d3dea4ed7d8caad6f484f11ebf69ee933"
     },
     "cuda/results.json": {
-      "bytes": 2324,
-      "sha256": "40be0b44f929a3e890f7489bb95bbb0a0c1cd094d527edd911698a0d405c733d"
+      "bytes": 2207,
+      "sha256": "ff18fb37c520d0fcaf4af2f95a183f215ad9feadc758d148dede89eaae087e88"
     },
     "fort.18": {
       "bytes": 1361608,
@@ -58,13 +62,25 @@
       "bytes": 1224,
       "sha256": "4d01994e706201b71bbd948c07f2e10cc8ddff17a1fb49e2e14c1c7e35dc5769"
     },
+    "latest.json": {
+      "bytes": 18833,
+      "sha256": "f1d19432f956a4975374e727ee1504dfe3e9fbec424957d07eee0674292fde31"
+    },
+    "matched.json": {
+      "bytes": 7445,
+      "sha256": "1fe1e57b7607a4c2396a8b69d0ec245a361f470a79621b8d08cdef67571b460f"
+    },
     "mode.png": {
-      "bytes": 95776,
-      "sha256": "a46089d56862b1239cb97a2ac2e7195d2d892f2018418a624fbbfc5346750fd0"
+      "bytes": 92368,
+      "sha256": "cce39466eb9b5b0e44d0c6f739d4855e39d371e2fc8d9b5c5d01efb06747b65b"
     },
     "official_output_excerpt.txt": {
       "bytes": 56653,
       "sha256": "be070f3ef317eaae8e3580707989b8b8ea39db049a33c9f36bddcff283be18a4"
+    },
+    "pencil.json": {
+      "bytes": 948,
+      "sha256": "413f83cd8f9d224588e260c4c8325413dfcb5388a16ddbf77ceccac3d442f6d0"
     },
     "terpsichore_input": {
       "bytes": 6328,
@@ -73,6 +89,26 @@
     "terpsichore_input.official": {
       "bytes": 6226,
       "sha256": "6465b82d824d093265ee0a41a03bf1a209d853a68c4505adf4236668cd06f5d5"
+    },
+    "vmec9/input.ncsx_c09r00_fixed": {
+      "bytes": 11696,
+      "sha256": "598642f8f345da44de27f52a92b95dd78e8fd6fc7975a321caa90636745be97a"
+    },
+    "vmec9/ncsx.toml": {
+      "bytes": 3913,
+      "sha256": "861094038e0af2edc770cce9487ffee8c912650fb8d7740a6937f3bfd725c7aa"
+    },
+    "vmec9/pencil.json": {
+      "bytes": 959,
+      "sha256": "3fcdcc54d7d2cec68b8435c5e1dd55da5f03ad77a8d425f0d0d070ceaa7fe6db"
+    },
+    "vmec9/vmec.log": {
+      "bytes": 2504,
+      "sha256": "1f1a556ecd29de6a81d57a049ac307277736ab05c30baa3da20a20afba51a07b"
+    },
+    "vmec9/wout_ncsx_c09r00_fixed.nc": {
+      "bytes": 1886124,
+      "sha256": "88a24934d5cdeae13ae996e75adb5ac058d67fc7f03c4d01dbd6a42911f3edc9"
     },
     "wout_ncsx_c09r00_fixed.nc": {
       "bytes": 564176,

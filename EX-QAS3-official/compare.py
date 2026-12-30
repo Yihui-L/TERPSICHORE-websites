@@ -9,15 +9,16 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 summary, arrays = {}, {}
+source_hashes = set()
 for device in ("cpu", "cuda"):
     root = Path(device)
     runs = [json.loads((root / file).read_text()) for file in ("results.json", "repeat.json")]
     a = np.load(root / "modes.npz", allow_pickle=False)
     arrays[device] = a
     for r in runs:
-        assert r["runtime"]["device"] == device and r["runtime"]["threads"] == 2
+        assert r["runtime"]["device"] == device and r["runtime"]["threads"] == 1
         assert r["pairs"][0]["accepted"] and r["pairs"][0]["cell_agreement"]
-        assert r["equilibrium"]["sha256"] == runs[0]["equilibrium"]["sha256"]
+        source_hashes.add(r["equilibrium"]["source_sha256"])
     pair = runs[0]["pairs"][0]
     ni = runs[0]["ni"]
     cells = ni * np.diff(a["s"]) * a["wpsi"][0]
@@ -27,6 +28,9 @@ for device in ("cpu", "cuda"):
         dominant_mn=pair["dominant_mn"], growth=pair["growth"], wp_plasma=cells[:ni].sum(),
         wp_exterior=cells[ni:].sum(), seconds=times, mean_seconds=mean(times),
         repeat_delta=abs(runs[1]["pairs"][0]["eigenvalue"]/pair["eigenvalue"]-1))
+assert len(source_hashes) == 1, "different input equilibria across runs"
+summary["source_sha256"] = source_hashes.pop()
+summary["timer"] = "internal total_seconds; external process wall times are in matched.json"
 for key in ("s","m","n","ql"):
     np.testing.assert_array_equal(arrays["cpu"][key], arrays["cuda"][key])
 for key in ("xi_half", "eta"):

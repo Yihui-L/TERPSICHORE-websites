@@ -1,40 +1,42 @@
 {
   "cpu": {
-    "eigenvalue": -4.870618380263363e-05,
-    "residual": 6.897503871535202e-10,
+    "eigenvalue": -4.870618379544467e-05,
+    "residual": 6.532380971873421e-10,
     "dominant_mn": [
       2,
       1
     ],
-    "growth": 0.008315076755226074,
-    "wp_plasma": -9.094848413494783e-05,
-    "wp_exterior": 4.22423003395633e-05,
+    "growth": 0.008315076754612426,
+    "wp_plasma": -9.094848413438408e-05,
+    "wp_exterior": 4.2242300340348396e-05,
     "seconds": [
-      6.455244246870279,
-      6.501131068915129
+      6.615809738636017,
+      6.627359136939049
     ],
-    "mean_seconds": 6.478187657892704,
+    "mean_seconds": 6.621584437787533,
     "repeat_delta": 0.0
   },
   "cuda": {
-    "eigenvalue": -4.870618380058746e-05,
-    "residual": 6.550162669932009e-10,
+    "eigenvalue": -4.870618378820078e-05,
+    "residual": 6.569521625984556e-10,
     "dominant_mn": [
       2,
       1
     ],
-    "growth": 0.008315076755051413,
-    "wp_plasma": -9.094848413441086e-05,
-    "wp_exterior": 4.2242300338975925e-05,
+    "growth": 0.008315076753994092,
+    "wp_plasma": -9.094848413461362e-05,
+    "wp_exterior": 4.2242300341873055e-05,
     "seconds": [
-      4.749898590147495,
-      4.809121880680323
+      4.5455663204193115,
+      4.489327982068062
     ],
-    "mean_seconds": 4.779510235413909,
+    "mean_seconds": 4.517447151243687,
     "repeat_delta": 0.0
   },
-  "xi_half_abs_cosine": 1.0,
-  "eta_abs_cosine": 0.9999999999999998,
-  "relative_difference": 4.2010506184908536e-11,
-  "mean_time_ratio": 1.3554082612675247
+  "source_sha256": "fb7e5cd2c812615f9cb481f1fb39e187f349f39e31f6e858b056725466caa906",
+  "timer": "internal total_seconds; external process wall times are in matched.json",
+  "xi_half_abs_cosine": 0.9999999999999999,
+  "eta_abs_cosine": 1.0,
+  "relative_difference": 1.487262535349032e-10,
+  "mean_time_ratio": 1.4657801665625598
 }

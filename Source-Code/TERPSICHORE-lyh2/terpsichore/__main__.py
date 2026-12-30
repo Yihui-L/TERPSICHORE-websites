@@ -14,7 +14,7 @@ def main():
         command.add_argument("path", type=Path)
         command.add_argument("-o","--output", required=True, type=Path)
         if name == "import-input":
-            command.add_argument("--format", choices=["vmec","desc","fort18"], default="fort18")
+            command.add_argument("--format", choices=["vmec","vmec852","desc","fort18"], default="fort18")
             command.add_argument("--equilibrium", default="fort.18")
         if name == "run":
             command.add_argument("--device", choices=["cpu","warp-cpu","cuda"])

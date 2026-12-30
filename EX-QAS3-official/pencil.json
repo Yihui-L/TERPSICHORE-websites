@@ -1,0 +1,33 @@
+{
+  "pair": {
+    "eigenvalue": -0.000048706183793077746,
+    "wp": -0.00004870618379307774,
+    "wk": 0.9999999999999999,
+    "wp_cells": -0.00004870618379120542,
+    "residual": 6.455333462151623e-10,
+    "defect": 2.952444699775894e-13,
+    "accepted": true,
+    "cell_agreement": true,
+    "growth": 0.008315076754410414,
+    "dominant_mn": [
+      2,
+      1
+    ],
+    "initial_residual": 6.455333462151623e-10,
+    "correction_steps": 0,
+    "ritz_value": -0.00004870618376831976
+  },
+  "sha256": "a5c3fcdc4de9bd9e338307cd66034da0441d6c9a4b427e9b31b7466eab9fef45",
+  "cpu": {
+    "relative_lambda_difference": 4.859601610007758e-11,
+    "xi_alignment": 0.9999999999999999,
+    "eta_alignment": 1,
+    "native_residual": 4.579151659076601e-8
+  },
+  "cuda": {
+    "relative_lambda_difference": 1.0013034845712809e-10,
+    "xi_alignment": 0.9999999999999997,
+    "eta_alignment": 1,
+    "native_residual": 4.577134809535231e-8
+  }
+}

@@ -4,13 +4,13 @@
 <link rel="stylesheet" href="assets/book.css"><link rel="stylesheet" href="assets/terpsichore.css">
 <script defer src="assets/site.js"></script></head><body>
 <a class="book-skip" href="#book-reading">跳至正文</a>
-<aside class="book-rail"><div class="book-head"><a class="book-brand" href="../index.html"><span>TERPSICHORE<small>lyh2 · 理想 MHD 稳定性手册</small></span></a>
+<aside class="book-rail"><div class="book-head"><a class="book-brand" href="../index.html"><span>TERPSICHORE<small>lyh2 · 2.1.0 · 理想 MHD 稳定性手册</small></span></a>
 <form class="book-find" role="search" action="search.html"><input type="search" name="q" placeholder="搜索方程、参数或算例" aria-label="搜索全站" required></form></div>
 <nav class="book-toc" aria-label="全站目录"><section><h2><a href="physics.html">使用手册</a></h2><ul><li><a href="physics.html">物理模型与适用范围</a></li><li><a href="build.html">安装与运行环境</a></li><li><a href="ipo.html" aria-current="page">输入、处理与输出</a></li><li><a href="numerics.html">数值方法与迭代收敛</a></li><li><a href="results.html">输出文件与结果判读</a></li><li><a href="source-map.html">源码导航与参考</a></li><li><a href="browse.html">源码浏览与下载</a></li></ul></section><section><h2><a href="parameters.html">输入参数表</a></h2><ul><li><a href="parameters.html">TOML 参数与推荐设置</a></li></ul></section><section><h2><a href="lyh2.html">TERPSICHORE-lyh2 改动记录</a></h2><ul><li><a href="lyh2.html">Python 重构与加速</a></li><li><a href="wout2terps.html">wout2terps：平衡转换与校验</a></li><li><a href="validation.html">模块校验与适用边界</a></li></ul></section><section><h2><a href="../index.html#cases">算例</a></h2><ul><li><a href="../EX-NCSX-official/index.html">NCSX 官方教程对照</a></li><li><a href="../EX-QAS3-official/index.html">QAS3 上游回归</a></li></ul></section></nav></aside>
 <div class="book-pane"><div class="book-crumb"><a href="../index.html">TERPSICHORE 首页</a> / <a href="physics.html">使用手册</a> / 输入、处理与输出</div><main id="book-reading" class="book-document chapter" tabindex="-1"><h1 id="_1">输入、处理与输出</h1>
-<p><code>TERPSICHORE-lyh2</code> 在给定的三维平衡上求解理想 MHD 线性本征问题。一次计算需要<strong>一个平衡结果和一份完整的 TOML 配置</strong>。平衡决定几何和剖面；你要检验的扰动模族、边界条件、动能模型和目标谱区间由配置决定。</p>
+<p><code>TERPSICHORE-lyh2</code> 2.1.0 的 Python 求解只需<strong>一个平衡结果和一份完整的 TOML 配置</strong>。直接执行 <code>run</code>，无需先转换或提供 <code>fort.18</code>。平衡决定几何和剖面；要检验的扰动模族、边界条件、动能模型和目标谱区间由配置决定。</p>
 <h2 id="_2">输入：先选平衡，再选稳定性问题</h2>
-<p>先复制 <a href="browse.html?file=examples/ncsx.toml#L1">NCSX 配置</a> 或 <a href="browse.html?file=examples/qas3.toml#L1">QAS3 配置</a> 为 <code>case.toml</code>，再按实际问题修改。以下三种入口任选一种；<code>equilibrium.path</code> 相对于 <strong>TOML 所在目录</strong> 解析，而不是当前终端目录。</p>
+<p>按<a href="build.html">安装说明</a>下载配套的配置与平衡，或复制 <a href="browse.html?file=examples/ncsx.toml#L1">NCSX 配置</a>、<a href="browse.html?file=examples/qas3.toml#L1">QAS3 配置</a>或 <a href="browse.html?file=examples/desc.toml#L1">DESC 配置</a> 为 <code>case.toml</code> 后修改。<code>equilibrium.path</code> 相对于 <strong>TOML 所在目录</strong> 解析，<code>-o</code> 的相对路径则从执行命令的目录起算。</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -23,17 +23,22 @@
 <tr>
 <td><code>"vmec"</code></td>
 <td>VMEC2000 的 <code>wout_*.nc</code></td>
-<td>读取几何谱、Jacobian 和半网格剖面，写出并回读 <code>fort.18</code></td>
+<td>读取普通谱、Nyquist 谱与剖面，直接传递数组；已验证 NCSX 8.47 和 9.0 文件</td>
+</tr>
+<tr>
+<td><code>"vmec852"</code></td>
+<td>QAS3 的 VMEC 8.52 文本 <code>wout_QAS3_fx_cur75_bench.txt</code></td>
+<td>按特定记录布局读取，不通用于其他文本版本</td>
 </tr>
 <tr>
 <td><code>"desc"</code></td>
 <td>可信的 DESC 平衡 HDF5</td>
-<td>取单个平衡或续算序列的最后一个平衡，导出 <code>desc_wout.nc</code> 后进入相同转换流程</td>
+<td>单个平衡或续算序列的末项；在独立 CPU 进程导出临时 VMEC NetCDF，读取后清理</td>
 </tr>
 <tr>
 <td><code>"fort18"</code></td>
 <td>已有的固定列 <code>fort.18</code></td>
-<td>检查记录、模式及混合网格，保留文件原始字节</td>
+<td>向后兼容；校验并读取原文件，Python 求解不复制它</td>
 </tr>
 </tbody>
 </table></div>
@@ -49,13 +54,12 @@ path = &quot;wout_case.nc&quot;
 <li><strong>谱搜索与计算资源</strong>：<code>iteration.al0</code> 指定移位。<code>runtime</code> 选择求解器、计算设备、线程数和残差容限。先用 <code>solver = "python"</code>、<code>device = "cpu"</code> 建立对照，再只改变设备，其他设置保持一致。</li>
 </ul>
 <h2 id="_3">处理：从平衡数据到本征解</h2>
-<p>准备和求解可以分开检查。下面两条命令各自从同一份配置出发，用不同的新目录保存产物。确认输入后可直接执行第二条。</p>
-<pre><code class="language-bash">python -m terpsichore prepare case.toml -o runs/check
-python -m terpsichore run case.toml -o runs/name
+<p>选择一个尚不存在的输出目录。<a href="browse.html?file=terpsichore/pipeline.py#L99">默认 Python 路径</a>将内存中的平衡数组直接交给求解器。</p>
+<pre><code class="language-bash">python -m terpsichore run case.toml -o runs/name
 </code></pre>
 <ol>
-<li><a href="browse.html?file=terpsichore/equilibrium.py#L298">平衡转换</a>保留全网格几何与半网格剖面。先检查周期数、径向面数、模式覆盖和体积，详见<a href="wout2terps.html">平衡转换与校验</a>。</li>
-<li><a href="browse.html?file=terpsichore/reconstruct.py#L175">平衡重构</a>在每个半网格面上求解周期函数 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003BB;</mi></mrow></math>，重构磁场，再<a href="browse.html?file=terpsichore/boozer.py#L13">映射到 Boozer 坐标</a>。如有外区，按选定模型把界面延拓到壁面。</li>
+<li><a href="browse.html?file=terpsichore/equilibrium.py#L345">读取平衡</a>时保留全网格几何与半网格剖面。先检查周期数、径向面数、模式覆盖和体积，详见<a href="wout2terps.html">平衡转换与校验</a>。</li>
+<li><a href="browse.html?file=terpsichore/reconstruct.py#L174">平衡重构</a>在每个半网格面上求解周期函数 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003BB;</mi></mrow></math>，重构磁场，再<a href="browse.html?file=terpsichore/boozer.py#L13">映射到 Boozer 坐标</a>。如有外区，按选定模型把界面延拓到壁面。</li>
 <li><a href="browse.html?file=terpsichore/fourier.py#L52">扰动谱与 Fourier 积分</a>给出同一模族内的耦合项。<a href="browse.html?file=terpsichore/elements.py#L117">径向有限元</a>据此组装势能矩阵 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>W</mi></mrow></math> 和动能矩阵 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>K</mi></mrow></math>，求解 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>W</mi><mi>x</mi><mo>&#x0003D;</mo><msup><mi>&#x003C9;</mi><mn>2</mn></msup><mi>K</mi><mi>x</mi></mrow></math>。</li>
 <li>用同一支本征向量<a href="browse.html?file=terpsichore/matrix.py#L137">独立回算能量</a>，检查残差和动能符号。切换设备时还要检查本征值与模结构是否与 CPU 对照一致。</li>
 </ol>
@@ -70,19 +74,14 @@ python -m terpsichore run case.toml -o runs/name
 </thead>
 <tbody>
 <tr>
-<td>准备</td>
-<td><code>config.toml</code>、<code>terpsichore_input</code></td>
-<td>本次采用的配置与固定列对照输入；修改源 TOML 后重新运行</td>
+<td>读入</td>
+<td><code>config.toml</code></td>
+<td>生效的配置与解析后的平衡路径；归档时另存原始平衡</td>
 </tr>
 <tr>
-<td>准备</td>
-<td><code>fort.18</code>、仅 DESC 路径的 <code>desc_wout.nc</code></td>
-<td>实际读入的平衡；复核坐标、分辨率和剖面</td>
-</tr>
-<tr>
-<td>准备</td>
+<td>重构</td>
 <td><code>preparation.json</code></td>
-<td>平衡来源摘要、模式数、体积与转换校验信息</td>
+<td><code>source_sha256</code>、<code>transfer</code>、可用的 <code>wout_version</code>、谱大小和体积；两份 NCSX 文件同名，务必核对来源</td>
 </tr>
 <tr>
 <td>Python 求解</td>
@@ -97,6 +96,13 @@ python -m terpsichore run case.toml -o runs/name
 </tbody>
 </table></div>
 <p>输入校验通过不能证明平衡力残差足够小。求得一个低残差本征对，也不能证明整个模族稳定。判稳前还要固定物理设置，依次加密径向网格、角向积分网格与谱截断，跟踪同一分支。参见<a href="results.html">输出与结果判读</a>。</p>
+<h2 id="_5">何时还需要固定列文件</h2>
+<p>仅当要与 Fortran 交换文件或审计舍入误差时，用 <a href="browse.html?file=terpsichore/pipeline.py#L29"><code>prepare</code></a> 导出 <code>fort.18</code> 和 <code>terpsichore_input</code>。此命令不求解；输入是 DESC 时还保留 <code>desc_wout.nc</code>。选用 <code>--solver reference</code> 则会先执行同样的导出，再调用编译好的参考程序。</p>
+<pre><code class="language-bash">python -m terpsichore prepare case.toml -o runs/export
+</code></pre>
+<p>若已有 <a href="browse.html?file=terpsichore/config.py#L330">1.2 格式的定列控制文件</a>，可用 <a href="browse.html?file=terpsichore/__main__.py#L15"><code>import-input</code></a> 转为新的 TOML。这个命令只迁移控制参数，不包含平衡；示例明确指定之后要读取的 NetCDF 文件。</p>
+<pre><code class="language-bash">python -m terpsichore import-input terpsichore_input -o imported.toml --format vmec --equilibrium wout_case.nc
+</code></pre>
 <footer><a href="browse.html">TERPSICHORE-lyh2 源码</a> · <a href="SOURCE_VERSION.json">版本与文件校验清单</a> · <a href="https://github.com/Yihui-L/TERPSICHORE-websites">网站仓库</a></footer></main></div>
 <dialog id="image-dialog"><button type="button" id="close-image">关闭原图</button><img alt=""><p></p></dialog>
 </body></html>

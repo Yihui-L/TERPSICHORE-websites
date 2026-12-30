@@ -1,7 +1,7 @@
 [
   {
     "name": "case.title",
-    "meaning": "算例标识，写入固定列第 16–23 列。",
+    "meaning": "算例标识；仅在导出兼容控制文件时写入第 16–23 列。",
     "type": "text",
     "wout": "否",
     "user": "用户指定",
@@ -14,11 +14,11 @@
   {
     "type": "text",
     "default": "必填",
-    "meaning": "平衡结果类型：vmec 读取 wout，desc 导出 VMEC 格式，fort18 直读。",
+    "meaning": "vmec 直读 NetCDF；desc 读取可信 HDF5，内部临时导出 NetCDF；vmec852 仅限 QAS3 的 VMEC 8.52 文本布局。常规 run 无需 fort.18，fort18 仅供旧平衡兼容。",
     "recommended": "按实际文件格式指定，不按扩展名猜测。",
     "wout": "否",
     "user": "用户指定",
-    "source": "terpsichore/equilibrium.py#L298",
+    "source": "terpsichore/equilibrium.py#L345",
     "group": "equilibrium",
     "name": "equilibrium.format",
     "units": "—"
@@ -30,7 +30,7 @@
     "recommended": "与算例放在一起时使用相对路径。",
     "wout": "否",
     "user": "用户指定",
-    "source": "terpsichore/config.py#L235",
+    "source": "terpsichore/config.py#L243",
     "group": "equilibrium",
     "name": "equilibrium.path",
     "units": "—"
@@ -42,7 +42,7 @@
     "recommended": "0 自动取 128；其余格式保持 0。检查径向加密。",
     "wout": "否",
     "user": "可选",
-    "source": "terpsichore/equilibrium.py#L253",
+    "source": "terpsichore/equilibrium.py#L265",
     "group": "equilibrium",
     "name": "equilibrium.surfaces",
     "units": "—"
@@ -54,7 +54,7 @@
     "recommended": "0 自动取 M+4；显式值覆盖 DESC 几何，至多 36。",
     "wout": "否",
     "user": "可选",
-    "source": "terpsichore/equilibrium.py#L254",
+    "source": "terpsichore/equilibrium.py#L266",
     "group": "equilibrium",
     "name": "equilibrium.mpol",
     "units": "—"
@@ -66,7 +66,7 @@
     "recommended": "0 自动取 N+2（轴对称取 0）；显式值覆盖几何，至多 30。",
     "wout": "否",
     "user": "可选",
-    "source": "terpsichore/equilibrium.py#L255",
+    "source": "terpsichore/equilibrium.py#L267",
     "group": "equilibrium",
     "name": "equilibrium.ntor",
     "units": "—"
@@ -173,7 +173,7 @@
     "type": "integer",
     "wout": "部分",
     "user": "用户校核并做收敛",
-    "recommended": "覆盖fort.18的有效平衡谱，最多36；再检查映射谱收敛",
+    "recommended": "覆盖有效平衡谱（含 Nyquist），最多36；再检查映射谱收敛",
     "source": "terpsichore/config.py#L75",
     "default": "必填",
     "group": "spectrum",
@@ -385,7 +385,7 @@
   },
   {
     "name": "grid.insol",
-    "meaning": "平衡入口选择，当前只接受 0，使用准备好的 fort.18。",
+    "meaning": "旧版控制文件的格式标志；固定为 0。Python 按 equilibrium.format 读取平衡，无需 fort.18。",
     "type": "integer",
     "wout": "条件",
     "user": "选择工作流",
@@ -414,7 +414,7 @@
     "wout": "否",
     "user": "用户决定（IVAC>0）",
     "recommended": "自由边界可从 3 起步并检查网格；避免首层舍入回 s=1。",
-    "source": "terpsichore/reconstruct.py#L18",
+    "source": "terpsichore/reconstruct.py#L17",
     "default": "必填",
     "group": "grid",
     "units": "—"
@@ -546,7 +546,7 @@
     "wout": "否",
     "user": "用户决定（IVAC>0）",
     "recommended": "模板1；不是米制壁距，须重构实际几何",
-    "source": "terpsichore/reconstruct.py#L18",
+    "source": "terpsichore/reconstruct.py#L17",
     "default": "必填",
     "group": "boundary",
     "units": "无量纲/程序归一化"
@@ -594,7 +594,7 @@
     "wout": "否",
     "user": "用户决定（相关壁路径）",
     "recommended": "只在相关解析壁路径生效；按目标几何",
-    "source": "terpsichore/reconstruct.py#L29",
+    "source": "terpsichore/reconstruct.py#L28",
     "default": "必填",
     "group": "boundary",
     "units": "无量纲/程序归一化"
@@ -606,7 +606,7 @@
     "wout": "否",
     "user": "用户决定（相关壁路径）",
     "recommended": "按目标几何指定，结合 AWALL 核对实际壁面。",
-    "source": "terpsichore/reconstruct.py#L29",
+    "source": "terpsichore/reconstruct.py#L28",
     "default": "必填",
     "group": "boundary",
     "units": "m"
@@ -618,7 +618,7 @@
     "wout": "否",
     "user": "用户决定（相关壁路径）",
     "recommended": "模板取轴R00；这不意味着壁主半径由平衡唯一决定",
-    "source": "terpsichore/reconstruct.py#L29",
+    "source": "terpsichore/reconstruct.py#L28",
     "default": "必填",
     "group": "boundary",
     "units": "m"
@@ -630,7 +630,7 @@
     "wout": "否",
     "user": "用户决定（相关壁路径）",
     "recommended": "默认0；NOWALL=1等相关路径，按目标壁面",
-    "source": "terpsichore/reconstruct.py#L29",
+    "source": "terpsichore/reconstruct.py#L28",
     "default": "必填",
     "group": "boundary",
     "units": "m"
@@ -642,7 +642,7 @@
     "wout": "否",
     "user": "用户决定（相关壁路径）",
     "recommended": "默认0；当前活动赋值是Z零极向谐波的环向项",
-    "source": "terpsichore/reconstruct.py#L29",
+    "source": "terpsichore/reconstruct.py#L28",
     "default": "必填",
     "group": "boundary",
     "units": "m"
@@ -654,7 +654,7 @@
     "wout": "否",
     "user": "用户决定（相关壁路径）",
     "recommended": "仅在 NOWALL=1 生效；保持与假定壁面对称性一致，0 用于轴对称壁。",
-    "source": "terpsichore/reconstruct.py#L29",
+    "source": "terpsichore/reconstruct.py#L28",
     "default": "必填",
     "group": "boundary",
     "units": "—"
@@ -870,7 +870,7 @@
     "wout": "否",
     "user": "用户决定",
     "recommended": "取 1 便于查看主要谐波。所有谐波仍保留在结果中。",
-    "source": "terpsichore/config.py#L379",
+    "source": "terpsichore/config.py#L387",
     "default": "必填",
     "group": "output",
     "units": "—"
@@ -930,7 +930,7 @@
     "wout": "否",
     "user": "用户决定",
     "recommended": "两个示例均为 1e-6。使用整网格 X 和半网格 Y，不对去正则化的 xi_half 筛选，也不改变本征向量。",
-    "source": "terpsichore/config.py#L379",
+    "source": "terpsichore/config.py#L387",
     "default": "必填",
     "group": "output",
     "units": "无量纲/程序归一化"

@@ -12,7 +12,7 @@ from threadpoolctl import threadpool_limits, threadpool_info
 
 from . import __version__
 from .config import load_config, mode_counts, validate_fort18, write_input, write_toml
-from .equilibrium import prepare_equilibrium
+from .equilibrium import load_equilibrium, prepare_equilibrium
 from .reconstruct import reconstruct
 from .boozer import map_equilibrium
 from .fourier import coefficients, stability_basis
@@ -27,6 +27,7 @@ def _json(path, data):
 
 
 def prepare(config, out):
+    """Explicit export for Fortran interoperability and reference checks."""
     out.mkdir(parents=True, exist_ok=False)
     meta = prepare_equilibrium(config["equilibrium"], out/"fort.18")
     validate_fort18(config, out/"fort.18")
@@ -96,9 +97,15 @@ def run(path, out, *, prepare_only=False, device=None, threads=None, solver=None
            for lib in threadpool_info()):
         raise RuntimeError("restart with OPENBLAS_NUM_THREADS >= runtime.threads before importing numpy")
     with threadpool_limits(limits=opts["threads"], user_api="blas"):
-        info = prepare(cfg,out)
         if prepare_only:
-            return info
+            return prepare(cfg,out)
+        if opts["solver"] == "reference":
+            info = prepare(cfg,out)
+        else:
+            out.mkdir(parents=True, exist_ok=False)
+            data = load_equilibrium(cfg["equilibrium"], out)
+            info = dict(data.info, **mode_counts(cfg))
+            write_toml(cfg, out/"config.toml")
         t = perf_counter()
         elapsed["prepare_seconds"] = t-started
         notes = []
@@ -108,7 +115,9 @@ def run(path, out, *, prepare_only=False, device=None, threads=None, solver=None
             notes.append("PAMERA: random initial vector, native component stop; check residual separately")
             elapsed["reference_seconds"] = perf_counter()-t
         else:
-            f = mapped_fields(out/"fort.18",cfg)
+            f = mapped_fields(data,cfg)
+            del data
+            _json(out/"preparation.json",info)
             t1 = perf_counter()
             elapsed["mapping_seconds"] = t1-t
             p = assemble(f,coefficients(f))

@@ -155,7 +155,7 @@ def _validate(config):
     _require(0 < len(title) <= 8 and title.isascii() and title.isprintable() and title.strip() == title,
              "case.title must be 1..8 printable ASCII characters without surrounding spaces")
     eq, run = c["equilibrium"], c["runtime"]
-    _require(eq["format"] in ("vmec", "desc", "fort18"), "equilibrium.format: vmec, desc or fort18")
+    _require(eq["format"] in ("vmec", "vmec852", "desc", "fort18"), "equilibrium.format: vmec, vmec852, desc or fort18")
     _require(eq["path"].strip() and "\0" not in eq["path"], "empty or invalid equilibrium.path")
     _require(eq["format"] == "desc" or not any(eq[k] for k in ("surfaces", "mpol", "ntor")),
              "surfaces/mpol/ntor are for DESC export only")
@@ -209,9 +209,21 @@ def validate_equilibrium(config, nfp, ns, mnmax=None):
         _require(0 < mnmax < lmnb, f"require LMNB={lmnb} > MPNT={mnmax} for EQINVM")
 
 
-def validate_fort18(config, path):
-    """Validate actual (m, signed xn/NFP) against the mask, not just mode counts."""
+def validate_modes(config, nfp, ns, modes):
+    """Validate actual (m, signed xn/NFP), for both array and legacy inputs."""
+    validate_equilibrium(config, nfp, ns, len(modes))
     table = dict(_modes(config["spectrum"], "boozer"))
+    seen = set()
+    for m, xn in modes:
+        _require(int(m) == m and int(xn) == xn and xn % nfp == 0, "non-integral equilibrium mode")
+        m, n = int(m), int(xn) // nfp
+        _require(m in table.get(n, ()), f"boozer missing equilibrium mode m={m}, n={n} (xn={xn})")
+        _require((m, n) not in seen, f"duplicate equilibrium mode {(m, n)}")
+        seen.add((m, n))
+
+
+def validate_fort18(config, path):
+    """Check a compatibility export's header and first spectral table."""
     with Path(path).open(encoding="ascii") as f:
         head = f.readline()
         inverse = _float(head[36:48])
@@ -220,16 +232,12 @@ def validate_fort18(config, path):
         _require(abs(nfp * inverse - 1) <= 6e-6, "inconsistent inverse NFP in fort.18")
         mpnt = int(head[60:64])
         validate_equilibrium(config, nfp, int(head[64:68]), mpnt)
-        seen = set()
+        modes = []
         for _ in range(mpnt):
             line = f.readline()
-            m, xn = _float(line[1:23]), _float(line[23:45])
-            _require(m.is_integer() and xn.is_integer() and xn % nfp == 0, "non-integral fort.18 mode")
-            m, n = int(m), int(xn) // nfp
-            _require(m in table.get(n, ()), f"boozer missing fort.18 mode m={m}, n={n} (xn={xn})")
-            _require((m, n) not in seen, f"duplicate fort.18 mode {(m, n)}")
-            seen.add((m, n))
+            modes.append((_float(line[1:23]), _float(line[23:45])))
             _require(f.readline(), "incomplete fort.18 mode")
+        validate_modes(config, nfp, int(head[64:68]), modes)
 
 
 def load_config(path):

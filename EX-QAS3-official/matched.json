@@ -1,0 +1,235 @@
+{
+  "pencil": "a5c3fcdc4de9bd9e338307cd66034da0441d6c9a4b427e9b31b7466eab9fef45",
+  "equilibrium": "fb7e5cd2c812615f9cb481f1fb39e187f349f39e31f6e858b056725466caa906",
+  "control_count": 65,
+  "physics": "df19629df21d9e8527ec439e6aaaf54e6a005c94d1c26a7da7c7288ade61f40b",
+  "shape": [
+    191,
+    80
+  ],
+  "runs": [
+    {
+      "name": "QAS3-cpu-1",
+      "input": "b59a189874279c58b4397d353adf7ddccb16a47d3a6d5e4b74f2c7e6aea25a26",
+      "equilibrium": "fb7e5cd2c812615f9cb481f1fb39e187f349f39e31f6e858b056725466caa906",
+      "affinity": [
+        65
+      ],
+      "wall_s": 6.886864755302668,
+      "value": -0.00004870618379544467,
+      "wp": -0.000048706183795444654,
+      "wk": 0.9999999999999998,
+      "residual": 6.532380971873421e-10,
+      "accepted": true,
+      "growth": 0.008315076754612426,
+      "corrections": 0,
+      "applications": 25,
+      "source_hash": "fb7e5cd2c812615f9cb481f1fb39e187f349f39e31f6e858b056725466caa906",
+      "dominant": [
+        2,
+        1
+      ],
+      "xi_alignment": 0.9999999999999999,
+      "eta_alignment": 1,
+      "native_lambda": -0.000048706183793062425,
+      "native_residual": 4.579151659076601e-8,
+      "native_abs_defect": 2.993404780387373e-11
+    },
+    {
+      "name": "QAS3-cpu-2",
+      "input": "b59a189874279c58b4397d353adf7ddccb16a47d3a6d5e4b74f2c7e6aea25a26",
+      "equilibrium": "fb7e5cd2c812615f9cb481f1fb39e187f349f39e31f6e858b056725466caa906",
+      "affinity": [
+        65
+      ],
+      "wall_s": 6.901240099221468,
+      "value": -0.00004870618379544467,
+      "wp": -0.000048706183795444654,
+      "wk": 0.9999999999999998,
+      "residual": 6.532380971873421e-10,
+      "accepted": true,
+      "growth": 0.008315076754612426,
+      "corrections": 0,
+      "applications": 25,
+      "source_hash": "fb7e5cd2c812615f9cb481f1fb39e187f349f39e31f6e858b056725466caa906",
+      "dominant": [
+        2,
+        1
+      ],
+      "xi_alignment": 0.9999999999999999,
+      "eta_alignment": 1,
+      "native_lambda": -0.000048706183793062425,
+      "native_residual": 4.579151659076601e-8,
+      "native_abs_defect": 2.993404780387373e-11
+    },
+    {
+      "name": "QAS3-cuda-1",
+      "input": "b59a189874279c58b4397d353adf7ddccb16a47d3a6d5e4b74f2c7e6aea25a26",
+      "equilibrium": "fb7e5cd2c812615f9cb481f1fb39e187f349f39e31f6e858b056725466caa906",
+      "affinity": [
+        65
+      ],
+      "wall_s": 4.991792391985655,
+      "value": -0.00004870618378820078,
+      "wp": -0.000048706183788200795,
+      "wk": 1.0000000000000002,
+      "residual": 6.569521625984556e-10,
+      "accepted": true,
+      "growth": 0.008315076753994092,
+      "corrections": 0,
+      "applications": 25,
+      "source_hash": "fb7e5cd2c812615f9cb481f1fb39e187f349f39e31f6e858b056725466caa906",
+      "dominant": [
+        2,
+        1
+      ],
+      "xi_alignment": 1,
+      "eta_alignment": 1,
+      "native_lambda": -0.00004870618379307021,
+      "native_residual": 4.577134809535231e-8,
+      "native_abs_defect": 2.992086359730161e-11
+    },
+    {
+      "name": "QAS3-cuda-2",
+      "input": "b59a189874279c58b4397d353adf7ddccb16a47d3a6d5e4b74f2c7e6aea25a26",
+      "equilibrium": "fb7e5cd2c812615f9cb481f1fb39e187f349f39e31f6e858b056725466caa906",
+      "affinity": [
+        65
+      ],
+      "wall_s": 4.9255012832582,
+      "value": -0.00004870618378820078,
+      "wp": -0.000048706183788200795,
+      "wk": 1.0000000000000002,
+      "residual": 6.569521625984556e-10,
+      "accepted": true,
+      "growth": 0.008315076753994092,
+      "corrections": 0,
+      "applications": 25,
+      "source_hash": "fb7e5cd2c812615f9cb481f1fb39e187f349f39e31f6e858b056725466caa906",
+      "dominant": [
+        2,
+        1
+      ],
+      "xi_alignment": 1,
+      "eta_alignment": 1,
+      "native_lambda": -0.00004870618379307021,
+      "native_residual": 4.577134809535231e-8,
+      "native_abs_defect": 2.992086359730161e-11
+    },
+    {
+      "name": "QAS3-directcpu-1",
+      "input": "b59a189874279c58b4397d353adf7ddccb16a47d3a6d5e4b74f2c7e6aea25a26",
+      "affinity": [
+        65
+      ],
+      "wall_s": 6.952574022114277,
+      "value": -0.00004870618379532432,
+      "wp": -0.00004870618379532432,
+      "wk": 1,
+      "residual": 6.614535592171774e-10,
+      "accepted": true,
+      "growth": 0.00831507675460215,
+      "corrections": 0,
+      "applications": 25,
+      "source_hash": "a0c8e94557ce94bd63d4f3fb2e59aedceb2c09d6b8840b3fe2a4e31f4506d9e0",
+      "dominant": [
+        2,
+        1
+      ],
+      "xi_alignment": 1,
+      "eta_alignment": 1,
+      "native_lambda": -0.000048706183793030726,
+      "native_residual": 4.598052699690754e-8,
+      "native_abs_defect": 3.0057604457349496e-11
+    },
+    {
+      "name": "QAS3-directcuda-1",
+      "input": "b59a189874279c58b4397d353adf7ddccb16a47d3a6d5e4b74f2c7e6aea25a26",
+      "affinity": [
+        65
+      ],
+      "wall_s": 5.053420402109623,
+      "value": -0.000048706183793574094,
+      "wp": -0.000048706183793574094,
+      "wk": 1,
+      "residual": 7.001985605945137e-10,
+      "accepted": true,
+      "growth": 0.00831507675445275,
+      "corrections": 0,
+      "applications": 25,
+      "source_hash": "a0c8e94557ce94bd63d4f3fb2e59aedceb2c09d6b8840b3fe2a4e31f4506d9e0",
+      "dominant": [
+        2,
+        1
+      ],
+      "xi_alignment": 1,
+      "eta_alignment": 1,
+      "native_lambda": -0.000048706183793066674,
+      "native_residual": 4.598115843562334e-8,
+      "native_abs_defect": 3.005801723067994e-11
+    },
+    {
+      "name": "QAS3-lyh1-1",
+      "input": "b59a189874279c58b4397d353adf7ddccb16a47d3a6d5e4b74f2c7e6aea25a26",
+      "equilibrium": "fb7e5cd2c812615f9cb481f1fb39e187f349f39e31f6e858b056725466caa906",
+      "affinity": [
+        65
+      ],
+      "wall_s": 13.702115535736084,
+      "value": -0.000048706183598796076,
+      "wp": -0.00009949908839421757,
+      "wk": 2.042843044608344,
+      "iterations": 6,
+      "growth": 0.00831507674,
+      "norm_estimate": -0.0000487062,
+      "unconverged": [
+        0,
+        0
+      ],
+      "dominant": [
+        2,
+        1
+      ],
+      "xi_alignment": 0.9999999986204186,
+      "eta_alignment": 0.9999999968955314,
+      "native_lambda": -0.000048706183598711745,
+      "native_residual": 0.00004374662511258749,
+      "native_abs_defect": 2.8597307821233988e-8
+    },
+    {
+      "name": "QAS3-lyh1-2",
+      "input": "b59a189874279c58b4397d353adf7ddccb16a47d3a6d5e4b74f2c7e6aea25a26",
+      "equilibrium": "fb7e5cd2c812615f9cb481f1fb39e187f349f39e31f6e858b056725466caa906",
+      "affinity": [
+        65
+      ],
+      "wall_s": 13.795579746365547,
+      "value": -0.00004870618366412036,
+      "wp": -0.0000994990681864646,
+      "wk": 2.0428426269775897,
+      "iterations": 6,
+      "growth": 0.00831507674,
+      "norm_estimate": -0.0000487062,
+      "unconverged": [
+        0,
+        0
+      ],
+      "dominant": [
+        2,
+        1
+      ],
+      "xi_alignment": 0.9999999990990198,
+      "eta_alignment": 0.9999999980232905,
+      "native_lambda": -0.00004870618366526182,
+      "native_residual": 0.0000355071411445934,
+      "native_abs_defect": 2.3211128020453116e-8
+    }
+  ],
+  "mean_wall_s": {
+    "cpu": 6.894052427262068,
+    "cuda": 4.958646837621927,
+    "directcpu": 6.952574022114277,
+    "lyh1": 13.748847641050816,
+    "directcuda": 5.053420402109623
+  }
+}

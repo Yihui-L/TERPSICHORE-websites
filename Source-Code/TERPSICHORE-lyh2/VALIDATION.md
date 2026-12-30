@@ -15,19 +15,21 @@ python -m pytest -q -rs tests/test_solver.py tests/test_boozer.py -k warp
 python -c 'import warp as wp; wp.init(); assert wp.is_cuda_available(); print(wp.get_device("cuda"))'
 ```
 
-可选外部平衡测试如下，两条命令互相独立：
+可选外部平衡测试如下，三条命令互相独立：
 
 ```sh
 TERPS_NCSX_DIR=fixtures/ncsx python -m pytest -q tests/test_equilibrium.py -k ncsx_reference
+TERPS_QAS3_DIR=fixtures/qas3 python -m pytest -q tests/test_equilibrium.py -k qas3_vmec852
 TERPS_DESC_H5=examples/desc-ncsx.h5 python -m pytest -q tests/test_equilibrium.py -k desc_roundtrip
 ```
 
 - `fixtures/ncsx/` 须同时提供 `wout_ncsx_c09r00_fixed.nc` 和对应的独立参考 `fort.18`。此测试逐字节比较，不应拿本次转换输出充当参考。格式、精度或谱顺序差异也会使测试失败。
+- `fixtures/qas3/` 需要上游的 `wout_QAS3_fx_cur75_bench.txt` 和 `fort.18`。测试逐项核对模式、系数和剖面，并检查兼容导出的字节。只有此类对照测试需要同时持有两种格式。
 - DESC 测试需要安装 `.[desc]` 并提供可信 HDF5。按默认导出分辨率生成 VMEC 中间文件，再从该文件转换、核对哈希。它检查两条入口的一致性，不证明导出的平衡已收敛，也不等于复算 `desc.toml` 指定的磁面数。
 
 ## 2. 构建原生对照与导出
 
-使用 GNU Make 和支持 `-fallow-argument-mismatch` 的 gfortran。下文假设已有 `examples/fort.18`，即上游 QAS3 的平衡。先运行：
+使用 GNU Make 和支持 `-fallow-argument-mismatch` 的 gfortran。下文假设已有上游 QAS3 的 `examples/wout_QAS3_fx_cur75_bench.txt`。先运行：
 
 ```sh
 make PYTHON=python FC=gfortran

@@ -1,0 +1,237 @@
+{
+  "pencil": "29070b55ed12d8377318b9e0fe83616173be4499ad1d38d43edb3f1682c3af26",
+  "equilibrium": "adc44fad131f98ddef0052e055655cbc2be2f2f7a62442de1b0eb2acd0b2f834",
+  "control_count": 65,
+  "physics": "57d148ac75893cfc537cee448803e2ce6d0baa1254e479e04538a2a07b0a465c",
+  "shape": [
+    325,
+    60
+  ],
+  "runs": [
+    {
+      "name": "NCSX-cpu-1",
+      "input": "c022fef516d4dcb4a27a910e7beee1576bfe5b3b0f2681cbce78cea08dca196a",
+      "equilibrium": "adc44fad131f98ddef0052e055655cbc2be2f2f7a62442de1b0eb2acd0b2f834",
+      "affinity": [
+        65
+      ],
+      "wall_s": 34.59011084958911,
+      "value": -0.000001157483729734846,
+      "wp": -0.0000011574837297348456,
+      "wk": 0.9999999999999996,
+      "residual": 1.3119934560739264e-8,
+      "accepted": true,
+      "growth": 0.000059979594852770275,
+      "corrections": 1,
+      "applications": 181,
+      "source_hash": "adc44fad131f98ddef0052e055655cbc2be2f2f7a62442de1b0eb2acd0b2f834",
+      "dominant": [
+        6,
+        4
+      ],
+      "xi_alignment": 1,
+      "eta_alignment": 1,
+      "native_lambda": -0.0000011574837516256018,
+      "native_residual": 2.787899044367058e-8,
+      "native_abs_defect": 1.420640174555828e-13
+    },
+    {
+      "name": "NCSX-cpu-2",
+      "input": "c022fef516d4dcb4a27a910e7beee1576bfe5b3b0f2681cbce78cea08dca196a",
+      "equilibrium": "adc44fad131f98ddef0052e055655cbc2be2f2f7a62442de1b0eb2acd0b2f834",
+      "affinity": [
+        65
+      ],
+      "wall_s": 34.59149416163564,
+      "value": -0.000001157483729734846,
+      "wp": -0.0000011574837297348456,
+      "wk": 0.9999999999999996,
+      "residual": 1.3119934560739264e-8,
+      "accepted": true,
+      "growth": 0.000059979594852770275,
+      "corrections": 1,
+      "applications": 181,
+      "source_hash": "adc44fad131f98ddef0052e055655cbc2be2f2f7a62442de1b0eb2acd0b2f834",
+      "dominant": [
+        6,
+        4
+      ],
+      "xi_alignment": 1,
+      "eta_alignment": 1,
+      "native_lambda": -0.0000011574837516256018,
+      "native_residual": 2.787899044367058e-8,
+      "native_abs_defect": 1.420640174555828e-13
+    },
+    {
+      "name": "NCSX-cuda-1",
+      "input": "c022fef516d4dcb4a27a910e7beee1576bfe5b3b0f2681cbce78cea08dca196a",
+      "equilibrium": "adc44fad131f98ddef0052e055655cbc2be2f2f7a62442de1b0eb2acd0b2f834",
+      "affinity": [
+        65
+      ],
+      "wall_s": 20.938090920448303,
+      "value": -0.0000011574837297958994,
+      "wp": -0.0000011574837297958991,
+      "wk": 0.9999999999999999,
+      "residual": 9.133243582819885e-9,
+      "accepted": true,
+      "growth": 0.00005997959485435213,
+      "corrections": 2,
+      "applications": 181,
+      "source_hash": "adc44fad131f98ddef0052e055655cbc2be2f2f7a62442de1b0eb2acd0b2f834",
+      "dominant": [
+        6,
+        4
+      ],
+      "xi_alignment": 1,
+      "eta_alignment": 1,
+      "native_lambda": -0.0000011574837516226024,
+      "native_residual": 2.729399830767516e-8,
+      "native_abs_defect": 1.3908305165943918e-13
+    },
+    {
+      "name": "NCSX-cuda-2",
+      "input": "c022fef516d4dcb4a27a910e7beee1576bfe5b3b0f2681cbce78cea08dca196a",
+      "equilibrium": "adc44fad131f98ddef0052e055655cbc2be2f2f7a62442de1b0eb2acd0b2f834",
+      "affinity": [
+        65
+      ],
+      "wall_s": 20.76345655322075,
+      "value": -0.0000011574837297958994,
+      "wp": -0.0000011574837297958991,
+      "wk": 0.9999999999999999,
+      "residual": 9.133243582819885e-9,
+      "accepted": true,
+      "growth": 0.00005997959485435213,
+      "corrections": 2,
+      "applications": 181,
+      "source_hash": "adc44fad131f98ddef0052e055655cbc2be2f2f7a62442de1b0eb2acd0b2f834",
+      "dominant": [
+        6,
+        4
+      ],
+      "xi_alignment": 1,
+      "eta_alignment": 1,
+      "native_lambda": -0.0000011574837516226024,
+      "native_residual": 2.729399830767516e-8,
+      "native_abs_defect": 1.3908305165943918e-13
+    },
+    {
+      "name": "NCSX-directcpu-1",
+      "input": "c022fef516d4dcb4a27a910e7beee1576bfe5b3b0f2681cbce78cea08dca196a",
+      "affinity": [
+        65
+      ],
+      "wall_s": 37.76891189441085,
+      "value": -0.000001157483736063509,
+      "wp": -0.0000011574837360635086,
+      "wk": 0.9999999999999997,
+      "residual": 1.1204052224020075e-8,
+      "accepted": true,
+      "growth": 0.00005997959501674262,
+      "corrections": 2,
+      "applications": 181,
+      "source_hash": "1005d81729366118ed51926c51b99b08bea21cfa77bb6f2874774632fb0a1e99",
+      "dominant": [
+        6,
+        4
+      ],
+      "xi_alignment": 1,
+      "eta_alignment": 1,
+      "native_lambda": -0.000001157483751606855,
+      "native_residual": 1.037902819759611e-7,
+      "native_abs_defect": 5.288880034587398e-13
+    },
+    {
+      "name": "NCSX-directcuda-1",
+      "input": "c022fef516d4dcb4a27a910e7beee1576bfe5b3b0f2681cbce78cea08dca196a",
+      "affinity": [
+        65
+      ],
+      "wall_s": 20.782015051692724,
+      "value": -0.0000011574837356997963,
+      "wp": -0.0000011574837356997959,
+      "wk": 0.9999999999999996,
+      "residual": 1.4355982616549787e-8,
+      "accepted": true,
+      "growth": 0.00005997959500731902,
+      "corrections": 1,
+      "applications": 181,
+      "source_hash": "1005d81729366118ed51926c51b99b08bea21cfa77bb6f2874774632fb0a1e99",
+      "dominant": [
+        6,
+        4
+      ],
+      "xi_alignment": 0.9999999999999999,
+      "eta_alignment": 1,
+      "native_lambda": -0.0000011574837516039607,
+      "native_residual": 9.703552271100978e-8,
+      "native_abs_defect": 4.944675273616822e-13
+    },
+    {
+      "name": "NCSX-lyh1-1",
+      "input": "c022fef516d4dcb4a27a910e7beee1576bfe5b3b0f2681cbce78cea08dca196a",
+      "equilibrium": "adc44fad131f98ddef0052e055655cbc2be2f2f7a62442de1b0eb2acd0b2f834",
+      "affinity": [
+        65
+      ],
+      "convert_s": 0.05912872403860092,
+      "wall_s": 232.3119240105152,
+      "value": -1.5613671297990465e-7,
+      "wp": -3.312305444697743e-7,
+      "wk": 2.121413587798565,
+      "iterations": 562,
+      "growth": 0.0000220291934,
+      "norm_estimate": -1.99652e-7,
+      "unconverged": [
+        0,
+        0
+      ],
+      "dominant": [
+        3,
+        2
+      ],
+      "xi_alignment": 0.6207155044752386,
+      "eta_alignment": 0.2447874994132966,
+      "native_lambda": -1.5613671551093595e-7,
+      "native_residual": 0.8635147143283495,
+      "native_abs_defect": 0.000002655955164800824
+    },
+    {
+      "name": "NCSX-lyh1-2",
+      "input": "c022fef516d4dcb4a27a910e7beee1576bfe5b3b0f2681cbce78cea08dca196a",
+      "equilibrium": "adc44fad131f98ddef0052e055655cbc2be2f2f7a62442de1b0eb2acd0b2f834",
+      "affinity": [
+        65
+      ],
+      "convert_s": 0.0557989776134491,
+      "wall_s": 255.97456259280443,
+      "value": -8.102333834042036e-7,
+      "wp": -0.0000013347131136785673,
+      "wk": 1.6473193292416033,
+      "iterations": 666,
+      "growth": 0.0000501823675,
+      "norm_estimate": -8.51365e-7,
+      "unconverged": [
+        0,
+        0
+      ],
+      "dominant": [
+        6,
+        4
+      ],
+      "xi_alignment": 0.9476405607139478,
+      "eta_alignment": 0.8413822904298621,
+      "native_lambda": -8.10233357219857e-7,
+      "native_residual": 0.5761589927584896,
+      "native_abs_defect": 0.000003081156603802717
+    }
+  ],
+  "mean_wall_s": {
+    "cpu": 34.59080250561237,
+    "cuda": 20.850773736834526,
+    "directcpu": 37.76891189441085,
+    "lyh1": 244.14324330165982,
+    "directcuda": 20.782015051692724
+  }
+}

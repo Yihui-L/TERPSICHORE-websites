@@ -5,14 +5,13 @@ tprgl1_block_ap.f, Apache-2.0. Arrays have radius first. Real-space fields
 have NJ*NK columns with theta fast. Half-grid arrays omit the axis placeholder.
 The pressure and magnetic normalization follow fort.18, not SI pressure.
 """
-from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
 from scipy.linalg import cho_factor, cho_solve
 
-from .config import _modes, validate_fort18
-from .equilibrium import _verify
+from .config import _modes, validate_modes
+from .equilibrium import Equilibrium, read_legacy
 
 
 def _grid(ni, ivac, dsvac, lmeshv):
@@ -173,11 +172,10 @@ def _force(f):
 
 
 def reconstruct(path, config) -> SimpleNamespace:
-    """Read fort.18, solve the λ PDE on each half surface and reconstruct B."""
-    path = Path(path)
-    data = SimpleNamespace()
-    info = _verify(path, capture=data)
-    validate_fort18(config, path)
+    """Solve the λ PDE from mixed-grid arrays or a legacy equilibrium path."""
+    data = path if isinstance(path, Equilibrium) else read_legacy(path)
+    info = data.info
+    validate_modes(config, info["nfp"], info["ns"], data.modes)
     f = SimpleNamespace(**{k: v for name in ("grid", "physics", "boundary", "spectrum",
                                              "iteration", "output")
                            for k, v in config[name].items()})

@@ -5,11 +5,12 @@ import os
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from netCDF4 import Dataset
 import numpy as np
 
-from terpsichore.equilibrium import prepare_equilibrium
+from terpsichore.equilibrium import load_equilibrium, prepare_equilibrium, read_legacy
 
 
 def _fixture(path):
@@ -84,7 +85,40 @@ class TestEquilibrium(unittest.TestCase):
                     f.variables[key][idx] = value
                 with self.assertRaises(ValueError):
                     prepare_equilibrium(self.options, self.output)
+                with self.assertRaises(ValueError):
+                    load_equilibrium(self.options, self.root)
                 self.assertEqual(self.output.read_bytes(), b"prior")
+
+    def test_memory_path_retains_double_precision(self):
+        # A value that cannot round-trip through a legacy 1PE22.14 field.
+        exact = np.nextafter(12., 13.)
+        with Dataset(self.vmec, "a") as f:
+            f.createVariable("version_", "f8")[...] = 9.0
+            f["rmnc"][-1, 1] = exact
+        direct = load_equilibrium(self.options, self.root)
+        self.assertFalse(self.output.exists())
+        self.assertEqual(direct.coefficients[-1, 0, 0], exact)
+        self.assertEqual(direct.inverse_period, 1. / 3.)
+        self.assertEqual(direct.info["transfer"], "memory")
+        self.assertEqual(direct.info["wout_version"], 9.0)
+        self.assertNotIn("sha256", direct.info)
+        prepare_equilibrium(self.options, self.output)
+        legacy = read_legacy(self.output)
+        self.assertNotEqual(legacy.coefficients[-1, 0, 0], exact)
+        np.testing.assert_array_equal(direct.modes, legacy.modes)
+        for name in ("coefficients", "profiles"):
+            np.testing.assert_allclose(getattr(direct, name), getattr(legacy, name),
+                                       rtol=1e-14, atol=0.)
+
+    def test_old_field_limit_is_not_a_python_input_limit(self):
+        with Dataset(self.vmec, "a") as f:
+            f.createVariable("niter", "i4")[...] = 10001
+        info = load_equilibrium(self.options, self.root).info
+        self.assertEqual(info["ns"], 5)
+        self.assertIsNone(info["wout_version"])
+        with self.assertRaisesRegex(ValueError, "I4 header"):
+            prepare_equilibrium(self.options, self.output)
+        self.assertFalse(self.output.exists())
 
     def test_fort18_passthrough_and_corruption(self):
         original = prepare_equilibrium(self.options, self.output)
@@ -106,6 +140,12 @@ class TestEquilibrium(unittest.TestCase):
         prepare_equilibrium(dict(format="vmec", path=folder / "wout_ncsx_c09r00_fixed.nc"),
                             self.output)
         self.assertEqual(self.output.read_bytes(), (folder / "fort.18").read_bytes())
+        native = load_equilibrium(dict(format="vmec", path=folder / "wout_ncsx_c09r00_fixed.nc"),
+                                  self.root)
+        old = read_legacy(folder / "fort.18")
+        np.testing.assert_array_equal(native.modes, old.modes)
+        np.testing.assert_allclose(native.coefficients, old.coefficients, rtol=1e-14, atol=0.)
+        np.testing.assert_allclose(native.profiles, old.profiles, rtol=1e-14, atol=0.)
 
     @unittest.skipUnless(os.environ.get("TERPS_DESC_H5"), "optional trusted DESC HDF5")
     def test_desc_roundtrip(self):
@@ -115,3 +155,32 @@ class TestEquilibrium(unittest.TestCase):
         second = prepare_equilibrium(dict(format="vmec", path=vmec), self.root / "second")
         self.assertEqual(result["sha256"], second["sha256"])
         self.assertEqual(result["wout_sha256"], second["source_sha256"])
+
+    def test_internal_desc_export_cleanup(self):
+        from shutil import copyfile
+        def export(source, target, settings):
+            copyfile(self.vmec, target)
+            return dict(theta_shift_pi=False)
+        with patch("terpsichore.equilibrium._isolated_desc", export):
+            data = load_equilibrium(dict(format="desc", path=self.vmec), self.root)
+        self.assertEqual(data.info["transfer"], "memory")
+        self.assertEqual(list(self.root.iterdir()), [self.vmec])
+
+    def test_wrong_formatted_version(self):
+        text = self.root/"wout.txt"
+        text.write_text("VMEC VERSION = 9.2\n")
+        with self.assertRaisesRegex(ValueError, "8.52"):
+            load_equilibrium(dict(format="vmec852", path=text), self.root)
+
+    @unittest.skipUnless(os.environ.get("TERPS_QAS3_DIR"), "optional formatted QAS3 equilibrium")
+    def test_qas3_vmec852(self):
+        folder = Path(os.environ["TERPS_QAS3_DIR"])
+        options = dict(format="vmec852", path=folder/"wout_QAS3_fx_cur75_bench.txt")
+        direct = load_equilibrium(options, self.root)
+        ref = read_legacy(folder/"fort.18")
+        self.assertFalse(self.output.exists())
+        np.testing.assert_array_equal(direct.modes, ref.modes)
+        for name in ("coefficients", "profiles"):
+            np.testing.assert_allclose(getattr(direct, name), getattr(ref, name), rtol=1e-14, atol=0.)
+        prepare_equilibrium(options, self.output)
+        self.assertEqual(self.output.read_bytes(), (folder/"fort.18").read_bytes())

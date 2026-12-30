@@ -1,66 +1,82 @@
 {
   "case": "EX-QAS3-official",
-  "source_version_commit": "09e7ebb8cae6b200cd30f3fdd3db39c31592aca0",
+  "source_version_commit": "5f22202ec99ba44519024b29074046af4b55b2bb",
   "files": {
     "README.md": {
-      "bytes": 3678,
-      "sha256": "fe8b2a5260696959b82b515af41c5a34743ad4c8837b1d54d5ee8364a987b2cb"
+      "bytes": 4309,
+      "sha256": "20bc4e0925bd58eac8f7061b1279b6abbf4c4afd44b7bea2382cb4ae22b9b097"
     },
     "case.json": {
-      "bytes": 540,
-      "sha256": "548d092d074bb6a78287b7039dab361e583712efe2775d17ae7b63b968c5bd51"
+      "bytes": 537,
+      "sha256": "dc37a1a8b9432e463d601feb131cebae0883d64fef7530d70cbd563f070655ae"
     },
     "case.toml": {
+      "bytes": 4285,
+      "sha256": "c926ddf3be3ef5d49597ad3884b34d7d68c2ebe62bff46a20268b32455eb1f2e"
+    },
+    "compare.py": {
+      "bytes": 3252,
+      "sha256": "1ef8a8492bc1e310c0d4fc653d28cc7ae082b506f613c3436a615e52405e8a9a"
+    },
+    "comparison.json": {
+      "bytes": 1132,
+      "sha256": "6ba5206e23c9e9bd9ce93fc9e0da402b87b648f58c198d9b33df4810f25cc58a"
+    },
+    "controlled.toml": {
       "bytes": 4263,
       "sha256": "f230483778ecf4a0a85d2e54717039e8959726f6f82078446d09b6d58a1bd421"
     },
-    "compare.py": {
-      "bytes": 3034,
-      "sha256": "7cb47d1dd80ce7ff2da33e956a5b1b24e57d2caaa25692e771413126b5c7f3e2"
-    },
-    "comparison.json": {
-      "bytes": 957,
-      "sha256": "4079bc7cd0027c13a49d0ba75eaaa5e34c9b61d5485b91a2b07f3ae8e420f959"
-    },
     "cpu/modes.npz": {
-      "bytes": 433473,
-      "sha256": "0e16e5977929a5ba15b0b6de54acb4422832877ad5ef5f0301ae41a57dbea9bc"
+      "bytes": 433523,
+      "sha256": "a3fca4b2244a30cda541ba545ebd91721a4dde305520de0c0ed52477efc4f963"
     },
     "cpu/repeat.json": {
-      "bytes": 2234,
-      "sha256": "1e039848ad46f8cdc54937e55422e4f5c182d2c4313925f1aa4d29ee5f64558f"
+      "bytes": 2262,
+      "sha256": "339b9747a4a61802da5a0b9dbd9877b2ccb30f6cf3e1d2db62e1dd7c6727069c"
     },
     "cpu/results.json": {
-      "bytes": 2235,
-      "sha256": "300b3d5c0d7ac9ee9c7e2c4e0e6627f0b575bab5e88ef434a08e132713b3d07c"
+      "bytes": 2260,
+      "sha256": "b21aa5a3f9fe439854269a2757839322aa4c2b61829516f70515a91efe3acdbe"
     },
     "cuda/modes.npz": {
-      "bytes": 433520,
-      "sha256": "1153b833f137a83f814720cf1b3992c41ff32fee00bc71254430ca91c9f08419"
+      "bytes": 433488,
+      "sha256": "bb967fd3ac8b33b25be5e76d86080da12ff13361e1ee32eee605e4b356086bae"
     },
     "cuda/repeat.json": {
-      "bytes": 2295,
-      "sha256": "347e597c3c45c710bf0deee7f024a801da2ff9bda048e4db40a2c3e88c2a6a03"
+      "bytes": 2325,
+      "sha256": "bff4f5d77628474774fba0ee991d010abadead62e741954e8da44e1b9d35682d"
     },
     "cuda/results.json": {
-      "bytes": 2296,
-      "sha256": "90ac0171359a3b3ed104e402a15dbb924c6eda5798de66a47f883cd02086b329"
+      "bytes": 2326,
+      "sha256": "8a9bf6ba0b64f73ab1ac1cacb814c74a849d27ff2613c666e7737bd9cd559c9f"
     },
     "fort.18": {
       "bytes": 1241594,
       "sha256": "fb7e5cd2c812615f9cb481f1fb39e187f349f39e31f6e858b056725466caa906"
     },
+    "matched.json": {
+      "bytes": 7308,
+      "sha256": "3df6b360a5fa0dab669e56eefc4d34085e183b328f6b855b21b9d47cf2313953"
+    },
     "mode.png": {
-      "bytes": 105643,
-      "sha256": "9a1f20ee9b2587a70bcdfd4e27314420dfefc781d5333c40386b0c49dacf70e4"
+      "bytes": 102981,
+      "sha256": "880311352afffb70da7a3cde3e5dd0315f62344b487d23917ea77ae078e1914f"
     },
     "official_output_excerpt.txt": {
       "bytes": 51265,
       "sha256": "baf17c693637c08dca317b395ab915e1e51b81fb226c2864597b8e84e69a3acd"
     },
+    "pencil.json": {
+      "bytes": 937,
+      "sha256": "71e263111cf3bf401e9a1a4c4b505988ab62d84aae7a48502fa2427df1f47629"
+    },
     "terpsichore_input": {
       "bytes": 7089,
       "sha256": "b59a189874279c58b4397d353adf7ddccb16a47d3a6d5e4b74f2c7e6aea25a26"
+    },
+    "wout_QAS3_fx_cur75_bench.txt": {
+      "bytes": 1651803,
+      "sha256": "a0c8e94557ce94bd63d4f3fb2e59aedceb2c09d6b8840b3fe2a4e31f4506d9e0"
     }
   }
 }

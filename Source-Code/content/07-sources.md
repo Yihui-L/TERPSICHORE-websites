@@ -8,8 +8,9 @@
 | --- | --- |
 | [pipeline.py](browse.html?file=terpsichore/pipeline.py#L1) | 各阶段怎样串联、选择哪条计算路径、结果存在哪里？ |
 | [config.py](browse.html?file=terpsichore/config.py#L152) · [参数字典](TERPSICHORE-lyh2/terpsichore/parameters.json) | TOML 的类型、默认值和互斥条件是什么？[谱容量](browse.html?file=terpsichore/config.py#L104)怎样计算？ |
-| [equilibrium.py](browse.html?file=terpsichore/equilibrium.py#L74) | VMEC 的两套谱如何对齐？如何[导出 DESC 平衡](browse.html?file=terpsichore/equilibrium.py#L239)及[回读验证](browse.html?file=terpsichore/equilibrium.py#L177)？ |
-| [reconstruct.py](browse.html?file=terpsichore/reconstruct.py#L61) | 轴正则性、定向、混合网格和 [λ 方程](browse.html?file=terpsichore/reconstruct.py#L111)怎样处理？ |
+| [equilibrium.py](browse.html?file=terpsichore/equilibrium.py#L74) | VMEC 的两套谱如何对齐？如何[导出 DESC 平衡](browse.html?file=terpsichore/equilibrium.py#L251)及[回读验证](browse.html?file=terpsichore/equilibrium.py#L189)？ |
+| [内存平衡](browse.html?file=terpsichore/equilibrium.py#L345) · [vmec852.py](browse.html?file=terpsichore/vmec852.py#L11) | 如何保留原始精度？哪些文本记录仅为 QAS3 兼容？ |
+| [reconstruct.py](browse.html?file=terpsichore/reconstruct.py#L60) | 轴正则性、定向、混合网格和 [λ 方程](browse.html?file=terpsichore/reconstruct.py#L110)怎样处理？ |
 | [boozer.py](browse.html?file=terpsichore/boozer.py#L13) | 怎样做非均匀角度求积、[度规重构](browse.html?file=terpsichore/boozer.py#L107)、[电流重构](browse.html?file=terpsichore/boozer.py#L194)和 [Mercier 诊断](browse.html?file=terpsichore/boozer.py#L235)？ |
 | [vacuum.py](browse.html?file=terpsichore/vacuum.py#L125) | 怎样从界面延拓伪真空，解析壁、比例缩放与法向偏移有何区别？ |
 
@@ -20,7 +21,7 @@
 | [fourier.py](browse.html?file=terpsichore/fourier.py#L52) | 如何把行号转换成全环模号，排除不满足周期性的和差项？ |
 | [elements.py](browse.html?file=terpsichore/elements.py#L117) | 等离子体单元和伪真空单元如何组合，轴与导体壁上施加什么约束？ |
 | [matrix.py](browse.html?file=terpsichore/matrix.py#L90) | 位移向量如何排列？如何由[单元积分](browse.html?file=terpsichore/matrix.py#L137)复核总势能？ |
-| [solver.py](browse.html?file=terpsichore/solver.py#L20) | 如何消去单元中心变量、复用移位 LU 分解，并用 [Arnoldi 搜索](browse.html?file=terpsichore/solver.py#L102)和[原方程残差](browse.html?file=terpsichore/solver.py#L72)检查本征对？ |
+| [solver.py](browse.html?file=terpsichore/solver.py#L20) | 如何消去单元中心变量、复用移位 LU 分解，并用 [Arnoldi 搜索](browse.html?file=terpsichore/solver.py#L139)和[原方程残差](browse.html?file=terpsichore/solver.py#L73)检查本征对？ |
 | [parallel_displacement.py](browse.html?file=terpsichore/parallel_displacement.py#L9) | 哪些条件下可重构平行位移？有理面附近的分母怎样处理？ |
 
 ## 并行范围与交叉验证

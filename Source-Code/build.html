@@ -4,11 +4,11 @@
 <link rel="stylesheet" href="assets/book.css"><link rel="stylesheet" href="assets/terpsichore.css">
 <script defer src="assets/site.js"></script></head><body>
 <a class="book-skip" href="#book-reading">跳至正文</a>
-<aside class="book-rail"><div class="book-head"><a class="book-brand" href="../index.html"><span>TERPSICHORE<small>lyh2 · 理想 MHD 稳定性手册</small></span></a>
+<aside class="book-rail"><div class="book-head"><a class="book-brand" href="../index.html"><span>TERPSICHORE<small>lyh2 · 2.1.0 · 理想 MHD 稳定性手册</small></span></a>
 <form class="book-find" role="search" action="search.html"><input type="search" name="q" placeholder="搜索方程、参数或算例" aria-label="搜索全站" required></form></div>
 <nav class="book-toc" aria-label="全站目录"><section><h2><a href="physics.html">使用手册</a></h2><ul><li><a href="physics.html">物理模型与适用范围</a></li><li><a href="build.html" aria-current="page">安装与运行环境</a></li><li><a href="ipo.html">输入、处理与输出</a></li><li><a href="numerics.html">数值方法与迭代收敛</a></li><li><a href="results.html">输出文件与结果判读</a></li><li><a href="source-map.html">源码导航与参考</a></li><li><a href="browse.html">源码浏览与下载</a></li></ul></section><section><h2><a href="parameters.html">输入参数表</a></h2><ul><li><a href="parameters.html">TOML 参数与推荐设置</a></li></ul></section><section><h2><a href="lyh2.html">TERPSICHORE-lyh2 改动记录</a></h2><ul><li><a href="lyh2.html">Python 重构与加速</a></li><li><a href="wout2terps.html">wout2terps：平衡转换与校验</a></li><li><a href="validation.html">模块校验与适用边界</a></li></ul></section><section><h2><a href="../index.html#cases">算例</a></h2><ul><li><a href="../EX-NCSX-official/index.html">NCSX 官方教程对照</a></li><li><a href="../EX-QAS3-official/index.html">QAS3 上游回归</a></li></ul></section></nav></aside>
 <div class="book-pane"><div class="book-crumb"><a href="../index.html">TERPSICHORE 首页</a> / <a href="physics.html">使用手册</a> / 安装与运行环境</div><main id="book-reading" class="book-document chapter" tabindex="-1"><h1 id="_1">安装与运行环境</h1>
-<p>首次使用推荐先跑 QAS3。它直接读取已有的 <code>fort.18</code>，可以单独检验求解流程。随后用 NCSX 检验 VMEC 数据转换，最后再按需要启用 DESC 或 GPU。默认 Python 求解器不需要编译 Fortran，也不依赖 STELLOPT、MPI 或 NetCDF-Fortran。</p>
+<p>首次使用推荐先跑 QAS3 文本平衡，再跑 NCSX 的 VMEC NetCDF。2.1.0 只需 TOML 和对应平衡即可直接执行 Python 求解，<strong>无需先生成 <code>fort.18</code></strong>，也无需编译 Fortran 或安装 STELLOPT、MPI、NetCDF-Fortran。</p>
 <h2 id="python">安装 Python 版本</h2>
 <p>下载<a href="TERPSICHORE-lyh2.zip">源码 ZIP</a>，解压后进入包含 <a href="browse.html?file=pyproject.toml#L1">pyproject.toml</a> 的目录。以下命令适用于 Linux 和 macOS 的 Bash 或 Zsh；以 Python 3.11 为例。</p>
 <pre><code class="language-bash">cd TERPSICHORE-lyh2
@@ -21,7 +21,7 @@ python -m pytest -q -rs
 </code></pre>
 <p>最小安装用 <code>python -m pip install -e .</code>。基础依赖为 NumPy、SciPy、netCDF4 和 threadpoolctl；<code>test</code> 额外安装 pytest。测试中 <code>SKIPPED</code> 表示该项没有执行，如缺少可选依赖、参考矩阵或外部平衡文件，不能计入通过项。另有 <code>plot</code>、<code>desc</code>、<code>gpu</code> 选项，可以组合安装，例如 <code>python -m pip install -e '.[test,desc,gpu,plot]'</code>。</p>
 <h2 id="qas3-ncsx">第一次计算：QAS3 和 NCSX</h2>
-<p>源码包内有 TOML 示例。另从下表下载对应平衡，按原文件名放入 <code>examples/</code>。如果使用算例目录中的 <code>case.toml</code>，则把平衡与这份配置放在一起。相对路径以 TOML 所在目录为准。</p>
+<p>按下表准备输入。前两项使用源码包内的示例 TOML，只需另下载平衡，保留原文件名放入 <code>examples/</code>。第三项将 TOML 与平衡一并下载到新建的 <code>vmec9/</code> 目录。<strong>两份 NCSX 平衡文件同名但内容不同，不要相互覆盖。</strong></p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -35,30 +35,35 @@ python -m pytest -q -rs
 <tr>
 <td><a href="../EX-QAS3-official/index.html">QAS3</a></td>
 <td><a href="browse.html?file=examples/qas3.toml#L1">examples/qas3.toml</a></td>
-<td><a href="../EX-QAS3-official/fort.18">fort.18</a></td>
-<td>读入已有平衡并求解</td>
+<td><a href="../EX-QAS3-official/wout_QAS3_fx_cur75_bench.txt">wout_QAS3_fx_cur75_bench.txt</a></td>
+<td><code>vmec852</code>：专用 VMEC 8.52 文本布局</td>
 </tr>
 <tr>
-<td><a href="../EX-NCSX-official/index.html">NCSX</a></td>
+<td><a href="../EX-NCSX-official/index.html">NCSX 教程</a></td>
 <td><a href="browse.html?file=examples/ncsx.toml#L1">examples/ncsx.toml</a></td>
 <td><a href="../EX-NCSX-official/wout_ncsx_c09r00_fixed.nc">wout_ncsx_c09r00_fixed.nc</a></td>
-<td>VMEC 转换、重构与求解</td>
+<td><code>vmec</code>：8.47，普通谱 / Nyquist 谱 137 / 137</td>
+</tr>
+<tr>
+<td>NCSX 重新计算</td>
+<td><a href="../EX-NCSX-official/vmec9/ncsx.toml">vmec9/ncsx.toml</a></td>
+<td><a href="../EX-NCSX-official/vmec9/wout_ncsx_c09r00_fixed.nc">wout_ncsx_c09r00_fixed.nc</a></td>
+<td><code>vmec</code>：9.0，普通谱 / Nyquist 谱 137 / 479</td>
 </tr>
 </tbody>
 </table></div>
 <pre><code class="language-bash">python -m terpsichore run examples/qas3.toml -o runs/qas3-cpu
-python -m terpsichore prepare examples/ncsx.toml -o runs/ncsx-check
 python -m terpsichore run examples/ncsx.toml -o runs/ncsx-cpu
+python -m terpsichore run vmec9/ncsx.toml -o runs/vmec9-cpu
 </code></pre>
-<p>每次指定一个<strong>尚不存在</strong>的输出目录。<code>prepare</code> 只准备和校验输入；<code>run</code> 会重新执行准备并求解。先核对 <code>preparation.json</code> 的平衡与谱信息，再看 <code>results.json</code> 中的 <code>pairs</code> 和 <code>warnings</code>。若程序写出结果后以状态码 2 结束，检查是否有未通过验收的本征对；命令行参数错误也可能返回 2。参见<a href="ipo.html">输入与输出</a>、<a href="results.html">结果判读</a>。</p>
+<p>每次指定一个<strong>尚不存在</strong>的输出目录。先在 <code>preparation.json</code> 中核对 <code>source_sha256</code>、<code>wout_version</code> 和谱大小，再看 <code>results.json</code> 中的 <code>pairs</code> 和 <code>warnings</code>。QAS3 的原壁面参数会给出非正柱半径警告，保留它是为了回归对照。若程序写出结果后以状态码 2 结束，检查是否有未通过验收的本征对；命令行参数错误也可能返回 2。参见<a href="ipo.html">输入与输出</a>、<a href="results.html">结果判读</a>。</p>
 <h2 id="desc">DESC：由可信平衡生成输入</h2>
 <p>下面用 DESC 随包的 NCSX 示例生成 <code>examples/desc-ncsx.h5</code>。若该路径已有自己的平衡，请跳过生成命令。示例用于检查接口，不能假设它与上表中的 VMEC 结果是同一平衡。</p>
 <pre><code class="language-bash">python -m pip install -e '.[desc]'
-python -c &quot;import desc.examples; desc.examples.get('NCSX').save('examples/desc-ncsx.h5')&quot;
-python -m terpsichore prepare examples/desc.toml -o runs/desc-check
+JAX_PLATFORMS=cpu python -c &quot;import desc.examples; desc.examples.get('NCSX').save('examples/desc-ncsx.h5')&quot;
 python -m terpsichore run examples/desc.toml -o runs/desc-cpu
 </code></pre>
-<p>只读取可信来源的 DESC HDF5 文件。<a href="browse.html?file=terpsichore/equilibrium.py#L279">导出进程</a>使用 CPU 上的 JAX，并与本征求解进程分离。检查输出的 <code>desc_wout.nc</code>、<code>fort.18</code> 及<a href="wout2terps.html">分辨率和网格约定</a>。更换平衡后还应核对模族、谱覆盖、壁面和边界条件。</p>
+<p>只读取可信来源的 DESC HDF5 文件。<a href="browse.html?file=terpsichore/equilibrium.py#L291">导出进程</a>使用 CPU 上的 JAX，并与本征求解进程分离。普通求解会在载入数组后清理临时 NetCDF 文件。<a href="browse.html?file=examples/desc.toml#L1">示例配置</a>取 49 个磁面、固定边界；上面的 VMEC 示例则使用可动边界。更换平衡后应复核<a href="wout2terps.html">分辨率和网格约定</a>、模族、壁面和边界条件。</p>
 <h2 id="cpu-nvidia-warp">CPU 线程与 NVIDIA Warp</h2>
 <p><code>--threads</code> 控制线性代数库的线程数；它不启动 MPI 进程。批量扫描可为不同任务分配独立核和输出目录，避免并发进程争抢同一组核。以下命令沿用相同 QAS3 配置，每次只改变一个计算条件。</p>
 <pre><code class="language-bash">python -m terpsichore run examples/qas3.toml --device cpu --threads 4 -o runs/qas3-t4
@@ -66,9 +71,9 @@ python -m pip install -e '.[gpu]'
 python -m terpsichore run examples/qas3.toml --device warp-cpu -o runs/qas3-warp
 python -m terpsichore run examples/qas3.toml --device cuda -o runs/qas3-cuda
 </code></pre>
-<p><code>warp-cpu</code> 在 CPU 上检查 Warp 内核；<code>cuda</code> 需要可用的 NVIDIA GPU 和兼容驱动，无设备时报错。Warp 加速 <a href="browse.html?file=terpsichore/warp_mapping.py#L60">Boozer 投影</a>和<a href="browse.html?file=terpsichore/warp_ops.py#L22">动能矩阵作用</a>，分块分解和 Arnoldi 迭代仍由 CPU 主导。比较设备前先检查本征值、残差和模态是否对应同一分支；计时应分别记录首次编译开销与预热后的重复运行。</p>
+<p><code>warp-cpu</code> 在 CPU 上检查 Warp 内核；<code>cuda</code> 需要可用的 NVIDIA GPU 和兼容驱动，无设备时报错。Warp 加速 <a href="browse.html?file=terpsichore/warp_mapping.py#L60">Boozer 投影</a>和<a href="browse.html?file=terpsichore/warp_ops.py#L20">动能矩阵作用</a>，分块分解和 Arnoldi 迭代仍由 CPU 主导。比较设备时保持线程数一致，先检查本征值、残差和模态是否对应同一分支；计时应分别记录首次编译开销与预热后的重复运行。</p>
 <h2 id="_2">可选：编译参考求解器</h2>
-<p>只有交叉核对参考算法时才需要 GNU Make 和 gfortran。保留上述可编辑安装，在同一源码目录执行：</p>
+<p>只有交叉核对参考算法时才需要 GNU Make 和 gfortran。如果只想导出固定列文件，执行 <code>python -m terpsichore prepare examples/qas3.toml -o runs/qas3-export</code> 即可，不需要编译。若要运行 Fortran 参考后端，保留上述可编辑安装，在同一源码目录执行：</p>
 <pre><code class="language-bash">make FC=gfortran PYTHON=python
 python -m terpsichore run examples/qas3.toml --solver reference --device cpu -o runs/qas3-ref
 </code></pre>

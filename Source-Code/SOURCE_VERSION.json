@@ -1,9 +1,9 @@
 {
   "source_repository": "https://github.com/Yihui-L/TERPSICHORE-docs",
-  "source_commit": "09e7ebb8cae6b200cd30f3fdd3db39c31592aca0",
-  "source_tree": "620c3abac6988f79f4e710036957be3f1388116f",
+  "source_commit": "5f22202ec99ba44519024b29074046af4b55b2bb",
+  "source_tree": "badbf9890bc3662d66c53f0b058b817c4fa5641e",
   "version": "TERPSICHORE-lyh2",
-  "zip_sha256": "321c21c17ce63f84cb13c3b91af6c3cfd524fad0a82b4d7eae26157e5a03e765",
+  "zip_sha256": "5770ee3b9fb95a12972d848a3ecf0814e17111f783d08c3a0f701085457759f4",
   "files": [
     {
       "path": ".gitignore",
@@ -37,8 +37,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "804911dd4ab2da44151f9fd82d88b576a69837e281f59a841ed53b641a7981f6",
-      "bytes": 6255
+      "sha256": "da82c7e29d092c7ed7bfbf4a10e87f79b1424d425b225ee428098cc784e2a217",
+      "bytes": 7078
     },
     {
       "path": "README.upstream.md",
@@ -52,8 +52,8 @@
     },
     {
       "path": "VALIDATION.md",
-      "sha256": "54a9af6a1bbd3fb13a9b59268a042b18d723dbc4cd852c1b1ada8d8f2e80f486",
-      "bytes": 7589
+      "sha256": "159e06e1b239c530a1c80a6f93f24d646a4d3f8b892f61069e9ff37f448b3dff",
+      "bytes": 7907
     },
     {
       "path": "examples/desc.toml",
@@ -67,8 +67,8 @@
     },
     {
       "path": "examples/qas3.toml",
-      "sha256": "f230483778ecf4a0a85d2e54717039e8959726f6f82078446d09b6d58a1bd421",
-      "bytes": 4263
+      "sha256": "c926ddf3be3ef5d49597ad3884b34d7d68c2ebe62bff46a20268b32455eb1f2e",
+      "bytes": 4285
     },
     {
       "path": "native/srcs/Makefile",
@@ -142,18 +142,18 @@
     },
     {
       "path": "pyproject.toml",
-      "sha256": "9f1f5adbc2f6e0ca52a3c12953dbacbd148b847eb8f317c1054d36b3196de27a",
+      "sha256": "eabc353907a14a1ee44fa2f06dadc92ab6db88bdacf48c63577bf6f2b9b5c9cd",
       "bytes": 665
     },
     {
       "path": "terpsichore/__init__.py",
-      "sha256": "8b2cd517c3adf22ab24096d7f258838c78bd51dee1bcd28bd23e90e112aae027",
+      "sha256": "70369985c8a4e8ef080e381d6ea0c4cd76e1ededc6a8ed66a39afd9af0a5e6f4",
       "bytes": 88
     },
     {
       "path": "terpsichore/__main__.py",
-      "sha256": "52bc0f61968a0f0e21f39fa24218cbf212ebef5717b71c3ea2a6ec4e8508d53e",
-      "bytes": 2107
+      "sha256": "68a3ff69e1ab40948a3d2f12cfee0321c70b6cfb9d91e0b3b20f1245e295fb62",
+      "bytes": 2117
     },
     {
       "path": "terpsichore/boozer.py",
@@ -162,8 +162,8 @@
     },
     {
       "path": "terpsichore/config.py",
-      "sha256": "951f1b0cf63f02ec9c3713832b8b5a916130a0b59fcc5e72dd070164c115c889",
-      "bytes": 18867
+      "sha256": "d904eb799426a12881a076d9a4441fa42de69c6d2de37be2089baa00fd3dd922",
+      "bytes": 19151
     },
     {
       "path": "terpsichore/desc_export.py",
@@ -177,8 +177,8 @@
     },
     {
       "path": "terpsichore/equilibrium.py",
-      "sha256": "2760c265aa6b408ffbda1fd0ad0577596575c9af306dcee496d9217f087f8505",
-      "bytes": 15220
+      "sha256": "404adf4478eb36ba50a79024eb4e32beb22c7d0c06a157398f493daf40e14756",
+      "bytes": 17867
     },
     {
       "path": "terpsichore/fourier.py",
@@ -197,18 +197,18 @@
     },
     {
       "path": "terpsichore/parameters.json",
-      "sha256": "1d0154b5770de5ec5005e648357bcae0d20914d3adf333acfef9cc659e9432eb",
-      "bytes": 30959
+      "sha256": "b0a2a3a2f554d8300a363ab3c1767fefbec10ac1bb502d6883b0ff0072747497",
+      "bytes": 31132
     },
     {
       "path": "terpsichore/pipeline.py",
-      "sha256": "ce6106185863a9d7269ddb8b79e8267341db51c136b130cdd29aec4af604cc00",
-      "bytes": 6016
+      "sha256": "8d51c1e08727aef74443a0fd16f4297059d22cdacbfc504df8595ee0756cbb4f",
+      "bytes": 6457
     },
     {
       "path": "terpsichore/reconstruct.py",
-      "sha256": "746945e553b7aa56df34f075570a5e1d130d62b29c298922462ad1de1bbf3ec5",
-      "bytes": 8680
+      "sha256": "977b95580b618ced9512da536eec9f6c5e635eea5567958fca1f5b7bce6bc1a4",
+      "bytes": 8703
     },
     {
       "path": "terpsichore/solver.py",
@@ -219,6 +219,11 @@
       "path": "terpsichore/vacuum.py",
       "sha256": "50c4a16f13895f0f96a1f781623bc5e8654ff4b2c204667a5907832371311fa5",
       "bytes": 7315
+    },
+    {
+      "path": "terpsichore/vmec852.py",
+      "sha256": "749d1de680c228783403c5494b5983692e4db0e6102149e34c250bdd599befd0",
+      "bytes": 3583
     },
     {
       "path": "terpsichore/warp_mapping.py",
@@ -247,8 +252,8 @@
     },
     {
       "path": "tests/test_equilibrium.py",
-      "sha256": "27649504bc4c75517ddc5704046b1c7a5334adb0e82e02294912e8bd8ff69aad",
-      "bytes": 6153
+      "sha256": "6cb9de87856ab78501be05ce02e31aa4d9386756b183053b79ecc350b42638d9",
+      "bytes": 9893
     },
     {
       "path": "tests/test_matrix.py",

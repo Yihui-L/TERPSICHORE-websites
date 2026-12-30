@@ -1,8 +1,8 @@
 {
-  "version": "2.0.0",
+  "version": "2.1.0",
   "runtime": {
     "device": "cpu",
-    "threads": 2,
+    "threads": 1,
     "solver": "python",
     "residual_tolerance": 1e-07,
     "max_iterations": 1500,
@@ -16,8 +16,6 @@
     "scipy": "1.15.3"
   },
   "equilibrium": {
-    "format": "fort18",
-    "source_sha256": "fb7e5cd2c812615f9cb481f1fb39e187f349f39e31f6e858b056725466caa906",
     "nfp": 3,
     "ns": 65,
     "mnmax": 94,
@@ -26,6 +24,9 @@
     "volume": 83.16997466872232,
     "records": 12286,
     "sha256": "fb7e5cd2c812615f9cb481f1fb39e187f349f39e31f6e858b056725466caa906",
+    "format": "fort18",
+    "source_sha256": "fb7e5cd2c812615f9cb481f1fb39e187f349f39e31f6e858b056725466caa906",
+    "transfer": "legacy",
     "lmnb": 305,
     "lmns": 191,
     "lssl": 1752,
@@ -40,34 +41,34 @@
   "wall_min_radius": -0.23109958709421663,
   "pairs": [
     {
-      "eigenvalue": -4.870618380263363e-05,
-      "wp": -4.870618380263365e-05,
-      "wk": 1.0000000000000002,
-      "wp_cells": -4.8706183795384535e-05,
-      "residual": 6.897503871535202e-10,
-      "defect": 3.1546780458393043e-13,
+      "eigenvalue": -4.870618379544467e-05,
+      "wp": -4.8706183795444654e-05,
+      "wk": 0.9999999999999998,
+      "wp_cells": -4.8706183794035686e-05,
+      "residual": 6.532380971873421e-10,
+      "defect": 2.987683547677637e-13,
       "accepted": true,
       "cell_agreement": true,
-      "growth": 0.008315076755226074,
+      "growth": 0.008315076754612426,
       "dominant_mn": [
         2,
         1
       ],
-      "initial_residual": 6.897503871535202e-10,
+      "initial_residual": 6.532380971873421e-10,
       "correction_steps": 0,
-      "ritz_value": -4.8706183778847206e-05
+      "ritz_value": -4.870618377371377e-05
     }
   ],
   "timing": {
-    "prepare_seconds": 0.03660406172275543,
-    "mapping_seconds": 3.533512506633997,
-    "assembly_seconds": 0.848037775605917,
+    "prepare_seconds": 0.030347485095262527,
+    "mapping_seconds": 3.5831847228109837,
+    "assembly_seconds": 0.8228707052767277,
     "applications": 25,
-    "factor_seconds": 0.4241364970803261,
-    "arnoldi_seconds": 0.8431154042482376,
-    "verification_seconds": 0.37602024525403976,
+    "factor_seconds": 0.5605546683073044,
+    "arnoldi_seconds": 0.8288997709751129,
+    "verification_seconds": 0.37726089358329773,
     "residual_mantissa_bits": 64,
-    "total_seconds": 6.501131068915129
+    "total_seconds": 6.627359136939049
   },
   "warnings": [
     "Nonpositive prescribed wall radius: regression only, not physical validation"

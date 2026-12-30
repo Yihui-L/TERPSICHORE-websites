@@ -8,7 +8,7 @@ TERPSICHORE-lyh2 先从给定平衡重构磁场和 Boozer 度规，再把扰动�
 
 - 读入 VMEC 时，[平衡适配器](browse.html?file=terpsichore/equilibrium.py#L74)按有符号 \((m,x_n)\) 查找模式，不能假定普通谱和 Nyquist 谱顺序、长度一致。几何的缺失高频系数置零，Jacobian 使用其自身的谱。
 - \(R,Z\) 是全网格量；Jacobian 和半网格剖面保留首项占位。读入计算后清除占位，**不把整个平衡统一插值到全网格**。压力在转换中乘 \(\mu_0\)，环向磁通导数使用程序要求的符号。
-- DESC 入口通过 [VMECIO 导出](browse.html?file=terpsichore/equilibrium.py#L239)再进入同一数据通道。必要时对极向角原点作 \(\pi\) 平移，不能再手工反转旋转变换或环向模号。导出分辨率是独立的误差来源。
+- DESC 入口通过 [VMECIO 导出](browse.html?file=terpsichore/equilibrium.py#L251)再进入同一数据通道。必要时对极向角原点作 \(\pi\) 平移，不能再手工反转旋转变换或环向模号。导出分辨率是独立的误差来源。
 
 快速量纲检查是比较磁面积分体积和输入平衡的总体积。对均匀 \(s\) 网格及 VMEC 的 `vp` 定义，
 
@@ -20,7 +20,7 @@ V=\frac{4\pi^2}{N_i}\sum_{i=1}^{N_i} v'_i .
 
 ## 2. 重构磁场与场线坐标
 
-[几何重构](browse.html?file=terpsichore/reconstruct.py#L51)利用轴附近的规则性：对极向模数 \(m\)，先考虑除去 \(s^{m/2}\) 后的平滑系数，再把几何插值到半网格。磁轴不能直接除以零，首单元对 \(m=0\) 和 \(m>0\) 分别处理。
+[几何重构](browse.html?file=terpsichore/reconstruct.py#L50)利用轴附近的规则性：对极向模数 \(m\)，先考虑除去 \(s^{m/2}\) 后的平滑系数，再把几何插值到半网格。磁轴不能直接除以零，首单元对 \(m=0\) 和 \(m>0\) 分别处理。
 
 每个半磁面上，程序把周期修正写成正弦级数，去掉常数规范自由度。记 `ftp`、`fpp` 为程序内部带符号的两项磁通导数，则场线势及其导数采用
 
@@ -29,7 +29,7 @@ V=\frac{4\pi^2}{N_i}\sum_{i=1}^{N_i} v'_i .
 \lambda=\sum_{m,n}\lambda_{mn}\sin(m\theta-n\zeta).
 \]
 
-[λ 方程](browse.html?file=terpsichore/reconstruct.py#L111)利用谐波乘积的和差关系，通过二维 FFT 收集度规矩，并对各半磁面的线性系统作 Cholesky 分解。重复或混叠的基函数会破坏可逆性；此时应先核对角向网格、模式和 Jacobian 定向，不应靠任意添加对角项掩盖问题。
+[λ 方程](browse.html?file=terpsichore/reconstruct.py#L110)利用谐波乘积的和差关系，通过二维 FFT 收集度规矩，并对各半磁面的线性系统作 Cholesky 分解。重复或混叠的基函数会破坏可逆性；此时应先核对角向网格、模式和 Jacobian 定向，不应靠任意添加对角项掩盖问题。
 
 ## 3. 从 VMEC 角到 Boozer 角
 

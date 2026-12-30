@@ -2,7 +2,18 @@
 
 TERPSICHORE-lyh2 用一个 TOML 文件定义一次稳定性计算。**平衡文件提供背景，TOML 指定位移空间、能量模型、边界条件和数值求解方式。** 即使两次计算读入同一份平衡，改变后四项也可能得到不同的本征值。
 
-建议复制完整的 [QAS3 输入](TERPSICHORE-lyh2/examples/qas3.toml) 或 [NCSX 输入](TERPSICHORE-lyh2/examples/ncsx.toml) 后修改。前者直接读取 `fort.18`，后者从 VMEC 的 `wout_ncsx_c09r00_fixed.nc` 开始。路径相对于 TOML 所在目录；示例文件与平衡数据要放在一起，或改写 `equilibrium.path`。下方是替换平衡入口的**局部示例**，不能单独运行：
+## 选择平衡入口
+
+从对应的完整 TOML 开始。2.1.0 的 Python 求解直接接收平衡数据，不要求用户先生成 `fort.18`。程序按 `equilibrium.format` 选择读取器，不按文件扩展名猜测；相对路径从 TOML 所在目录解析。
+
+| 格式 | 推荐起点 | 注意事项 |
+| --- | --- | --- |
+| `vmec` | [NCSX 教程 8.47](../EX-NCSX-official/case.toml) 或 [重新计算的 9.0](../EX-NCSX-official/vmec9/ncsx.toml) | 两个 NetCDF 文件同名，放在各自的目录；版本号不属于 TOML 参数 |
+| `vmec852` | [QAS3 输入](../EX-QAS3-official/case.toml) | 仅用于与随附 VMEC 8.52 文本布局相同的平衡，不用于 NetCDF |
+| `desc` | [DESC 输入](TERPSICHORE-lyh2/examples/desc.toml) | 可信平衡 HDF5；示例用 49 个磁面、固定边界。独立进程生成临时 VMEC 表示 |
+| `fort18` | 已有老平衡时，在完整配置中改写 `format` 和 `path` | 仅兼容旧的固定列记录，不能恢复已经舍入的数据 |
+
+下面只演示 DESC 的 `[equilibrium]` 组，其余八组仍需保留：
 
 ```toml
 [equilibrium]
@@ -13,7 +24,7 @@ mpol = 0
 ntor = 0
 ```
 
-`surfaces`、`mpol`、`ntor` 仅控制 DESC 导出，`0` 表示自动选择。切换到 `vmec` 或 `fort18` 时将三者都设为 `0` 或省略。换用不同平衡后仍要重新核对场周期、谱覆盖和壁面，不能只替换文件名。
+`surfaces`、`mpol`、`ntor` 只控制 [DESC 导出分辨率](wout2terps.html)，`0` 表示自动选择。其余三个入口应将这三项都设为 `0` 或省略。它们不能用于重新采样已有的 VMEC 平衡。
 
 ## 九个输入分组
 
@@ -36,7 +47,9 @@ ntor = 0
 - `spectrum.boozer`：从 `nmin` 到 `nmax` 排列，每行固定 37 位。只遍历 `0:mm`，实际全环 \(n=kN_\mathrm{FP}\)。必须包含常数项和 \((1,0)\)，覆盖输入平衡的每个模式。
 - `spectrum.displacement`：从 `nsmin` 到 `nsmax` 排列，每行固定 56 位。只遍历 `0:mms`，实际极向模数另加 `mpinit`，全环 \(n=kN_\mathrm{FP}/\mathrm{nsta}\)。`nsta` 为正且必须整除场周期数。
 
-例如三场周期平衡取 `nsta=3` 时，位移表行 1 对应全环 `n=1`，而 Boozer 表行 1 对应 `n=3`。二者不能直接复制。位移表中多个谐波共同组成一个本征向量，不能把每行解释成独立的稳定性结论。
+例如三场周期平衡取 `nsta=3` 时，位移表索引 \(k=1\) 对应全环 `n=1`，而 Boozer 表索引 \(k=1\) 对应 `n=3`。二者不能直接复制。位移表中多个谐波共同组成一个本征向量，不能把每行解释成独立的稳定性结论。
+
+更换平衡时先核对[实际谱覆盖](browse.html?file=terpsichore/config.py#L202)：磁面数为 5–997，选中的 Boozer 项数 `lmnb` 必须**大于**平衡的 Nyquist 项数，并逐项包含每个带符号的模式。该项数在 NetCDF 中叫 `mnmax_nyq`，在 `preparation.json` 中叫 `mnmax`。例如 NCSX 两份 NetCDF 的普通谱均为 137 项，Nyquist 谱却分别为 137 和 479 项。只看普通谱无法判断配置是否适用。
 
 [谱检查](browse.html?file=terpsichore/config.py#L130)会根据实际选中的谐波计算去重后的和差项数，核对 `lssl` 和 `lssd`。它们是容量上限，不是需要人为拟合的物理参数。QAS3 的位移表选中 191 项，实际用到 553 个和差项；输入的 `lssd=1065` 是预留容量。
 
@@ -52,7 +65,7 @@ ntor = 0
 Python 输出中有两组布尔标记。更改它们的阈值不会改变本征值，也不会删除未标记的谐波。
 
 - [active_boozer](browse.html?file=terpsichore/boozer.py#L102) 对应几何谐波 `mb,nb`。将等离子体内各半径处的 R、Z 与环向角偏移的傅里叶系数取绝对值，最大值超过 `rplmin` 则标记。不同量纲的系数共用这一显示阈值，不能把它当成几何误差或能量占比。
-- [display_mask](browse.html?file=terpsichore/config.py#L379) 对应位移谐波。仅在 `lefcpl=1` 时启用。先用含外区的整组 X、Y 的欧氏范数作临时归一，再检查等离子体内整网格 X 和半网格 Y 的最大绝对值是否超过 `xplo`。不用去正则化后的 `xi_half`，也不更改存储的本征向量。
+- [display_mask](browse.html?file=terpsichore/config.py#L387) 对应位移谐波。仅在 `lefcpl=1` 时启用。先用含外区的整组 X、Y 的欧氏范数作临时归一，再检查等离子体内整网格 X 和半网格 Y 的最大绝对值是否超过 `xplo`。不用去正则化后的 `xi_half`，也不更改存储的本征向量。
 
 势能 W 与动能 K 的[角向投影](browse.html?file=terpsichore/fourier.py#L65)使用平衡场和位移表中两两谐波的和频、差频，并按场周期筛选非零积分项。它不使用这两组显示标记。要研究谱截断误差，请修改 `spectrum` 中的谱表并复核角向分辨率。
 

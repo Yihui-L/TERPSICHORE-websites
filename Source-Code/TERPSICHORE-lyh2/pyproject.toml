@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "terpsichore-lyh2"
-version = "2.0.0"
+version = "2.1.0"
 description = "3-D ideal-MHD energy principle with hybrid radial elements"
 requires-python = ">=3.11"
 dependencies = ["numpy>=1.26", "scipy>=1.12", "netCDF4>=1.7", "threadpoolctl>=3.4"]

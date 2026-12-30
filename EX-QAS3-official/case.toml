@@ -2,8 +2,8 @@
 title = "QAS3_n1"
 
 [equilibrium]
-format = "fort18"
-path = "fort.18"
+format = "vmec852"
+path = "wout_QAS3_fx_cur75_bench.txt"
 surfaces = 0
 mpol = 0
 ntor = 0

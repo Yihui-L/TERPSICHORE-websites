@@ -91,6 +91,14 @@ def _read_wout(path):
 
         asym = "lasym__logical__" if "lasym__logical__" in nc.variables else "lasym"
         _check(not integer(asym), "LASYM=T equilibria are not supported")
+        # A schema identifier, not the STELLOPT tag nor the DESC package version.
+        # Older writers may omit it. Compatibility depends on the actual arrays.
+        version = nc.variables.get("version_")
+        schema = None
+        if version is not None and version.shape == () and np.dtype(version.dtype).kind in "fiu":
+            value = version[...]
+            if not np.ma.is_masked(value) and np.isfinite(value):
+                schema = float(value)
         if "ier_flag" in nc.variables:
             _check(integer("ier_flag") == 0, "VMEC ier_flag indicates abnormal termination")
         nfp, ns, mpol, ntor, count, size = map(
@@ -102,7 +110,6 @@ def _read_wout(path):
         omitted = [k for k in ("itfsq", "niter") if k not in nc.variables]
         counters = [integer(k) if k not in omitted else 0 for k in ("itfsq", "niter")]
         ints = (size, ns, mpol, ntor, count, 1, *counters, 0)
-        _check(all(-999 <= k <= 9999 for k in ints), "fort.18 I4 header overflow")
         floats = (read("wb").item(), read("gamma").item(), 1. / nfp, 0.)
 
         def table(suffix, length):
@@ -131,14 +138,18 @@ def _read_wout(path):
                                     ("iotas", "mass", "pres", "phips", "vp")])
         profiles[:, 2] *= MU0
         profiles[:, 3] *= -1
+        _check(rzj[-1, index[0, 0], 0] > 0 and rzj[-1, index[1, 0], 1] != 0.,
+               "singular EQINVM edge geometry")
         volume = _mesh(rzj[:, :, 2], profiles, index[0, 0])
         reference = read("volume_p").item()
         _check(reference > 0, "volume_p must be positive")
         error = abs(volume - reference) / reference
         _check(error <= 1e-5, f"vp/volume_p mismatch ({error:.3g}); check radial resolution")
     return (_Data(floats, ints, np.array(nyquist), rzj, profiles),
-            dict(volume_p=reference, volume_relative_error=error, ordinary_modes=count,
-                 missing_counters=omitted))
+            dict(nfp=nfp, ns=ns, mnmax=size, volume=volume,
+                 max_m=max(m for m, n in nyquist), max_abs_n=max(abs(n) for m, n in nyquist)//nfp,
+                 volume_p=reference, volume_relative_error=error, ordinary_modes=count,
+                 missing_counters=omitted, wout_version=schema))
 
 
 def _field(x, width=22, precision=14):
@@ -151,6 +162,7 @@ def _field(x, width=22, precision=14):
 
 
 def _write(path, data):
+    _check(all(-999 <= k <= 9999 for k in data.integers), "fort.18 I4 header overflow")
     def line(row):
         return " " + "".join(map(_field, row)) + "\n"
 
@@ -295,6 +307,62 @@ def _isolated_desc(source, exported, settings):
     return json.loads(exported.with_suffix(".json").read_text())
 
 
+@dataclass
+class Equilibrium:
+    """Numerical EQINVM input; no intermediate formatted file required."""
+    info: dict
+    modes: np.ndarray
+    coefficients: np.ndarray
+    profiles: np.ndarray
+    gamma: float
+    inverse_period: float
+    alpha: float
+
+
+def read_legacy(path):
+    """Read a pre-existing EQINVM equilibrium once, without copying it."""
+    from types import SimpleNamespace
+    data = SimpleNamespace()
+    info = _verify(Path(path), capture=data)
+    info.update(format="fort18", source_sha256=info["sha256"], transfer="legacy")
+    return Equilibrium(info=info, **vars(data))
+
+
+def _load_arrays(source, settings, tmp, meta):
+    if settings["format"] == "desc":
+        exported = tmp / "desc_wout.nc"
+        meta.update(_isolated_desc(source, exported, settings))
+        source = exported
+    if settings["format"] == "vmec852":
+        from .vmec852 import read_vmec852
+        raw, checks = read_vmec852(source)
+    else:
+        raw, checks = _read_wout(source)
+    meta.update(checks)
+    return raw
+
+
+def load_equilibrium(settings, workdir):
+    """Load VMEC arrays at native precision or use DESC's temporary VMEC export."""
+    source = Path(settings["path"])
+    kind = settings["format"]
+    if kind == "fort18":
+        return read_legacy(source)
+    _check(kind in ("vmec", "vmec852", "desc"), "unknown equilibrium format")
+    meta = dict(format=kind, source_sha256=_hash(source), transfer="memory")
+    if kind == "desc":
+        with TemporaryDirectory(dir=workdir, prefix=".desc-") as tmp:
+            raw = _load_arrays(source, settings, Path(tmp), meta)
+    else:
+        raw = _load_arrays(source, settings, None, meta)
+    coeff = np.zeros((*raw.rzj.shape[:2], 7), dtype=np.float64)
+    coeff[:, :, :3] = raw.rzj
+    # Isotropic pressure: sigma=tau=1 on all surfaces, hot terms zero.
+    zero = np.all(raw.modes == 0, axis=1)
+    coeff[:, zero, 3:5] = 1.
+    return Equilibrium(meta, raw.modes, coeff, raw.profiles, *raw.floats[1:])
+
+
 def prepare_equilibrium(settings: dict, destination: Path) -> dict:
     """Install a verified fort.18 in the run directory; return JSON-safe diagnostics.
 
@@ -303,7 +371,7 @@ def prepare_equilibrium(settings: dict, destination: Path) -> dict:
     """
     source, target = Path(settings["path"]), Path(destination)
     kind = settings["format"]
-    _check(kind in ("vmec", "desc", "fort18"), "unknown equilibrium format")
+    _check(kind in ("vmec", "vmec852", "desc", "fort18"), "unknown equilibrium format")
     if target.is_dir():
         target = target / "fort.18"
     _check(source.is_file(), f"missing equilibrium: {source}")
@@ -322,10 +390,7 @@ def prepare_equilibrium(settings: dict, destination: Path) -> dict:
                 wout = target.parent / "desc_wout.nc"
                 _check(not wout.exists() and wout != target, "use a fresh DESC run directory")
                 exported = Path(tmp) / wout.name
-                metadata.update(_isolated_desc(source, exported, settings))
-                source = exported
-            data, checks = _read_wout(source)
-            metadata.update(checks)
+            data = _load_arrays(source, settings, Path(tmp), metadata)
             _write(staged, data)
         metadata.update(_verify(staged, data))
         if kind == "desc":
