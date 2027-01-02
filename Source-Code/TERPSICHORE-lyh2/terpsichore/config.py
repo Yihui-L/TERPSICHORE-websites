@@ -127,6 +127,32 @@ def _capacity(rows, period, grid, name):
     return count
 
 
+def _check_displacement_grid(rows, grid, nsta, parfac):
+    """Check sampled basis vectors, not the sum/difference quadrature bins.
+
+    Each n is a mask row. STABIN multiplies by NFP/NSTA and FOURIN covers
+    NSTA field periods, so the toroidal modulus for these rows is NK*NSTA.
+    For either pure parity (MATERP), one component uses sines and the other
+    cosines. Mixed phases need not identify conjugate frequencies.
+    """
+    nj, nk = grid["nj"], grid["nk"] * nsta
+    pure = parfac % 0.5 == 0. or abs(math.cos(math.tau * parfac)) == 1.
+    seen = {}
+    for n, modes in rows.items():
+        for m in modes:
+            mode = (m, n)
+            if mode == (0, 0) and (pure or grid["ivac"]):
+                raise ValueError("displacement (0, 0) has a null component for this parity or vacuum")
+            slot = (m % nj, n % nk)
+            conjugate = (-m % nj, -n % nk)
+            if pure and slot == conjugate:
+                raise ValueError(f"displacement {mode} aliases its conjugate; increase nj/nk")
+            key = min(slot, conjugate) if pure else slot
+            if key in seen:
+                raise ValueError(f"displacement {mode} aliases {seen[key]}; check spectrum and nj/nk")
+            seen[key] = mode
+
+
 def mode_counts(config):
     """Compute active mode counts and *required* product counts, not capacities."""
     spec, grid = config["spectrum"], config["grid"]
@@ -139,6 +165,7 @@ def mode_counts(config):
             if n < 0 and 0 in modes:
                 _require(0 not in table.get(-n, ()), f"{group}: duplicate m=0, n=±{-n}")
     _require(d, "displacement has no active modes")
+    _check_displacement_grid(d, grid, spec["nsta"], config["physics"]["parfac"])
     if grid["ivac"] and config["boundary"]["nowall"] == -1:
         _require(any(0 in b.get(n, ()) for n in (-1, 1)),
                  "nowall=-1 requires an m=0, |n|=1 Boozer mode")
@@ -164,6 +191,8 @@ def _validate(config):
     _require(run["solver"] in ("python", "reference"), "solver: python or reference")
     _require(run["device"] in ("cpu", "cuda", "warp-cpu"), "device: cpu, cuda or warp-cpu")
     _require(run["solver"] != "reference" or run["device"] == "cpu", "reference solver is CPU only")
+    _require(run["solver"] != "reference" or run["eigenpairs"] == 1,
+             "reference solver returns one eigenpair only")
     _require(run["threads"] > 0 and run["max_iterations"] > 0, "threads/max_iterations must be positive")
     _require(0 < run["residual_tolerance"] < 1, "residual_tolerance must be in (0,1)")
     _require(1 <= run["eigenpairs"] <= 8 and run["krylov_dimension"] >= run["eigenpairs"] + 2,
@@ -213,6 +242,27 @@ def validate_modes(config, nfp, ns, modes):
     """Validate actual (m, signed xn/NFP), for both array and legacy inputs."""
     validate_equilibrium(config, nfp, ns, len(modes))
     table = dict(_modes(config["spectrum"], "boozer"))
+    # Check the same sampled lambda basis before a native export as before
+    # the Python solve. The constant is a gauge, not an unknown.
+    nj, nk = config["grid"]["nj"], config["grid"]["nk"]
+    bins = set()
+    for n, row in table.items():
+        for m in row:
+            if (m, n) == (0, 0):
+                continue
+            slot, opposite = (m % nj, n % nk), (-m % nj, -n % nk)
+            key = min(slot, opposite)
+            _require(slot != opposite and key not in bins,
+                     f"lambda spectrum aliases at {(m, n)}; increase nj/nk")
+            bins.add(key)
+    wall = config["boundary"]
+    if config["grid"]["ivac"] and wall["nowall"] == 1:
+        # EQINVM: every non-axisymmetric term includes the fundamental
+        # NPWALL; DWALL also produces its second harmonic.
+        active = (wall["drwal"] or wall["dzwal"] or wall["dwall"]
+                  or (wall["awall"] and wall["ewall"] != 1.))
+        _require(not active or wall["npwall"] % nfp == 0,
+                 "prescribed wall harmonics must respect equilibrium field periodicity")
     seen = set()
     for m, xn in modes:
         _require(int(m) == m and int(xn) == xn and xn % nfp == 0, "non-integral equilibrium mode")
@@ -240,11 +290,17 @@ def validate_fort18(config, path):
         validate_modes(config, nfp, int(head[64:68]), modes)
 
 
-def load_config(path):
+def load_config(path, *, device=None, threads=None, solver=None):
     """Return a checked copy with the equilibrium file relative to this TOML file."""
     path = Path(path)
     with path.open("rb") as fp:
-        cfg = _validate(tomllib.load(fp))
+        cfg = tomllib.load(fp)
+    runtime = cfg.setdefault("runtime", {})
+    _require(isinstance(runtime, dict), "expected table [runtime]")
+    for key, value in (("device", device), ("threads", threads), ("solver", solver)):
+        if value is not None:
+            runtime[key] = value
+    cfg = _validate(cfg)
     eq = cfg["equilibrium"]
     eq["path"] = str((path.parent / Path(eq["path"]).expanduser()).resolve())
     return cfg

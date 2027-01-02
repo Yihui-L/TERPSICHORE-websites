@@ -40,6 +40,16 @@ def torus(kind=1):
 
 
 class TestVacuum(unittest.TestCase):
+    def test_wall_periodicity(self):
+        f, cfg = torus()
+        f.nwall[1] = 1
+        f.frwall[1] = .02
+        with self.assertRaisesRegex(ValueError, "field periodicity"):
+            extend_vacuum(f, cfg)
+        f, cfg = torus()
+        f.nwall[1] = 1  # inactive mode
+        extend_vacuum(f, cfg)
+
     def test_all_wall_models(self):
         for kind in (-2, -1, 0, 1):
             with self.subTest(nowall=kind):

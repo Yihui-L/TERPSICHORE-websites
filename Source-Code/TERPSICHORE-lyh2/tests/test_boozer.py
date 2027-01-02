@@ -2,10 +2,11 @@
 from types import SimpleNamespace
 import importlib.util
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 
-from terpsichore.boozer import _currents, _extint, _mercier, map_equilibrium
+from terpsichore.boozer import _currents, _extint, _mercier, _project_cpu, map_equilibrium
 
 
 def _state(lpress=2):
@@ -38,6 +39,26 @@ def _state(lpress=2):
 
 
 class TestBoozer(unittest.TestCase):
+    def test_nonuniform_cpu_projection(self):
+        rng = np.random.default_rng(812)
+        theta, phi = rng.uniform(-1., 6., size=(2, 2, 263))
+        channels = rng.normal(size=(len(theta), 10, theta.shape[1]))
+        # Unequal sparse tables and a nearly full spectrum. Shuffle the
+        # constant away from the first slot and force a short angular tail.
+        dense = [(m, 3*n) for m in (0, 1, 3, 32) for n in (-8, -1, 0, 1, 8)
+                 if (m or n >= 0) and (m, n) != (3, 1)]
+        sparse = [(0, 0), (1, -3), (2, 6), (3, -9)]
+        for pairs in (dense, sparse):
+            m, n = rng.permutation(pairs).T
+            factors = np.where((m == 0) & (n == 0), 1., 2.)/theta.shape[1]
+            phase = m[:, None]*theta[:, None] - n[:, None]*phi[:, None]
+            ref = np.cos(phase) @ channels[:, :9].transpose(0, 2, 1)
+            z = (np.sin(phase)*channels[:, 9:10]).sum(axis=2)
+            with self.subTest(modes=len(m)), patch("terpsichore.boozer._PHASE_ENTRIES", 512):
+                even, odd = _project_cpu(theta, phi, m, n, factors, channels.__getitem__)
+                np.testing.assert_allclose(even, ref*factors[:, None], atol=2e-14, rtol=1e-13)
+                np.testing.assert_allclose(odd, z*factors, atol=2e-14, rtol=1e-13)
+
     @unittest.skipUnless(importlib.util.find_spec("warp"), "requires warp-lang")
     def test_warp_mapping(self):
         import warp as wp
@@ -152,6 +173,18 @@ class TestBoozer(unittest.TestCase):
         _mercier(f, phase)
         # hq=-1, dper=dsec=hdsc=0, hdsq=-4; h=4.
         np.testing.assert_allclose(f.glm, np.tile([-3.75, .75, -3.75, .75], (f.ni, 1)))
+        # A surface-constant current cancels from both criteria, even when
+        # the uncentered second moment would lose all significant digits.
+        f.parkur[:] = f.parjp[:] = 1.e9 + np.tile([-1., 1.], f.njk//2)
+        _mercier(f, phase)
+        np.testing.assert_allclose(f.glm, np.tile([-3.75, .75, -3.75, .75], (f.ni, 1)))
+        f.gssu[:] = np.tile([1., .5], f.njk//2)  # w=(1,2), d=-1, h=8
+        _mercier(f, phase)
+        np.testing.assert_allclose(f.glm, np.tile([-6.75, .75, -6.75, .75], (f.ni, 1)))
+        f.parkur[:] = f.parjp[:] = 1.e9
+        _mercier(f, phase)
+        np.testing.assert_allclose(f.glm[:, ::2], .25)
+        self.assertFalse(f.glm_valid[:, 1::2].any())
         f.fppp[:] = 0.
         _mercier(f, phase)
         self.assertFalse(f.mercier_valid.any())

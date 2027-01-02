@@ -5,8 +5,8 @@
     "type": "text",
     "wout": "否",
     "user": "用户指定",
-    "recommended": "1–8 个可打印 ASCII 字符；导入时只保留实际读入部分。",
-    "source": "terpsichore/config.py#L154",
+    "recommended": "1–8 个可打印 ASCII 字符，首尾不得留空格；导入时只保留实际读入部分。",
+    "source": "terpsichore/config.py#L181",
     "default": "必填",
     "group": "case",
     "units": "—"
@@ -15,10 +15,10 @@
     "type": "text",
     "default": "必填",
     "meaning": "vmec 直读 NetCDF；desc 读取可信 HDF5，内部临时导出 NetCDF；vmec852 仅限 QAS3 的 VMEC 8.52 文本布局。常规 run 无需 fort.18，fort18 仅供旧平衡兼容。",
-    "recommended": "按实际文件格式指定，不按扩展名猜测。",
+    "recommended": "按实际格式指定。NetCDF 同一谱的 xm、xn 须共用维度，各半网格剖面与 vp 共用径向维度；若有 signgs，其符号须与非轴 gmnc(0,0) 一致。",
     "wout": "否",
     "user": "用户指定",
-    "source": "terpsichore/equilibrium.py#L345",
+    "source": "terpsichore/equilibrium.py#L360",
     "group": "equilibrium",
     "name": "equilibrium.format",
     "units": "—"
@@ -30,7 +30,7 @@
     "recommended": "与算例放在一起时使用相对路径。",
     "wout": "否",
     "user": "用户指定",
-    "source": "terpsichore/config.py#L243",
+    "source": "terpsichore/config.py#L305",
     "group": "equilibrium",
     "name": "equilibrium.path",
     "units": "—"
@@ -38,11 +38,11 @@
   {
     "type": "integer",
     "default": 0,
-    "meaning": "DESC 导出的径向面数（含磁轴）。",
-    "recommended": "0 自动取 128；其余格式保持 0。检查径向加密。",
+    "meaning": "DESC 导出的径向面数（含磁轴）。所有平衡输入均要求 5–997 面。",
+    "recommended": "0 自动取 128；显式值为 5–997。其余格式保持 0，使用文件自带网格。",
     "wout": "否",
     "user": "可选",
-    "source": "terpsichore/equilibrium.py#L265",
+    "source": "terpsichore/equilibrium.py#L277",
     "group": "equilibrium",
     "name": "equilibrium.surfaces",
     "units": "—"
@@ -54,7 +54,7 @@
     "recommended": "0 自动取 M+4；显式值覆盖 DESC 几何，至多 36。",
     "wout": "否",
     "user": "可选",
-    "source": "terpsichore/equilibrium.py#L266",
+    "source": "terpsichore/equilibrium.py#L278",
     "group": "equilibrium",
     "name": "equilibrium.mpol",
     "units": "—"
@@ -66,7 +66,7 @@
     "recommended": "0 自动取 N+2（轴对称取 0）；显式值覆盖几何，至多 30。",
     "wout": "否",
     "user": "可选",
-    "source": "terpsichore/equilibrium.py#L267",
+    "source": "terpsichore/equilibrium.py#L279",
     "group": "equilibrium",
     "name": "equilibrium.ntor",
     "units": "—"
@@ -74,11 +74,11 @@
   {
     "type": "text",
     "default": "cpu",
-    "meaning": "执行后端：cpu、warp-cpu 或 cuda。",
+    "meaning": "执行后端：cpu、warp-cpu 或 cuda。Warp 用于 Boozer 投影和动能矩阵作用，移位分解与 Krylov 迭代仍由 CPU 驱动。",
     "recommended": "先用 cpu 做对照；reference 只支持 cpu。",
     "wout": "否",
     "user": "可选",
-    "source": "terpsichore/boozer.py#L281",
+    "source": "terpsichore/boozer.py#L333",
     "group": "runtime",
     "name": "runtime.device",
     "units": "—"
@@ -86,11 +86,11 @@
   {
     "type": "integer",
     "default": 1,
-    "meaning": "运行时 CPU 线程设置，不是 MPI 进程数。",
+    "meaning": "CPU 线程预算；λ 重构可按磁面并行，Python 本征求解阶段在位移谐波数不超过 512 时固定 BLAS 单线程。",
     "recommended": "先固定 1，按 CPU 配额、绑定和 BLAS 实测调节。",
     "wout": "否",
     "user": "可选",
-    "source": "terpsichore/config.py#L167",
+    "source": "terpsichore/solver.py#L246",
     "group": "runtime",
     "name": "runtime.threads",
     "units": "—"
@@ -99,10 +99,10 @@
     "type": "text",
     "default": "python",
     "meaning": "广义本征问题解法：python 或 reference。",
-    "recommended": "python 使用 Krylov 方法；reference 使用 CPU 参考逆迭代作对照。",
+    "recommended": "python 按移位矩阵的分解结果选择 Lanczos 或 Arnoldi；reference 使用 CPU 参考逆迭代对照。",
     "wout": "否",
     "user": "可选",
-    "source": "terpsichore/config.py#L164",
+    "source": "terpsichore/config.py#L191",
     "group": "runtime",
     "name": "runtime.solver",
     "units": "—"
@@ -110,11 +110,11 @@
   {
     "type": "real",
     "default": 1e-7,
-    "meaning": "Python 广义本征残差判据，不等同于 EPSPAM。",
+    "meaning": "原广义本征问题的相对残差上限，适用于 Python 求解和参考解复核；不是参考迭代的 EPSPAM 停止条件。",
     "recommended": "先用 1e-7，接近边缘稳定的解应收紧并核对能量。",
     "wout": "否",
     "user": "可选",
-    "source": "terpsichore/config.py#L168",
+    "source": "terpsichore/config.py#L197",
     "group": "runtime",
     "name": "runtime.residual_tolerance",
     "units": "无量纲/程序归一化"
@@ -126,7 +126,7 @@
     "recommended": "先用 1500，超限时检查谱移位与病态性。",
     "wout": "否",
     "user": "可选",
-    "source": "terpsichore/config.py#L167",
+    "source": "terpsichore/solver.py#L285",
     "group": "runtime",
     "name": "runtime.max_iterations",
     "units": "—"
@@ -134,11 +134,11 @@
   {
     "type": "integer",
     "default": 24,
-    "meaning": "Python Krylov 子空间维度。",
+    "meaning": "Python Krylov 子空间维度，实际取该值与问题维数的较小者。",
     "recommended": "至少 eigenpairs + 2；分支密集时可增大。",
     "wout": "否",
     "user": "可选",
-    "source": "terpsichore/config.py#L169",
+    "source": "terpsichore/config.py#L198",
     "group": "runtime",
     "name": "runtime.krylov_dimension",
     "units": "—"
@@ -146,11 +146,11 @@
   {
     "type": "integer",
     "default": 1,
-    "meaning": "Python 求解移位附近的目标本征对数，范围 1–8。",
-    "recommended": "先取 1，再增加并对比分支，不代表全谱。",
+    "meaning": "移位附近的目标本征对数。python 接受 1–8，受离散维数和动能秩上界约束；reference 只允许 1。",
+    "recommended": "先取 1，再增加并比较分支。多对时核对残差及动能 Gram 矩阵的独立性；结果不代表全谱。",
     "wout": "否",
     "user": "可选",
-    "source": "terpsichore/config.py#L169",
+    "source": "terpsichore/config.py#L194",
     "group": "runtime",
     "name": "runtime.eigenpairs",
     "units": "—"
@@ -158,11 +158,11 @@
   {
     "type": "boolean",
     "default": true,
-    "meaning": "是否对 Python 选中的主本征对重构平行位移 RMU。",
-    "recommended": "通常开启；MODELK=1 或压力梯度等条件不满足时没有可用的 RMU。",
+    "meaning": "是否为 Python 返回的各本征对重构等离子体半网格平行位移。可用时 rmu 保留首对结果，多对另存 rmu_all（本征对、径向单元、谐波）。",
+    "recommended": "通常开启。MODELK=1 或任一等离子体单元的压力导数、环向磁通导数为零时不输出；rmu_regularized 标出共振分母被替代的位置。",
     "wout": "否",
     "user": "可选（Python）",
-    "source": "terpsichore/parallel_displacement.py#L9",
+    "source": "terpsichore/pipeline.py#L77",
     "group": "runtime",
     "name": "runtime.postprocess",
     "units": "—"
@@ -174,7 +174,7 @@
     "wout": "部分",
     "user": "用户校核并做收敛",
     "recommended": "覆盖有效平衡谱（含 Nyquist），最多36；再检查映射谱收敛",
-    "source": "terpsichore/config.py#L75",
+    "source": "terpsichore/config.py#L79",
     "default": "必填",
     "group": "spectrum",
     "units": "—"
@@ -186,7 +186,7 @@
     "wout": "部分",
     "user": "用户校核并做收敛",
     "recommended": "不低于 −30，覆盖实际平衡谱。",
-    "source": "terpsichore/config.py#L75",
+    "source": "terpsichore/config.py#L79",
     "default": "必填",
     "group": "spectrum",
     "units": "—"
@@ -198,7 +198,7 @@
     "wout": "部分",
     "user": "用户校核并做收敛",
     "recommended": "至多 30，与 nmin 一起覆盖平衡；再检查映射收敛。",
-    "source": "terpsichore/config.py#L75",
+    "source": "terpsichore/config.py#L79",
     "default": "必填",
     "group": "spectrum",
     "units": "—"
@@ -210,7 +210,7 @@
     "wout": "否",
     "user": "用户决定",
     "recommended": "最多55；目标分支须随扩谱收敛",
-    "source": "terpsichore/config.py#L75",
+    "source": "terpsichore/config.py#L80",
     "default": "必填",
     "group": "spectrum",
     "units": "—"
@@ -222,7 +222,7 @@
     "wout": "否",
     "user": "用户决定",
     "recommended": "由目标模族、sideband和NSTA共同指定",
-    "source": "terpsichore/config.py#L75",
+    "source": "terpsichore/config.py#L80",
     "default": "必填",
     "group": "spectrum",
     "units": "—"
@@ -234,19 +234,19 @@
     "wout": "否",
     "user": "用户决定",
     "recommended": "同NSMIN，并检查正负sideband覆盖",
-    "source": "terpsichore/config.py#L75",
+    "source": "terpsichore/config.py#L80",
     "default": "必填",
     "group": "spectrum",
     "units": "—"
   },
   {
     "name": "spectrum.nsta",
-    "meaning": "每个稳定性周期包含的平衡场周期数；NS=N*NPER/NSTA",
+    "meaning": "每个稳定性周期包含的平衡场周期数；全环扰动模数为行号 × NFP / NSTA。",
     "type": "integer",
     "wout": "部分",
     "user": "用户决定",
     "recommended": "必须整除NPER；完整环周模常NSTA=NFP",
-    "source": "terpsichore/fourier.py#L52",
+    "source": "terpsichore/fourier.py#L69",
     "default": "必填",
     "group": "spectrum",
     "units": "—"
@@ -258,7 +258,7 @@
     "wout": "否",
     "user": "用户决定",
     "recommended": "通常0；非零后重新解释全部扰动谱和容量",
-    "source": "terpsichore/config.py#L75",
+    "source": "terpsichore/config.py#L80",
     "default": "必填",
     "group": "spectrum",
     "units": "—"
@@ -269,8 +269,8 @@
     "type": "table",
     "wout": "部分",
     "user": "用户校核并收敛",
-    "recommended": "仅 m≤mm 生效；包含 (0,0) 和 (1,0)，覆盖平衡谱，活动数须大于 MPNT。",
-    "source": "terpsichore/reconstruct.py#L202",
+    "recommended": "仅 m≤mm 生效。包含 (0,0)、(1,0) 并覆盖平衡谱，活动数须大于 MPNT；非零 λ 模及其共轭在角网格上不可混叠。",
+    "source": "terpsichore/reconstruct.py#L225",
     "default": "必填",
     "group": "spectrum",
     "units": "—"
@@ -281,8 +281,8 @@
     "type": "table",
     "wout": "否",
     "user": "用户决定",
-    "recommended": "m≤mms 时按 1 选模；再加 mpinit 偏移。扩谱时追踪同一物理分支。",
-    "source": "terpsichore/fourier.py#L52",
+    "recommended": "先按 m≤mms 选模，再加 mpinit。检查角网格混叠；纯奇偶性或 IVAC>0 时禁用 (0,0)。",
+    "source": "terpsichore/fourier.py#L70",
     "default": "必填",
     "group": "spectrum",
     "units": "—"
@@ -294,7 +294,7 @@
     "wout": "否",
     "user": "用户决定",
     "recommended": "以足够解析平衡和扰动最大m的网格起步；需加密收敛",
-    "source": "terpsichore/reconstruct.py#L190",
+    "source": "terpsichore/reconstruct.py#L212",
     "default": "必填",
     "group": "grid",
     "units": "—"
@@ -306,7 +306,7 @@
     "wout": "否",
     "user": "用户决定",
     "recommended": "随最大角向耦合加密；与NJ做联合检查",
-    "source": "terpsichore/reconstruct.py#L190",
+    "source": "terpsichore/reconstruct.py#L212",
     "default": "必填",
     "group": "grid",
     "units": "—"
@@ -318,7 +318,7 @@
     "wout": "否",
     "user": "用户决定",
     "recommended": "固定边界0；自由边界>0并检查径向真空收敛",
-    "source": "terpsichore/vacuum.py#L125",
+    "source": "terpsichore/vacuum.py#L134",
     "default": "必填",
     "group": "grid",
     "units": "—"
@@ -330,7 +330,7 @@
     "wout": "否",
     "user": "工具计算、用户校核",
     "recommended": "至少为去重后的组合数；不是原始模式数。",
-    "source": "terpsichore/config.py#L130",
+    "source": "terpsichore/config.py#L175",
     "default": "必填",
     "group": "grid",
     "units": "—"
@@ -342,7 +342,7 @@
     "wout": "否",
     "user": "工具计算、用户校核",
     "recommended": "按 nsta 选择整周期耦合，至少为去重后的组合数。",
-    "source": "terpsichore/config.py#L130",
+    "source": "terpsichore/config.py#L176",
     "default": "必填",
     "group": "grid",
     "units": "—"
@@ -354,7 +354,7 @@
     "wout": "否",
     "user": "工具计算、用户校核",
     "recommended": "至少 110，以容纳 56 列固定位移表；同时覆盖实际和差。",
-    "source": "terpsichore/config.py#L104",
+    "source": "terpsichore/config.py#L120",
     "default": "必填",
     "group": "grid",
     "units": "—"
@@ -366,7 +366,7 @@
     "wout": "否",
     "user": "工具计算、用户校核",
     "recommended": "按当前内部索引覆盖映射/扰动组合",
-    "source": "terpsichore/config.py#L104",
+    "source": "terpsichore/config.py#L119",
     "default": "必填",
     "group": "grid",
     "units": "—"
@@ -378,7 +378,7 @@
     "wout": "否",
     "user": "保留格式",
     "recommended": "不是 MPI 进程数。CPU 线程由 runtime.threads 指定。",
-    "source": "terpsichore/config.py#L172",
+    "source": "terpsichore/config.py#L201",
     "default": "必填",
     "group": "grid",
     "units": "—"
@@ -390,7 +390,7 @@
     "wout": "条件",
     "user": "选择工作流",
     "recommended": "固定为 0，解析 Solov’ev 分支未启用。",
-    "source": "terpsichore/config.py#L172",
+    "source": "terpsichore/config.py#L201",
     "default": "必填",
     "group": "grid",
     "units": "—"
@@ -402,7 +402,7 @@
     "wout": "否",
     "user": "保留兼容值",
     "recommended": "Python 求解不依赖此字段。对照算例时保留原值。",
-    "source": "native/srcs/tprgl0_block_ap.f#L489",
+    "source": "native/srcs/tprgl0_block_ap.f#L491",
     "default": "必填",
     "group": "grid",
     "units": "—"
@@ -414,7 +414,7 @@
     "wout": "否",
     "user": "用户决定（IVAC>0）",
     "recommended": "自由边界可从 3 起步并检查网格；避免首层舍入回 s=1。",
-    "source": "terpsichore/reconstruct.py#L17",
+    "source": "terpsichore/reconstruct.py#L23",
     "default": "必填",
     "group": "grid",
     "units": "—"
@@ -425,8 +425,8 @@
     "type": "integer",
     "wout": "否",
     "user": "用户决定",
-    "recommended": "与基准保持一致。2/3 的动能型必须另行核对正性，不能仅据本征值符号判稳。",
-    "source": "terpsichore/fourier.py#L85",
+    "recommended": "先与基准一致。2/3 的投影可能退化，仅供诊断，accepted 不会为真。",
+    "source": "terpsichore/fourier.py#L113",
     "default": "必填",
     "group": "physics",
     "units": "—"
@@ -438,7 +438,7 @@
     "wout": "否",
     "user": "用户决定并报告",
     "recommended": "仅可选 1、2、9。1 与 2 都使用磁微分方程；按目标算例指定。",
-    "source": "terpsichore/boozer.py#L194",
+    "source": "terpsichore/boozer.py#L207",
     "default": "必填",
     "group": "physics",
     "units": "—"
@@ -450,7 +450,7 @@
     "wout": "否",
     "user": "用户决定并报告",
     "recommended": "沿用目标算例。比较 2 与 0 时，报告压力重构和力平衡差异。",
-    "source": "terpsichore/boozer.py#L159",
+    "source": "terpsichore/boozer.py#L227",
     "default": "必填",
     "group": "physics",
     "units": "—"
@@ -462,7 +462,7 @@
     "wout": "否",
     "user": "用户决定",
     "recommended": "常用 0 或 0.5；分别对应不同奇偶性。",
-    "source": "terpsichore/fourier.py#L52",
+    "source": "terpsichore/fourier.py#L72",
     "default": "必填",
     "group": "physics",
     "units": "无量纲"
@@ -486,19 +486,19 @@
     "wout": "否",
     "user": "用户决定",
     "recommended": "通常0；非零须检查轴附近本征函数",
-    "source": "terpsichore/fourier.py#L52",
+    "source": "terpsichore/fourier.py#L71",
     "default": "必填",
     "group": "physics",
     "units": "无量纲/程序归一化"
   },
   {
     "name": "physics.deltajp",
-    "meaning": "MDE共振去谐参数djp；分母含max(djp,1e-16)",
+    "meaning": "磁微分方程的非负去谐参数，分母的去谐项使用 max(deltajp, 1e-16)。",
     "type": "real",
     "wout": "否",
     "user": "用户决定",
     "recommended": "沿用benchmark；模板0.04，正式结论应作去谐敏感性",
-    "source": "terpsichore/boozer.py#L194",
+    "source": "terpsichore/boozer.py#L254",
     "default": "必填",
     "group": "physics",
     "units": "无量纲/程序归一化"
@@ -510,7 +510,7 @@
     "wout": "否",
     "user": "用户决定",
     "recommended": "按外壁构造给定，不能从平衡唯一确定。",
-    "source": "terpsichore/vacuum.py#L46",
+    "source": "terpsichore/vacuum.py#L57",
     "default": "必填",
     "group": "physics",
     "units": "无量纲/程序归一化"
@@ -522,7 +522,7 @@
     "wout": "否",
     "user": "用户决定",
     "recommended": "通常 1。LCURRF=9 使用 PARKUR/σ，不应用此缩放；不等价于缩放全部电流。",
-    "source": "terpsichore/boozer.py#L194",
+    "source": "terpsichore/boozer.py#L268",
     "default": "必填",
     "group": "physics",
     "units": "无量纲/程序归一化"
@@ -534,7 +534,7 @@
     "wout": "否",
     "user": "用户决定（IVAC>0）",
     "recommended": "IVAC>0 时必须大于 1；检查外区径向收敛。",
-    "source": "terpsichore/vacuum.py#L94",
+    "source": "terpsichore/vacuum.py#L99",
     "default": "必填",
     "group": "boundary",
     "units": "无量纲/程序归一化"
@@ -546,7 +546,7 @@
     "wout": "否",
     "user": "用户决定（IVAC>0）",
     "recommended": "模板1；不是米制壁距，须重构实际几何",
-    "source": "terpsichore/reconstruct.py#L17",
+    "source": "terpsichore/reconstruct.py#L24",
     "default": "必填",
     "group": "boundary",
     "units": "无量纲/程序归一化"
@@ -558,7 +558,7 @@
     "wout": "否",
     "user": "用户决定",
     "recommended": "必须大于 1，即使 IVAC=0 也保留此格式约束。",
-    "source": "terpsichore/vacuum.py#L94",
+    "source": "terpsichore/vacuum.py#L99",
     "default": "必填",
     "group": "boundary",
     "units": "无量纲/程序归一化"
@@ -569,8 +569,8 @@
     "type": "integer",
     "wout": "否",
     "user": "用户决定",
-    "recommended": "按研究物理选择；模板-2；远壁近似须做壁距扫描",
-    "source": "terpsichore/vacuum.py#L125",
+    "recommended": "按物理问题选择。IVAC>0 且 NOWALL=−1 时，Boozer 表须含 m=0、|n|=1 行的对应模；远壁近似须做壁距扫描。",
+    "source": "terpsichore/vacuum.py#L143",
     "default": "必填",
     "group": "boundary",
     "units": "—"
@@ -582,7 +582,7 @@
     "wout": "否",
     "user": "用户决定（相关壁路径）",
     "recommended": "前两种取大于 1；后者用米。不要把比例直接解释为米制壁距。",
-    "source": "terpsichore/vacuum.py#L125",
+    "source": "terpsichore/vacuum.py#L145",
     "default": "必填",
     "group": "boundary",
     "units": "解析壁 m；缩放壁无量纲"
@@ -594,7 +594,7 @@
     "wout": "否",
     "user": "用户决定（相关壁路径）",
     "recommended": "只在相关解析壁路径生效；按目标几何",
-    "source": "terpsichore/reconstruct.py#L28",
+    "source": "terpsichore/reconstruct.py#L39",
     "default": "必填",
     "group": "boundary",
     "units": "无量纲/程序归一化"
@@ -606,7 +606,7 @@
     "wout": "否",
     "user": "用户决定（相关壁路径）",
     "recommended": "按目标几何指定，结合 AWALL 核对实际壁面。",
-    "source": "terpsichore/reconstruct.py#L28",
+    "source": "terpsichore/reconstruct.py#L42",
     "default": "必填",
     "group": "boundary",
     "units": "m"
@@ -618,7 +618,7 @@
     "wout": "否",
     "user": "用户决定（相关壁路径）",
     "recommended": "模板取轴R00；这不意味着壁主半径由平衡唯一决定",
-    "source": "terpsichore/reconstruct.py#L28",
+    "source": "terpsichore/reconstruct.py#L38",
     "default": "必填",
     "group": "boundary",
     "units": "m"
@@ -630,7 +630,7 @@
     "wout": "否",
     "user": "用户决定（相关壁路径）",
     "recommended": "默认0；NOWALL=1等相关路径，按目标壁面",
-    "source": "terpsichore/reconstruct.py#L28",
+    "source": "terpsichore/reconstruct.py#L38",
     "default": "必填",
     "group": "boundary",
     "units": "m"
@@ -642,7 +642,7 @@
     "wout": "否",
     "user": "用户决定（相关壁路径）",
     "recommended": "默认0；当前活动赋值是Z零极向谐波的环向项",
-    "source": "terpsichore/reconstruct.py#L28",
+    "source": "terpsichore/reconstruct.py#L38",
     "default": "必填",
     "group": "boundary",
     "units": "m"
@@ -653,8 +653,8 @@
     "type": "integer",
     "wout": "否",
     "user": "用户决定（相关壁路径）",
-    "recommended": "仅在 NOWALL=1 生效；保持与假定壁面对称性一致，0 用于轴对称壁。",
-    "source": "terpsichore/reconstruct.py#L28",
+    "recommended": "仅在 IVAC>0 且 NOWALL=1 生效。存在非轴对称壁谱系数时必须为 NFP 的整数倍；0 用于轴对称壁。",
+    "source": "terpsichore/config.py#L264",
     "default": "必填",
     "group": "boundary",
     "units": "—"
@@ -666,7 +666,7 @@
     "wout": "否",
     "user": "用户决定",
     "recommended": "固定为 0；不将非零当作已验证的 Green 函数真空功能。",
-    "source": "terpsichore/elements.py#L117",
+    "source": "terpsichore/config.py#L214",
     "default": "必填",
     "group": "boundary",
     "units": "—"
@@ -678,7 +678,7 @@
     "wout": "否",
     "user": "用户决定",
     "recommended": "固定为 1；Python 多本征对使用 runtime.eigenpairs。",
-    "source": "terpsichore/config.py#L196",
+    "source": "terpsichore/config.py#L225",
     "default": "必填",
     "group": "iteration",
     "units": "—"
@@ -702,7 +702,7 @@
     "wout": "否",
     "user": "用户决定",
     "recommended": "与目标算例一致；扫描多个移位，不能当作物理本征值。",
-    "source": "terpsichore/fourier.py#L52",
+    "source": "terpsichore/fourier.py#L74",
     "default": "必填",
     "group": "iteration",
     "units": "本征值归一化单位"
@@ -726,7 +726,7 @@
     "wout": "否",
     "user": "保留兼容值",
     "recommended": "Python 求解不依赖此字段。对照算例时保留原值。",
-    "source": "native/srcs/tprgl0_block_ap.f#L489",
+    "source": "native/srcs/tprgl0_block_ap.f#L492",
     "default": "必填",
     "group": "iteration",
     "units": "—"
@@ -738,7 +738,7 @@
     "wout": "否",
     "user": "保留兼容值",
     "recommended": "Python 求解不依赖此字段。对照算例时保留原值。",
-    "source": "native/srcs/tprgl0_block_ap.f#L489",
+    "source": "native/srcs/tprgl0_block_ap.f#L490",
     "default": "必填",
     "group": "output",
     "units": "—"
@@ -750,7 +750,7 @@
     "wout": "否",
     "user": "保留兼容值",
     "recommended": "Python 求解不依赖此字段。对照算例时保留原值。",
-    "source": "native/srcs/tprgl0_block_ap.f#L489",
+    "source": "native/srcs/tprgl0_block_ap.f#L490",
     "default": "必填",
     "group": "output",
     "units": "—"
@@ -762,7 +762,7 @@
     "wout": "否",
     "user": "保留兼容值",
     "recommended": "Python 求解不依赖此字段。对照算例时保留原值。",
-    "source": "native/srcs/tprgl0_block_ap.f#L489",
+    "source": "native/srcs/tprgl0_block_ap.f#L490",
     "default": "必填",
     "group": "output",
     "units": "—"
@@ -774,7 +774,7 @@
     "wout": "否",
     "user": "保留兼容值",
     "recommended": "Python 求解不依赖此字段。对照算例时保留原值。",
-    "source": "native/srcs/tprgl0_block_ap.f#L489",
+    "source": "native/srcs/tprgl0_block_ap.f#L490",
     "default": "必填",
     "group": "output",
     "units": "—"
@@ -810,7 +810,7 @@
     "wout": "否",
     "user": "保留兼容值",
     "recommended": "Python 求解不依赖此字段。对照算例时保留原值。",
-    "source": "native/srcs/tprgl0_block_ap.f#L489",
+    "source": "native/srcs/tprgl0_block_ap.f#L490",
     "default": "必填",
     "group": "output",
     "units": "—"
@@ -822,7 +822,7 @@
     "wout": "否",
     "user": "保留兼容值",
     "recommended": "Python 求解不依赖此字段。对照算例时保留原值。",
-    "source": "native/srcs/tprgl0_block_ap.f#L489",
+    "source": "native/srcs/tprgl0_block_ap.f#L491",
     "default": "必填",
     "group": "output",
     "units": "—"
@@ -834,7 +834,7 @@
     "wout": "否",
     "user": "保留兼容值",
     "recommended": "Python 求解不依赖此字段。对照算例时保留原值。",
-    "source": "native/srcs/tprgl0_block_ap.f#L489",
+    "source": "native/srcs/tprgl0_block_ap.f#L491",
     "default": "必填",
     "group": "output",
     "units": "—"
@@ -846,7 +846,7 @@
     "wout": "否",
     "user": "保留兼容值",
     "recommended": "Python 求解不依赖此字段。对照算例时保留原值。",
-    "source": "native/srcs/tprgl0_block_ap.f#L489",
+    "source": "native/srcs/tprgl0_block_ap.f#L491",
     "default": "必填",
     "group": "output",
     "units": "—"
@@ -858,7 +858,7 @@
     "wout": "否",
     "user": "保留兼容值",
     "recommended": "Python 求解不依赖此字段。对照算例时保留原值。",
-    "source": "native/srcs/tprgl0_block_ap.f#L489",
+    "source": "native/srcs/tprgl0_block_ap.f#L491",
     "default": "必填",
     "group": "output",
     "units": "—"
@@ -870,7 +870,7 @@
     "wout": "否",
     "user": "用户决定",
     "recommended": "取 1 便于查看主要谐波。所有谐波仍保留在结果中。",
-    "source": "terpsichore/config.py#L387",
+    "source": "terpsichore/config.py#L457",
     "default": "必填",
     "group": "output",
     "units": "—"
@@ -882,7 +882,7 @@
     "wout": "否",
     "user": "保留兼容值",
     "recommended": "Python 求解不依赖此字段。对照算例时保留原值。",
-    "source": "native/srcs/tprgl0_block_ap.f#L489",
+    "source": "native/srcs/tprgl0_block_ap.f#L492",
     "default": "必填",
     "group": "output",
     "units": "—"
@@ -894,7 +894,7 @@
     "wout": "否",
     "user": "保留兼容值",
     "recommended": "Python 求解不依赖此字段。对照算例时保留原值。",
-    "source": "native/srcs/tprgl0_block_ap.f#L489",
+    "source": "native/srcs/tprgl0_block_ap.f#L492",
     "default": "必填",
     "group": "output",
     "units": "—"
@@ -906,7 +906,7 @@
     "wout": "否",
     "user": "保留兼容值",
     "recommended": "Python 求解不依赖此字段。对照算例时保留原值。",
-    "source": "native/srcs/tprgl0_block_ap.f#L489",
+    "source": "native/srcs/tprgl0_block_ap.f#L492",
     "default": "必填",
     "group": "output",
     "units": "—"
@@ -918,7 +918,7 @@
     "wout": "否",
     "user": "用户决定",
     "recommended": "可从 1e-5 起步。仅供诊断，不删减几何谱，不控制 W、K 的投影。",
-    "source": "terpsichore/boozer.py#L102",
+    "source": "terpsichore/boozer.py#L334",
     "default": "必填",
     "group": "output",
     "units": "混合谱幅值"
@@ -930,7 +930,7 @@
     "wout": "否",
     "user": "用户决定",
     "recommended": "两个示例均为 1e-6。使用整网格 X 和半网格 Y，不对去正则化的 xi_half 筛选，也不改变本征向量。",
-    "source": "terpsichore/config.py#L387",
+    "source": "terpsichore/config.py#L457",
     "default": "必填",
     "group": "output",
     "units": "无量纲/程序归一化"

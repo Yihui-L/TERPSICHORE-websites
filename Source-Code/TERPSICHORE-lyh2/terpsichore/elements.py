@@ -94,8 +94,11 @@ def _vacuum(f, i, a, b, coeff, w, ds):
     ft, fp = f.ftp[f.ni], f.fpp[f.ni]
     pm = f.m * fp - f.n * ft
     pa, pb = pm[a], pm[b]
-    ma, mb = f.m[a], f.m[b]
-    na, nb = f.n[a], f.n[b]
+    # n is the full toroidal mode number. Integer products of the native
+    # int32 indices can wrap and reverse the sign of the vacuum energy.
+    ms, ns = np.asarray(f.m, dtype=float), np.asarray(f.n, dtype=float)
+    ma, mb = ms[a], ms[b]
+    na, nb = ns[a], ns[b]
     grad = dt*dt * (fp*fp*c6 + 2*ft*fp*c2 + ft*ft*c1)
     fa, fb = dt*pb*(fp*c4 + ft*c5), dt*pa*(fp*c4t + ft*c5t)
     hh = pa*pb*c3
@@ -114,6 +117,7 @@ def _vacuum(f, i, a, b, coeff, w, ds):
     return bu, bl
 
 
+@np.errstate(divide="raise", invalid="raise", over="raise")
 def assemble(f, coefficients) -> Pencil:
     """Consume exactly one ordered C0..C11 sequence per radial interval.
 
@@ -125,6 +129,8 @@ def assemble(f, coefficients) -> Pencil:
     n, m = len(f.s) - 1, len(f.m)
     if not 1 <= f.ni <= n or not m or getattr(f, "igreen", 0) != 0:
         raise ValueError("invalid dimensions or unsupported IGREEN")
+    if f.modelk not in (0, 1, 2, 3):
+        raise ValueError("unknown kinetic model")
     if (not np.isfinite(f.s).all() or f.s[0] != 0 or f.s[f.ni] != 1
             or np.any(np.diff(f.s) <= 0)):
         raise ValueError("invalid radial mesh")

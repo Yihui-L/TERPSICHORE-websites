@@ -8,6 +8,23 @@ from terpsichore.parallel_displacement import parallel_displacement
 
 
 class TestParallel(unittest.TestCase):
+    def test_rational_surface_floor_and_sign(self):
+        f = SimpleNamespace(ni=1, s=np.array([0., 1.]), modelk=0,
+                            m=np.array([1]), n=np.array([1]), ql=np.array([0.]),
+                            pp=np.array([1]), ftp=np.array([1]), fpp=np.array([1]))
+        c = np.ones((1, 12, 1, 1))
+        z = np.array([0., 1., 0.])
+        self.assertEqual(parallel_displacement(f, z, c)[0, 0], 1.e12)
+        self.assertTrue(f.rmu_regularized[0, 0])
+        f.n[:] = 0
+        for value, floored in ((-5.e-13, True), (-1.e-12, False), (1.e-12, False)):
+            f.fpp = np.array([value])
+            self.assertEqual(parallel_displacement(f, z, c)[0, 0], 1./(1.e-12 if floored else value))
+            self.assertEqual(f.rmu_regularized[0, 0], floored)
+        f.fpp[0] = np.inf
+        with self.assertRaisesRegex(ValueError, "resonance"):
+            parallel_displacement(f, z, c)
+
     def test_scalar_reconstruction(self):
         f = SimpleNamespace(ni=2, s=np.array([0., .5, 1., 2.]), modelk=0,
                             m=np.array([1, 3]), n=np.array([2, -1]),

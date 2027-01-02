@@ -15,7 +15,7 @@ from .config import load_config, mode_counts, validate_fort18, write_input, writ
 from .equilibrium import load_equilibrium, prepare_equilibrium
 from .reconstruct import reconstruct
 from .boozer import map_equilibrium
-from .fourier import coefficients, stability_basis
+from .fourier import coefficients, parvec_coefficients, stability_basis
 from .elements import assemble
 from .parallel_displacement import parallel_displacement
 from .solver import solve, evaluate
@@ -75,22 +75,22 @@ def _arrays(p, pairs, cfg, f):
         if f.glm is not None:
             arrays.update(glm=f.glm, glm_valid=f.glm_valid)
         if cfg["runtime"]["postprocess"]:
-            rmu = parallel_displacement(f,vec[0],coefficients(f))
+            rmu = parallel_displacement(f,vec[0],parvec_coefficients(f))
             if rmu is not None:
                 arrays.update(rmu=rmu, rmu_regularized=f.rmu_regularized)
+                if len(vec) > 1:
+                    # Preserve the two-dimensional first-pair field for
+                    # existing readers. The resonance mask is pair-independent.
+                    arrays["rmu_all"] = np.stack([rmu] + [
+                        parallel_displacement(f, z, parvec_coefficients(f)) for z in vec[1:]
+                    ])
     return arrays
 
 
 def run(path, out, *, prepare_only=False, device=None, threads=None, solver=None):
     out = Path(out).resolve()
-    cfg = load_config(path)
+    cfg = load_config(path, device=device, threads=threads, solver=solver)
     opts = cfg["runtime"]
-    for key, value in (("device",device), ("threads",threads), ("solver",solver)):
-        if value is not None:
-            opts[key] = value
-    if opts["threads"] < 1 or (opts["solver"] == "reference" and
-            (opts["device"] != "cpu" or opts["eigenpairs"] != 1)):
-        raise ValueError("threads must be positive; reference is CPU and one eigenpair only")
     started = perf_counter()
     elapsed = {}
     if any(lib["internal_api"]=="openblas" and lib["num_threads"] < opts["threads"]
@@ -124,6 +124,8 @@ def run(path, out, *, prepare_only=False, device=None, threads=None, solver=None
             elapsed["assembly_seconds"] = perf_counter()-t1
             pairs, metrics = solve(p,opts)
             elapsed.update(metrics)
+            if metrics.get("independent") is False:
+                notes.append("Kinetic Gram matrix is numerically rank deficient; check the Ritz subspace")
             if getattr(f,"wall_min_radius",1.) <= 0:
                 notes.append("Nonpositive prescribed wall radius: regression only, not physical validation")
         if p.modelk > 1:

@@ -1,4 +1,4 @@
-# TERPSICHORE-lyh2 · 2.1.0
+# TERPSICHORE-lyh2 · 2.2.1
 
 从三维静态平衡求理想 MHD 位移本征对。Python 路径独立完成平衡转换、磁坐标重构、能量积分、径向混合有限元组装和移位本征求解；无需编译 Fortran，也不调用 STELLOPT。随附的 SPC-EPFL TERPSICHORE 1.2 源码只用于可选的[分阶段对照](VALIDATION.md)。
 
@@ -65,7 +65,23 @@ terpsichore run examples/qas3.toml -o runs/qas3-warp-cpu --device warp-cpu
 terpsichore run examples/qas3.toml -o runs/qas3-cuda --device cuda --threads 1
 ```
 
-`--threads` 控制 CPU 数值库线程，非 MPI 进程数。`warp-cpu` 在 CPU 校验 Warp 内核；`cuda` 需要可用的 NVIDIA CUDA 设备。Warp 加速双精度 Boozer 非均匀角投影和迭代中的 K 乘向量；块 LU、Arnoldi 调度和残差核验仍在 CPU。设备间传输及首次编译会影响运行时间，需对同一输入实测。
+`--threads` 是 CPU 线程预算，不是 MPI 进程数。重构极向角修正量时，各磁面独立求解，单个磁面内不再嵌套 BLAS 并行。位移模数不超过 512 时，本征求解阶段 BLAS 使用单线程。先以 `--threads 1` 测基线。
+
+`warp-cpu` 在 CPU 校验 Warp 内核；`cuda` 需要可用的 NVIDIA CUDA 设备。Warp 加速双精度 Boozer 非均匀角投影和迭代中的 K 乘向量；分块分解、三角回代、Krylov 调度和残差核验仍在 CPU。CPU 投影按重复波数复用三角函数，不规则稀疏谱保留直接求和。小算例不一定适合 GPU。
+
+### 2.2.1 模块复核
+
+- 入口：数组维名与径向坐标必须匹配；存在 `signgs` 时检查它与半网格 Jacobian 零模方向是否一致。直接求解及原生对照都检查角向基混叠和规定壁面周期。不改写调用者传入的平衡。
+- 诊断：Mercier 使用中心化矩，避免大常量电流下的相减损失。真空能量中的模数运算先转浮点。PARVEC 保留原共振处方与掩码。
+- 求解：对多个正动能本征对（MODELK 0、1）检查归一化 K-Gram 矩阵。若最小特征值不超过最大值乘以双精度机器精度的平方根，整组不予验收。它检查线性独立性，不按本征值间距剔除合法简并解。见 [验证步骤](VALIDATION.md)。
+
+### 2.2.0 的数值方法
+
+旧版 TOML 无需增加参数。现对单谐波采样混叠和不符合平衡周期的指定壁面报错；请调整角网格或检查壁谱，不要直接删去所需的扰动模。
+
+设 `A = W − σK`。若单元和 Schur 补主元全部通过分块 Cholesky 分解，令 `A = LLᵀ`，在对称算子 `L⁻¹ K L⁻ᵀ` 上用 Lanczos 求解，恢复 `z = L⁻ᵀy` 和 `λ = σ + 1/μ`。若分解失败，回退到带块内主元的 LU，在 `A⁻¹K` 上用 Arnoldi。两条路径都不求 K 的逆。分解失败不会触发自动改移位或人为正则化。
+
+`results.json` 的 `timing` 新增 `factorization`、`krylov_method`、`krylov_seconds` 和 `solver_blas_threads`；比较迭代耗时请用 `krylov_seconds`。兼容字段 `arnoldi_seconds` 在 Lanczos 路径为零。矩阵是否正定仅用于选算法，稳定性仍须由验收后的未移位本征对判断。
 
 ## 从输入到结果
 
@@ -80,9 +96,9 @@ terpsichore run examples/qas3.toml -o runs/qas3-cuda --device cuda --threads 1
 | `results.json` | `warnings`、各 `pairs` 的 `accepted`、`residual`、`wp`、`wk`、`eigenvalue`、主谐波以及分阶段计时 |
 | `modes.npz` | `m,n` 为全环模号；`xi,eta,xi_half,wpsi,display_mask` 第一维为本征对序号。可用字段见 `results.json` 的 `arrays` |
 
-Python 路径还输出几何谱标记和力平衡检查量；`runtime.postprocess=true` 时仅在模型允许且分母有效时重构首个本征对的 `rmu`。应同时检查 `rmu_regularized`。未输出不等于物理值为零。
+Python 路径还输出几何谱标记和力平衡检查量；`runtime.postprocess=true` 时仅在模型允许且分母有效时输出首个本征对的 `rmu`，多对时额外保存 `rmu_all[本征对, 等离子体单元, 模]`。应同时检查 `rmu_regularized`。未输出不等于物理值为零。
 
-**先验收，再判读。** 有结果但任一本征对未通过验收时，`run` 退出码为 2；先确认结果文件存在并查看原因。`accepted=true` 仅说明该离散本征对满足程序的数值条件，不排除不合理壁面或谱截断。对正动能的合格分支，负 λ 对应不稳定方向；某一正 λ 不能证明全局稳定。`dominant_mn` 是该向量的主要谐波，不是独立本征值。`modelk=2,3` 保留作投影诊断，不予验收。
+**先验收，再判读。** 有结果但任一本征对未通过验收时，`run` 退出码为 2；先确认结果文件存在并查看原因。`accepted=true` 仅说明该离散本征对满足程序的数值条件，不排除不合理壁面或谱截断。对正动能的合格分支，负 λ 对应不稳定方向；某一正 λ 不能证明全局稳定。`dominant_mn` 按半网格径向位移幅值选取，全零时为 `null`，不是独立本征值。`modelk=2,3` 保留作投影诊断，不予验收。
 
 ## 许可与引用
 

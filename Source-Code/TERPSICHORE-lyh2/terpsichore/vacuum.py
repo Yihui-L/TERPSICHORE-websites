@@ -35,6 +35,9 @@ def _plavac(f):
 
 def _conwal(f):
     """Explicit 13-mode wall prescribed in cylindrical angles (NOWALL=1)."""
+    active = (f.frwall != 0.) | (f.fzwall != 0.)
+    if np.any(f.nwall[active] % f.nper):
+        raise ValueError("prescribed wall harmonics must respect equilibrium field periodicity")
     phase = f.mwall[:, None]*f.pol - f.nwall[:, None]*f.tor
     wall = _surface(f.mwall, f.nwall, np.cos(phase), np.sin(phase),
                     f.frwall, np.zeros_like(f.frwall), f.fzwall)

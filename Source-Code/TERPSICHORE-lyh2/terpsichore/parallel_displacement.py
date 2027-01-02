@@ -25,7 +25,12 @@ def parallel_displacement(f, z, coefficients):
         return None
     q = np.asarray(z, dtype=np.float64).reshape(2*len(f.s)-1, m)
     x, y = q[::2], q[1::2]
-    den = f.fpp[:ni, None] * f.m - f.ftp[:ni, None] * f.n
+    # Work in real FP64 even for manufactured integer flux profiles: an
+    # integer denominator would round the rational-surface floor to zero.
+    den = (np.asarray(f.fpp[:ni], dtype=float)[:, None] * f.m
+           - np.asarray(f.ftp[:ni], dtype=float)[:, None] * f.n)
+    if not np.isfinite(den).all():
+        raise ValueError("nonfinite PARVEC resonance denominator")
     f.rmu_regularized = np.abs(den) < 1.e-12
     den[f.rmu_regularized] = 1.e-12
     result = np.empty((ni, m))

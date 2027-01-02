@@ -5,10 +5,12 @@ tprgl1_block_ap.f, Apache-2.0. Arrays have radius first. Real-space fields
 have NJ*NK columns with theta fast. Half-grid arrays omit the axis placeholder.
 The pressure and magnetic normalization follow fort.18, not SI pressure.
 """
+from concurrent.futures import ThreadPoolExecutor
 from types import SimpleNamespace
 
 import numpy as np
 from scipy.linalg import cho_factor, cho_solve
+from threadpoolctl import threadpool_limits
 
 from .config import _modes, validate_modes
 from .equilibrium import Equilibrium, read_legacy
@@ -60,9 +62,11 @@ def _half(full, m):
 def _geometry(f, data):
     """COSPOL, LGIKVM and INTEXT; no interpolation of the VMEC Jacobian."""
     f.mx, f.nx = data.modes.T
-    # Deinterleave the records once so every matrix product has unit stride.
-    r, z, jac, sig, tau, parallel, perp = (
-        np.ascontiguousarray(q) for q in data.coefficients.transpose(2, 0, 1))
+    # R, Z and J are edited below. Even if the input is already stored as
+    # contiguous channel planes, keep the original equilibrium untouched.
+    planes = data.coefficients.transpose(2, 0, 1)
+    r, z, jac = (q.copy(order="C") for q in planes[:3])
+    sig, tau, parallel, perp = map(np.ascontiguousarray, planes[3:])
     iz = (f.mx == 1) & (f.nx == 0)
     sign = np.sign(z[-1, iz].item())
     z *= sign
@@ -99,15 +103,25 @@ def _lambda_indices(m, n, nj, nk):
         return (-b % nk) * nj + a % nj
 
     slot = idx(m, n)
-    keys = np.minimum(slot, idx(-m, -n))
-    if 0 in keys or len(np.unique(keys)) != len(m):
-        raise ValueError("lambda spectrum aliases on the selected angular grid")
+    conjugate = idx(-m, -n)
+    if np.any(slot == conjugate) or len(np.unique(np.minimum(slot, conjugate))) != len(m):
+        # The (0,0) gauge is already omitted. A self-conjugate Nyquist
+        # mode has zero sine samples, even if its cosine derivative exists.
+        raise ValueError("lambda spectrum aliases on the selected angular grid; increase nj/nk")
     delta = idx(m[:, None] - m, n[:, None] - n)
     total = idx(m[:, None] + m, n[:, None] + n)
     return slot, delta, total
 
 
-def _lamnew(g, m, n, indices, ftp, fpp):
+def _lambda_plan(m, n, indices):
+    """Pack only the upper triangle consumed by DPOTRF, once per mesh."""
+    _, delta, total = indices
+    i, j = np.triu_indices(len(m))
+    return (i, j, delta[i,j], total[i,j], m[i]*m[j],
+            m[i]*n[j]+n[i]*m[j], n[i]*n[j])
+
+
+def _lamnew(g, m, n, indices, ftp, fpp, plan=None):
     """Galerkin solve for the nonconstant part of Ψ=FTP θ − FPP φ + λ.
 
     Use the product-to-sum identity for two cosines, evaluating all three
@@ -119,23 +133,35 @@ def _lamnew(g, m, n, indices, ftp, fpp):
     moments = np.fft.fft2(g, axes=(-2, -1)).real.reshape(3, -1)
     pp, tp, tt = moments[:, slot]
     rhs = 2. * (m * (ftp*pp - fpp*tp) - n * (ftp*tp - fpp*tt))
+    i, j, diff, add, mm, mn, nn = plan if plan is not None else _lambda_plan(m, n, indices)
+    upper = -(moments[0, diff] + moments[0, add]) * mm
+    upper += (moments[1, diff] + moments[1, add]) * mn
+    upper -= (moments[2, diff] + moments[2, add]) * nn
     a = np.zeros(delta.shape, order="F")
-    a -= (moments[0, delta] + moments[0, total]) * (m[:, None]*m)
-    a += (moments[1, delta] + moments[1, total]) * (m[:, None]*n + n[:, None]*m)
-    a -= (moments[2, delta] + moments[2, total]) * (n[:, None]*n)
+    a[i,j] = upper
     factor = cho_factor(a, overwrite_a=True, check_finite=True)
     return cho_solve(factor, rhs)
 
 
-def _lambda(f, pp, tp, tt):
+def _lambda(f, pp, tp, tt, threads=1):
     """LAMCAL_TRP. The derivative of the sine series uses signed full-torus n."""
     phase = f.mb[:, None]*f.pol - f.nb[:, None]*f.tor
     f.tcos, f.tsin = np.cos(phase), np.sin(phase, out=phase)
     indices = _lambda_indices(f.ml, f.nl // f.nper, f.nj, f.nk)
+    plan = _lambda_plan(f.ml, f.nl, indices)
     f.fvl = np.empty((f.ni, f.lmnl))
-    for i in range(f.ni):
+    def surface(i):
         g = np.stack([pp[i], tp[i], tt[i]]).reshape(3, f.nk, f.nj)
-        f.fvl[i] = _lamnew(g, f.ml, f.nl, indices, f.ftp[i], f.fpp[i])
+        f.fvl[i] = _lamnew(g, f.ml, f.nl, indices, f.ftp[i], f.fpp[i], plan)
+    # Independent radial systems, no reductions across surfaces. Avoid
+    # multiplying the user thread budget by the BLAS worker count.
+    workers = min(threads, f.ni, max(1, (512 << 20)//(48*f.lmnl**2)))
+    if workers > 1:
+        with threadpool_limits(1, user_api="blas"), ThreadPoolExecutor(workers) as pool:
+            list(pool.map(surface, range(f.ni)))
+    else:
+        for i in range(f.ni):
+            surface(i)
     # The (0,0) gauge coefficient is zero. Use the same trigonometric tables
     # later consumed by VMTOBO, including non-leading (0,0) if present.
     coeff = np.insert(f.fvl, f.lmnb0, 0., axis=1)
@@ -202,6 +228,6 @@ def reconstruct(path, config) -> SimpleNamespace:
     f.mb, f.nb = np.array(pairs).T
     f.ml, f.nl = np.delete(np.array(pairs), f.lmnb0, axis=0).T
     _wall(f)
-    _lambda(f, *_geometry(f, data))
+    _lambda(f, *_geometry(f, data), threads=config.get("runtime", {}).get("threads", 1))
     _force(f)
     return f

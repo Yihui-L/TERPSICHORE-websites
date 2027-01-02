@@ -9,6 +9,60 @@ from __future__ import annotations
 
 import numpy as np
 
+_PHASE_ENTRIES = 524288  # 4 MiB of float64 per table
+
+
+def _project_cpu(theta, phi, m, n, factors, channels):
+    """Direct nonuniform moments; channels(i) yields nine even fields and odd Z.
+
+    Reuse trigonometric factors across repeated m and |n|. The angles are
+    paired samples, not a tensor grid: every matrix product contracts the
+    *same* sample index in both factors. Keep direct sums for sparse tables.
+    """
+    um, im = np.unique(m, return_inverse=True)
+    un, jn = np.unique(np.abs(n), return_inverse=True)
+    sign = np.sign(n)
+    ns, points = theta.shape
+    even = np.empty((ns, len(m), 9))
+    odd = np.empty((ns, len(m)))
+    # Bound each phase table to ~4 MiB. Avoid forming a large Cartesian
+    # product when very few of the requested mode pairs share frequencies.
+    if len(um)*len(un) > 2*len(m) or len(um)+len(un) >= len(m):
+        block = max(1, min(128, _PHASE_ENTRIES // points))
+        for i in range(ns):
+            values = channels(i)
+            for start in range(0, len(m), block):
+                idx = slice(start, start + block)
+                phase = m[idx, None]*theta[i] - n[idx, None]*phi[i]
+                even[i, idx] = (np.cos(phase) @ values[:9].T) * factors[idx, None]
+                np.sin(phase, out=phase)
+                odd[i, idx] = np.einsum("ij,j->i", phase, values[9]) * factors[idx]
+        return even, odd
+
+    block = max(1, _PHASE_ENTRIES // max(len(um), len(un)))
+    for i in range(ns):
+        values = channels(i)
+        moments = np.zeros((len(m), 10))
+        for start in range(0, points, block):
+            idx = slice(start, start + block)
+            mt = um[:, None]*theta[i, idx]
+            np_angle = un[:, None]*phi[i, idx]
+            cm, sm = np.cos(mt), np.sin(mt, out=mt)
+            cn, sn = np.cos(np_angle), np.sin(np_angle, out=np_angle)
+            # cos(A-B) = cos(A)cos(B) + sin(A)sin(B); n carries NFP.
+            for k, v in enumerate(values[:9, idx]):
+                cc = (cn*v) @ cm.T
+                ss = (sn*v) @ sm.T
+                moments[:, k] += cc[jn, im] + sign*ss[jn, im]
+            # Only the odd channel uses sin(A-B).
+            z = values[9, idx]
+            sc = (cn*z) @ sm.T
+            cs = (sn*z) @ cm.T
+            moments[:, 9] += sc[jn, im] - sign*cs[jn, im]
+        even[i] = moments[:, :9]*factors[:, None]
+        odd[i] = moments[:, 9]*factors
+    return even, odd
+
 
 def _map_fourier(f, device="cpu"):
     """VMTOBO: transform geometry, |B|² and hot-species weighted moments."""
@@ -38,9 +92,6 @@ def _map_fourier(f, device="cpu"):
         raise ValueError("non-positive VMEC → Boozer angular Jacobian")
     f.angular_weight_mean = weight.mean(axis=1)
 
-    # Bound the largest phase work array to ~4 MiB. One shared cosine
-    # projection per block serves all nine even channels, plus odd Z.
-    block = max(1, min(128, 524288 // f.njk))
     factors = np.full(len(m), 2*f.dtdp)
     factors[z] = f.dtdp
     def channels(i):
@@ -50,16 +101,7 @@ def _map_fourier(f, device="cpu"):
                          f.z[i]*w), axis=-2)
 
     if device == "cpu":
-        even = np.empty((f.ni, len(m), 9))
-        f.fz = np.empty_like(fvq)
-        for i in range(f.ni):
-            values = channels(i)
-            for start in range(0, len(m), block):
-                idx = slice(start, start + block)
-                phase = m[idx, None]*theta[i] - n[idx, None]*phi[i]
-                even[i, idx] = (np.cos(phase) @ values[:9].T) * factors[idx, None]
-                np.sin(phase, out=phase)
-                f.fz[i, idx] = np.einsum("ij,j->i", phase, values[9]) * factors[idx]
+        even, f.fz = _project_cpu(theta, phi, m, n, factors, channels)
     else:
         from .warp_mapping import project
         moments = project(theta, phi, m, n, factors, channels(slice(None)), device)
@@ -256,20 +298,24 @@ def _mercier(f, phase):
         ni = j*(f.sigmab*j*f.pp[:, None] - tension + t2[:, None])
 
         def pair(term, current, weight):
-            hq = t1 * weight.mean(axis=1)
+            wbar = weight.mean(axis=1)
             dper = term.mean(axis=1)/(fp*fp*det)
-            dsec = -t0 * current.mean(axis=1)/fp
-            hdsc = -t1 * t0/fp * (current*weight).mean(axis=1)
-            hdsq = det/(fp*fp) * (current*weight*current).mean(axis=1)
-            dsca = hq*(dper - dsec + hdsq)
-            d = hq*(dper - dsec) + hdsc
-            h = hq*hdsq - hdsc*hdsc
+            # MERCIE: d = hq*dper - c*cov(w,J), h = hq*hdsq - hdsc**2.
+            # Subtract a reference current before averaging, then evaluate
+            # h as a weighted variance. Both cancel a flux-surface constant.
+            c = t1*t0/fp
+            delta = current - current[:, :1]
+            delta -= delta.mean(axis=1, keepdims=True)
+            cov = ((weight - wbar[:, None])*delta).mean(axis=1)
+            d = t1*wbar*dper - c*cov
+            delta -= ((weight*delta).mean(axis=1)/wbar)[:, None]
+            h = c*c*wbar*(weight*delta*delta).mean(axis=1)
             # Equivalent positive-variance root without catastrophic
             # cancellation in d - sqrt(d*d+h) when d is positive.
-            root = np.sqrt(d*d+h)
+            root = np.hypot(d, np.sqrt(h))
             ratio = np.where(d >= 0, -1./(d+root), (d-root)/h)
             secondary = np.where(h > 0., 1. + .5*ratio, np.nan)
-            return (.5-hdsc)**2 - dsca, secondary
+            return .25 - d - h, secondary
 
         raw = np.column_stack((*pair(ko, f.parkur, 1./u),
                                *pair(ni*f.pp[:, None], f.parjp, f.sigmab/u)))

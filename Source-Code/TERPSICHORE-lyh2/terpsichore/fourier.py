@@ -17,9 +17,18 @@ def read_fields(path):
     """Independent comparison path, not required by the Python solver."""
     buf = Path(path).read_bytes()
     header = struct.Struct("<8s7i3d")
+    if len(buf) < header.size:
+        raise ValueError("truncated equilibrium header")
     magic, ni, N, nj, nk, nper, M, model, shift, walf, cospar = header.unpack_from(buf)
-    if magic != b"TERPSF02" or min(nj,nk,nper,M,ni) < 1 or ni > N:
+    if (magic != b"TERPSF02" or min(nj,nk,nper,M,ni) < 1 or ni > N
+            or model not in (0, 1, 2, 3) or not np.isfinite([shift, walf, cospar]).all()
+            or walf <= 0 or abs(cospar) > 1):
         raise ValueError("unexpected equilibrium header")
+    # Count in 8-byte words. The two int32 mode vectors occupy M words.
+    profiles = 2*M + N + 1 + 11*ni + 2*(N > ni)
+    angular = (11*ni + 3*N + 3*(N-ni)) * nj * nk
+    if len(buf) != header.size + 8*(profiles + angular):
+        raise ValueError("unexpected equilibrium size")
     f = SimpleNamespace(ni=ni, nj=nj, nk=nk, nper=nper, modelk=model,
                         shift=shift, walf=walf, cospar=cospar)
     offset = header.size
@@ -28,10 +37,14 @@ def read_fields(path):
         nonlocal offset
         arr = np.ndarray(shape, dtype=dtype, buffer=buf, offset=offset)
         offset += arr.nbytes
+        if not np.isfinite(arr).all():
+            raise ValueError("nonfinite equilibrium data")
         return arr
 
     f.m, f.n = take(M,dtype="<i4"), take(M,dtype="<i4")
     f.ql, f.s, f.iota, f.pressure = take(M), take(N+1), take(ni), take(ni)
+    if f.s[0] != 0 or f.s[ni] != 1 or not np.all(np.diff(f.s) > 0):
+        raise ValueError("invalid plasma or vacuum radial mesh")
     f.ftp, f.fpp = take(ni), take(ni)
     if N > ni:
         f.ftp, f.fpp = np.append(f.ftp, take(1)), np.append(f.fpp, take(1))
@@ -67,9 +80,12 @@ class Projection:
     def __init__(self, f):
         self.nk, self.nj, self.par = f.nk, f.nj, f.cospar
         self.masks = []
+        # Native audit streams store signed int32 indices. Widen before
+        # summing or subtracting, not after Fourier-bin reduction.
+        ms, ns = np.asarray(f.m, dtype=np.int64), np.asarray(f.n, dtype=np.int64)
         for sign in (-1, 1):
-            m = f.m[:,None] + sign*f.m
-            n = f.n[:,None] + sign*f.n
+            m = ms[:,None] + sign*ms
+            n = ns[:,None] + sign*ns
             self.masks.append(((-n//f.nper) % f.nk, m % f.nj, n % f.nper == 0))
 
     def __call__(self, values, parity=-1, sine=False, *, both=False):
@@ -128,14 +144,34 @@ def _plasma(f, i, project):
     return c
 
 
+def parvec_coefficients(f):
+    """Only C7,C8,C10 enter PARVEC. Reuse the exact FOURIN projections."""
+    if f.modelk != 0:
+        yield from coefficients(f)
+        return
+    project = Projection(f)
+    for i in range(f.ni):
+        c = [None]*12
+        with np.errstate(divide="raise", invalid="raise", over="raise"):
+            jac = f.bjac[i]
+            c[7] = project(f.pp[i]*jac*f.bjacs[i])
+            c[8], plus = project(jac, both=True)
+            c[10] = plus/(4*f.ftp[i]*f.ftp[i])
+        yield c
+
+
 def coefficients(f):
     """Stream integrals one interface cell at a time instead of allocating 12 cubes."""
     project = Projection(f)
-    with np.errstate(divide="raise", invalid="raise", over="raise"):
-        for i in range(f.ni):
-            yield _plasma(f,i,project)
-        for i in range(f.ni,len(f.s)-1):
+    # Never suspend the generator inside errstate: callers can consume
+    # just the plasma cells and keep a partially exhausted iterator.
+    for i in range(f.ni):
+        with np.errstate(divide="raise", invalid="raise", over="raise"):
+            c = _plasma(f,i,project)
+        yield c
+    for i in range(f.ni,len(f.s)-1):
+        with np.errstate(divide="raise", invalid="raise", over="raise"):
             c = [None]*12
             for j, a in enumerate((f.gppl,f.gtpl,f.gssl,f.gstl,f.gssu,f.gttl),1):
                 c[j] = project(a[i], 1 if j in (3,4,5) else -1, j in (4,5))
-            yield c
+        yield c

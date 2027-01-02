@@ -71,6 +71,12 @@ class TestElements(unittest.TestCase):
         np.testing.assert_equal(p.W.C[3], 0.)
         np.testing.assert_equal(p.W.B[-1], 4*np.eye(2))
 
+    def test_native_mode_products_are_widened(self):
+        f = fields(True)
+        f.n = np.array([50000, -50000], dtype=np.int32)
+        p = assemble(f, coeffs(f))
+        np.testing.assert_array_equal(p.W.D[-1], np.diag([2500000001., 2500000004.]))
+
     def test_nonuniform_vacuum_and_m1(self):
         f = fields(True)
         f.s[3] = 1.125

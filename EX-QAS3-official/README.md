@@ -2,6 +2,10 @@
 
 **三条计算路径的主导谐波都是 (2,1)，能量商的相对差小于 5×10⁻⁹。** 但回代原方程后，只有 TERPSICHORE-lyh2 的 CPU 和 CUDA 向量达到 1e−7 的残差要求。算例来自 [SPC-EPFL 的 QAS3](https://gitlab.epfl.ch/spc/public/terpsichore)，不是 Li383。
 
+## 2.2.1 直接输入复核
+
+同一份 8.52 平衡，主导谐波 (2,1)，λ ≈ −4.870618379e−5。单核 CPU 平均 3.680 s，单核 + CUDA 平均 4.204 s。两条路径均通过数值验收；规定壁面仍只适合实现回归。 见[同输入对照](../Source-Code/validation.html#benchmark)和[逐次运行、矩阵回代与最终复验记录](audit.json)。下方历史对照中的 lyh2 与 `cpu/`、`cuda/` 输出保留自 2.1.0，不是本次重新计时的数据。
+
 ## 从原始平衡复算
 
 按[安装说明](../Source-Code/build.html)准备环境。将 [case.toml](case.toml) 和 [VMEC 8.52 文本平衡](wout_QAS3_fx_cur75_bench.txt) 放在同一目录，在该目录运行。第二条命令需要 NVIDIA GPU 和 Warp。

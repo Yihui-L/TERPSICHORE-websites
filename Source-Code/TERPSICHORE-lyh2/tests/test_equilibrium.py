@@ -89,6 +89,52 @@ class TestEquilibrium(unittest.TestCase):
                     load_equilibrium(self.options, self.root)
                 self.assertEqual(self.output.read_bytes(), b"prior")
 
+    def test_matching_lengths_do_not_prove_axes_match(self):
+        self.output.write_bytes(b"prior")
+        for name in ("xn", "xn_nyq", "pres", "mass", "iotas", "phips"):
+            with self.subTest(name=name):
+                _fixture(self.vmec)
+                with Dataset(self.vmec, "a") as f:
+                    values = f[name][:]
+                    f.createDimension("unrelated", len(values))
+                    f.renameVariable(name, "original")
+                    f.createVariable(name, "f8", ("unrelated",))[:] = values
+                with self.assertRaisesRegex(ValueError, "must share"):
+                    load_equilibrium(self.options, self.root)
+                with self.assertRaisesRegex(ValueError, "must share"):
+                    prepare_equilibrium(self.options, self.output)
+                self.assertEqual(self.output.read_bytes(), b"prior")
+
+    def test_signgs_matches_signed_angular_mean(self):
+        with Dataset(self.vmec, "a") as f:
+            f.createVariable("signgs", "i4")[...] = -1
+        load_equilibrium(self.options, self.root)
+        for sign in (0, 1):
+            with Dataset(self.vmec, "a") as f:
+                f["signgs"][...] = sign
+            with self.assertRaisesRegex(ValueError, "signgs"):
+                load_equilibrium(self.options, self.root)
+            with self.assertRaisesRegex(ValueError, "signgs"):
+                prepare_equilibrium(self.options, self.output)
+        self.assertFalse(self.output.exists())
+        # signgs is not required to be negative in NetCDF. Preserve the sign.
+        with Dataset(self.vmec, "a") as f:
+            f["gmnc"][:] = -f["gmnc"][:]
+            f["zmns"][:] = -f["zmns"][:]
+        data = load_equilibrium(self.options, self.root)
+        np.testing.assert_array_equal(data.coefficients[:, 0, 2], np.arange(5.))
+
+    def test_minimum_surfaces_matches_solver(self):
+        prepare_equilibrium(self.options, self.output)
+        raw = self.output.read_bytes()
+        self.output.write_bytes(raw[:64] + b"   4" + raw[68:])
+        with self.assertRaisesRegex(ValueError, "invalid fort.18 dimensions"):
+            read_legacy(self.output)
+        with Dataset(self.vmec, "a") as f:
+            f["ns"][...] = 4
+        with self.assertRaisesRegex(ValueError, "unsupported wout dimensions"):
+            load_equilibrium(self.options, self.root)
+
     def test_memory_path_retains_double_precision(self):
         # A value that cannot round-trip through a legacy 1PE22.14 field.
         exact = np.nextafter(12., 13.)

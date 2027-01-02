@@ -26,8 +26,9 @@ class WarpForm:
         if device == "cuda" and not wp.is_cuda_available():
             raise RuntimeError("no CUDA device available")
         self.target = wp.get_device("cpu" if device == "warp-cpu" else "cuda")
-        a = form.as_bsr()
-        a.eliminate_zeros()
+        # Skip empty blocks before packing: the mass matrix has no
+        # vacuum inertia and reduced models have no X-Y mass coupling.
+        a = form.as_bsr(compact=True)
         self.arrays = [wp.array(x,dtype=d,device=self.target) for x,d in
                        ((a.indptr,wp.int32),(a.indices,wp.int32),(a.data,wp.float64))]
         self.shape = (2*form.N+1,form.M)

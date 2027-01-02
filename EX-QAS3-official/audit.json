@@ -1,0 +1,741 @@
+{
+  "source_commit": "d9e331e6d28c6a54c7f49f605b24d9a910dd3b40",
+  "baseline_commit": "5f22202ec99ba44519024b29074046af4b55b2bb",
+  "tests": {
+    "passed": 69,
+    "subtests": 96,
+    "skips": 0,
+    "warning": "QAS3 wall radius is nonpositive; numerical regression only."
+  },
+  "protocol": "Interleaved two rounds, reversed order, 1 host core. External wall seconds include process start, IO, postprocessing. CPU4 and VMEC9/ DESC are single runs. Timing candidate predates final input and multi-pair safeguards. Final single-pair confirmation on both devices is separate.",
+  "runs": [
+    {
+      "run": "qas3-baseline-cpu1-1",
+      "version": "2.1.0",
+      "input_sha256": "c926ddf3be3ef5d49597ad3884b34d7d68c2ebe62bff46a20268b32455eb1f2e",
+      "affinity": [
+        65
+      ],
+      "wall": 7.064253453165293,
+      "peak_rss_KiB": 618716,
+      "source": "a0c8e94557ce94bd63d4f3fb2e59aedceb2c09d6b8840b3fe2a4e31f4506d9e0",
+      "pair": {
+        "eigenvalue": -0.00004870618379532432,
+        "wp": -0.00004870618379532432,
+        "wk": 1,
+        "wp_cells": -0.000048706183793643544,
+        "residual": 6.614535592171774e-10,
+        "defect": 3.0252582096138253e-13,
+        "accepted": true,
+        "cell_agreement": true,
+        "growth": 0.00831507675460215,
+        "dominant_mn": [
+          2,
+          1
+        ],
+        "initial_residual": 6.614535592171774e-10,
+        "correction_steps": 0,
+        "ritz_value": -0.00004870618377306781
+      },
+      "timing": {
+        "prepare_seconds": 0.07115014269948006,
+        "mapping_seconds": 3.6502229794859886,
+        "assembly_seconds": 0.852685958147049,
+        "applications": 25,
+        "factor_seconds": 0.5735558532178402,
+        "arnoldi_seconds": 0.8350765854120255,
+        "verification_seconds": 0.3748302534222603,
+        "residual_mantissa_bits": 64,
+        "total_seconds": 6.786083839833736
+      },
+      "runtime": {
+        "device": "cpu",
+        "threads": 1,
+        "solver": "python",
+        "residual_tolerance": 1e-7,
+        "max_iterations": 1500,
+        "krylov_dimension": 24,
+        "eigenpairs": 1,
+        "postprocess": true
+      },
+      "env": {
+        "python": "3.12.14",
+        "numpy": "2.2.5",
+        "scipy": "1.15.3"
+      }
+    },
+    {
+      "run": "qas3-release-cpu1-1",
+      "version": "2.2.1",
+      "input_sha256": "c926ddf3be3ef5d49597ad3884b34d7d68c2ebe62bff46a20268b32455eb1f2e",
+      "affinity": [
+        65
+      ],
+      "wall": 3.6712796464562416,
+      "peak_rss_KiB": 596616,
+      "source": "a0c8e94557ce94bd63d4f3fb2e59aedceb2c09d6b8840b3fe2a4e31f4506d9e0",
+      "pair": {
+        "eigenvalue": -0.00004870618379228709,
+        "wp": -0.000048706183792287085,
+        "wk": 0.9999999999999999,
+        "wp_cells": -0.00004870618379289239,
+        "residual": 6.084273942792663e-10,
+        "defect": 2.7827349998059456e-13,
+        "accepted": true,
+        "cell_agreement": true,
+        "growth": 0.008315076754342893,
+        "dominant_mn": [
+          2,
+          1
+        ],
+        "initial_residual": 6.084273942792663e-10,
+        "correction_steps": 0,
+        "ritz_value": -0.000048706183805132184
+      },
+      "timing": {
+        "prepare_seconds": 0.07452243566513062,
+        "mapping_seconds": 1.1048841774463654,
+        "assembly_seconds": 0.8141765110194683,
+        "applications": 25,
+        "factorization": "BlockCholesky",
+        "krylov_method": "Lanczos",
+        "factor_seconds": 0.38259346783161163,
+        "krylov_seconds": 0.5292602404952049,
+        "arnoldi_seconds": 0,
+        "verification_seconds": 0.3724115155637264,
+        "residual_mantissa_bits": 64,
+        "solver_blas_threads": 1,
+        "total_seconds": 3.38546734303236
+      },
+      "runtime": {
+        "device": "cpu",
+        "threads": 1,
+        "solver": "python",
+        "residual_tolerance": 1e-7,
+        "max_iterations": 1500,
+        "krylov_dimension": 24,
+        "eigenpairs": 1,
+        "postprocess": true
+      },
+      "env": {
+        "python": "3.12.14",
+        "numpy": "2.2.5",
+        "scipy": "1.15.3"
+      }
+    },
+    {
+      "run": "qas3-release-cuda1-1",
+      "version": "2.2.1",
+      "input_sha256": "c926ddf3be3ef5d49597ad3884b34d7d68c2ebe62bff46a20268b32455eb1f2e",
+      "affinity": [
+        65
+      ],
+      "wall": 4.248699437826872,
+      "peak_rss_KiB": 875684,
+      "source": "a0c8e94557ce94bd63d4f3fb2e59aedceb2c09d6b8840b3fe2a4e31f4506d9e0",
+      "pair": {
+        "eigenvalue": -0.000048706183793586366,
+        "wp": -0.00004870618379358638,
+        "wk": 1.0000000000000002,
+        "wp_cells": -0.000048706183795108,
+        "residual": 6.125689449145374e-10,
+        "defect": 2.8016770099196055e-13,
+        "accepted": true,
+        "cell_agreement": true,
+        "growth": 0.008315076754453797,
+        "dominant_mn": [
+          2,
+          1
+        ],
+        "initial_residual": 6.125689449145374e-10,
+        "correction_steps": 0,
+        "ritz_value": -0.00004870618380282471
+      },
+      "timing": {
+        "prepare_seconds": 0.07255986705422401,
+        "mapping_seconds": 1.633975025266409,
+        "assembly_seconds": 0.831916056573391,
+        "applications": 25,
+        "factorization": "BlockCholesky",
+        "krylov_method": "Lanczos",
+        "factor_seconds": 0.4452081322669983,
+        "krylov_seconds": 0.3297736644744873,
+        "arnoldi_seconds": 0,
+        "verification_seconds": 0.37623901292681694,
+        "residual_mantissa_bits": 64,
+        "solver_blas_threads": 1,
+        "total_seconds": 3.804658677428961
+      },
+      "runtime": {
+        "device": "cuda",
+        "threads": 1,
+        "solver": "python",
+        "residual_tolerance": 1e-7,
+        "max_iterations": 1500,
+        "krylov_dimension": 24,
+        "eigenpairs": 1,
+        "postprocess": true
+      },
+      "env": {
+        "python": "3.12.14",
+        "numpy": "2.2.5",
+        "scipy": "1.15.3",
+        "warp": "1.20.1",
+        "target": "NVIDIA GeForce RTX 5090"
+      }
+    },
+    {
+      "run": "qas3-baseline-cuda1-1",
+      "version": "2.1.0",
+      "input_sha256": "c926ddf3be3ef5d49597ad3884b34d7d68c2ebe62bff46a20268b32455eb1f2e",
+      "affinity": [
+        65
+      ],
+      "wall": 4.9909924902021885,
+      "peak_rss_KiB": 1025684,
+      "source": "a0c8e94557ce94bd63d4f3fb2e59aedceb2c09d6b8840b3fe2a4e31f4506d9e0",
+      "pair": {
+        "eigenvalue": -0.000048706183793574094,
+        "wp": -0.000048706183793574094,
+        "wk": 1,
+        "wp_cells": -0.000048706183795120946,
+        "residual": 7.001985605945137e-10,
+        "defect": 3.202464351791825e-13,
+        "accepted": true,
+        "cell_agreement": true,
+        "growth": 0.00831507675445275,
+        "dominant_mn": [
+          2,
+          1
+        ],
+        "initial_residual": 7.001985605945137e-10,
+        "correction_steps": 0,
+        "ritz_value": -0.000048706183773038824
+      },
+      "timing": {
+        "prepare_seconds": 0.07068102434277534,
+        "mapping_seconds": 1.6606728993356228,
+        "assembly_seconds": 0.8274318762123585,
+        "applications": 25,
+        "factor_seconds": 0.7664272226393223,
+        "arnoldi_seconds": 0.37687068060040474,
+        "verification_seconds": 0.4218842275440693,
+        "residual_mantissa_bits": 64,
+        "total_seconds": 4.552718114107847
+      },
+      "runtime": {
+        "device": "cuda",
+        "threads": 1,
+        "solver": "python",
+        "residual_tolerance": 1e-7,
+        "max_iterations": 1500,
+        "krylov_dimension": 24,
+        "eigenpairs": 1,
+        "postprocess": true
+      },
+      "env": {
+        "python": "3.12.14",
+        "numpy": "2.2.5",
+        "scipy": "1.15.3",
+        "warp": "1.20.1",
+        "target": "NVIDIA GeForce RTX 5090"
+      }
+    },
+    {
+      "run": "qas3-baseline-cuda1-2",
+      "version": "2.1.0",
+      "input_sha256": "c926ddf3be3ef5d49597ad3884b34d7d68c2ebe62bff46a20268b32455eb1f2e",
+      "affinity": [
+        65
+      ],
+      "wall": 5.052607469260693,
+      "peak_rss_KiB": 1025640,
+      "source": "a0c8e94557ce94bd63d4f3fb2e59aedceb2c09d6b8840b3fe2a4e31f4506d9e0",
+      "pair": {
+        "eigenvalue": -0.000048706183793574094,
+        "wp": -0.000048706183793574094,
+        "wk": 1,
+        "wp_cells": -0.000048706183795120946,
+        "residual": 7.001985605945137e-10,
+        "defect": 3.202464351791825e-13,
+        "accepted": true,
+        "cell_agreement": true,
+        "growth": 0.00831507675445275,
+        "dominant_mn": [
+          2,
+          1
+        ],
+        "initial_residual": 7.001985605945137e-10,
+        "correction_steps": 0,
+        "ritz_value": -0.000048706183773038824
+      },
+      "timing": {
+        "prepare_seconds": 0.07110346481204033,
+        "mapping_seconds": 1.7372285909950733,
+        "assembly_seconds": 0.8408530429005623,
+        "applications": 25,
+        "factor_seconds": 0.7495477832853794,
+        "arnoldi_seconds": 0.35990796983242035,
+        "verification_seconds": 0.4279475584626198,
+        "residual_mantissa_bits": 64,
+        "total_seconds": 4.607213903218508
+      },
+      "runtime": {
+        "device": "cuda",
+        "threads": 1,
+        "solver": "python",
+        "residual_tolerance": 1e-7,
+        "max_iterations": 1500,
+        "krylov_dimension": 24,
+        "eigenpairs": 1,
+        "postprocess": true
+      },
+      "env": {
+        "python": "3.12.14",
+        "numpy": "2.2.5",
+        "scipy": "1.15.3",
+        "warp": "1.20.1",
+        "target": "NVIDIA GeForce RTX 5090"
+      }
+    },
+    {
+      "run": "qas3-release-cuda1-2",
+      "version": "2.2.1",
+      "input_sha256": "c926ddf3be3ef5d49597ad3884b34d7d68c2ebe62bff46a20268b32455eb1f2e",
+      "affinity": [
+        65
+      ],
+      "wall": 4.159719828516245,
+      "peak_rss_KiB": 877524,
+      "source": "a0c8e94557ce94bd63d4f3fb2e59aedceb2c09d6b8840b3fe2a4e31f4506d9e0",
+      "pair": {
+        "eigenvalue": -0.000048706183793586366,
+        "wp": -0.00004870618379358638,
+        "wk": 1.0000000000000002,
+        "wp_cells": -0.000048706183795108,
+        "residual": 6.125689449145374e-10,
+        "defect": 2.8016770099196055e-13,
+        "accepted": true,
+        "cell_agreement": true,
+        "growth": 0.008315076754453797,
+        "dominant_mn": [
+          2,
+          1
+        ],
+        "initial_residual": 6.125689449145374e-10,
+        "correction_steps": 0,
+        "ritz_value": -0.00004870618380282471
+      },
+      "timing": {
+        "prepare_seconds": 0.07265868037939072,
+        "mapping_seconds": 1.5341062359511852,
+        "assembly_seconds": 0.8377427645027637,
+        "applications": 25,
+        "factorization": "BlockCholesky",
+        "krylov_method": "Lanczos",
+        "factor_seconds": 0.44841813296079636,
+        "krylov_seconds": 0.33550696074962616,
+        "arnoldi_seconds": 0,
+        "verification_seconds": 0.3753296919167042,
+        "residual_mantissa_bits": 64,
+        "solver_blas_threads": 1,
+        "total_seconds": 3.7130258679389954
+      },
+      "runtime": {
+        "device": "cuda",
+        "threads": 1,
+        "solver": "python",
+        "residual_tolerance": 1e-7,
+        "max_iterations": 1500,
+        "krylov_dimension": 24,
+        "eigenpairs": 1,
+        "postprocess": true
+      },
+      "env": {
+        "python": "3.12.14",
+        "numpy": "2.2.5",
+        "scipy": "1.15.3",
+        "warp": "1.20.1",
+        "target": "NVIDIA GeForce RTX 5090"
+      }
+    },
+    {
+      "run": "qas3-release-cpu1-2",
+      "version": "2.2.1",
+      "input_sha256": "c926ddf3be3ef5d49597ad3884b34d7d68c2ebe62bff46a20268b32455eb1f2e",
+      "affinity": [
+        65
+      ],
+      "wall": 3.6879993677139282,
+      "peak_rss_KiB": 596244,
+      "source": "a0c8e94557ce94bd63d4f3fb2e59aedceb2c09d6b8840b3fe2a4e31f4506d9e0",
+      "pair": {
+        "eigenvalue": -0.00004870618379228709,
+        "wp": -0.000048706183792287085,
+        "wk": 0.9999999999999999,
+        "wp_cells": -0.00004870618379289239,
+        "residual": 6.084273942792663e-10,
+        "defect": 2.7827349998059456e-13,
+        "accepted": true,
+        "cell_agreement": true,
+        "growth": 0.008315076754342893,
+        "dominant_mn": [
+          2,
+          1
+        ],
+        "initial_residual": 6.084273942792663e-10,
+        "correction_steps": 0,
+        "ritz_value": -0.000048706183805132184
+      },
+      "timing": {
+        "prepare_seconds": 0.07234435901045799,
+        "mapping_seconds": 1.1430360898375511,
+        "assembly_seconds": 0.8156380690634251,
+        "applications": 25,
+        "factorization": "BlockCholesky",
+        "krylov_method": "Lanczos",
+        "factor_seconds": 0.3793807551264763,
+        "krylov_seconds": 0.5167420022189617,
+        "arnoldi_seconds": 0,
+        "verification_seconds": 0.37067218497395515,
+        "residual_mantissa_bits": 64,
+        "solver_blas_threads": 1,
+        "total_seconds": 3.4117517210543156
+      },
+      "runtime": {
+        "device": "cpu",
+        "threads": 1,
+        "solver": "python",
+        "residual_tolerance": 1e-7,
+        "max_iterations": 1500,
+        "krylov_dimension": 24,
+        "eigenpairs": 1,
+        "postprocess": true
+      },
+      "env": {
+        "python": "3.12.14",
+        "numpy": "2.2.5",
+        "scipy": "1.15.3"
+      }
+    },
+    {
+      "run": "qas3-baseline-cpu1-2",
+      "version": "2.1.0",
+      "input_sha256": "c926ddf3be3ef5d49597ad3884b34d7d68c2ebe62bff46a20268b32455eb1f2e",
+      "affinity": [
+        65
+      ],
+      "wall": 6.993827287107706,
+      "peak_rss_KiB": 619400,
+      "source": "a0c8e94557ce94bd63d4f3fb2e59aedceb2c09d6b8840b3fe2a4e31f4506d9e0",
+      "pair": {
+        "eigenvalue": -0.00004870618379532432,
+        "wp": -0.00004870618379532432,
+        "wk": 1,
+        "wp_cells": -0.000048706183793643544,
+        "residual": 6.614535592171774e-10,
+        "defect": 3.0252582096138253e-13,
+        "accepted": true,
+        "cell_agreement": true,
+        "growth": 0.00831507675460215,
+        "dominant_mn": [
+          2,
+          1
+        ],
+        "initial_residual": 6.614535592171774e-10,
+        "correction_steps": 0,
+        "ritz_value": -0.00004870618377306781
+      },
+      "timing": {
+        "prepare_seconds": 0.07066763192415237,
+        "mapping_seconds": 3.6141704320907593,
+        "assembly_seconds": 0.8368247151374817,
+        "applications": 25,
+        "factor_seconds": 0.573894776403904,
+        "arnoldi_seconds": 0.8383437693119049,
+        "verification_seconds": 0.3839153088629246,
+        "residual_mantissa_bits": 64,
+        "total_seconds": 6.724190633744001
+      },
+      "runtime": {
+        "device": "cpu",
+        "threads": 1,
+        "solver": "python",
+        "residual_tolerance": 1e-7,
+        "max_iterations": 1500,
+        "krylov_dimension": 24,
+        "eigenpairs": 1,
+        "postprocess": true
+      },
+      "env": {
+        "python": "3.12.14",
+        "numpy": "2.2.5",
+        "scipy": "1.15.3"
+      }
+    },
+    {
+      "run": "qas3-release-cpu4-1",
+      "version": "2.2.1",
+      "input_sha256": "c926ddf3be3ef5d49597ad3884b34d7d68c2ebe62bff46a20268b32455eb1f2e",
+      "affinity": [
+        65,
+        66,
+        67,
+        68
+      ],
+      "wall": 3.711323741823435,
+      "peak_rss_KiB": 607948,
+      "source": "a0c8e94557ce94bd63d4f3fb2e59aedceb2c09d6b8840b3fe2a4e31f4506d9e0",
+      "pair": {
+        "eigenvalue": -0.00004870618378855903,
+        "wp": -0.000048706183788559015,
+        "wk": 0.9999999999999998,
+        "wp_cells": -0.00004870618379277202,
+        "residual": 5.448526487062712e-10,
+        "defect": 2.4919662548232047e-13,
+        "accepted": true,
+        "cell_agreement": true,
+        "growth": 0.008315076754024667,
+        "dominant_mn": [
+          2,
+          1
+        ],
+        "initial_residual": 5.448526487062712e-10,
+        "correction_steps": 0,
+        "ritz_value": -0.000048706183792693505
+      },
+      "timing": {
+        "prepare_seconds": 0.07275539636611938,
+        "mapping_seconds": 1.040394950658083,
+        "assembly_seconds": 0.850293230265379,
+        "applications": 25,
+        "factorization": "BlockCholesky",
+        "krylov_method": "Lanczos",
+        "factor_seconds": 0.38199320808053017,
+        "krylov_seconds": 0.5072538517415524,
+        "arnoldi_seconds": 0,
+        "verification_seconds": 0.3775507062673569,
+        "residual_mantissa_bits": 64,
+        "solver_blas_threads": 1,
+        "total_seconds": 3.356638476252556
+      },
+      "runtime": {
+        "device": "cpu",
+        "threads": 4,
+        "solver": "python",
+        "residual_tolerance": 1e-7,
+        "max_iterations": 1500,
+        "krylov_dimension": 24,
+        "eigenpairs": 1,
+        "postprocess": true
+      },
+      "env": {
+        "python": "3.12.14",
+        "numpy": "2.2.5",
+        "scipy": "1.15.3"
+      }
+    }
+  ],
+  "confirmation": [
+    {
+      "device": "cpu",
+      "pair": {
+        "eigenvalue": -0.00004870618379228709,
+        "wp": -0.000048706183792287085,
+        "wk": 0.9999999999999999,
+        "wp_cells": -0.00004870618379289239,
+        "residual": 6.084273942792663e-10,
+        "defect": 2.7827349998059456e-13,
+        "accepted": true,
+        "cell_agreement": true,
+        "growth": 0.008315076754342893,
+        "dominant_mn": [
+          2,
+          1
+        ],
+        "initial_residual": 6.084273942792663e-10,
+        "correction_steps": 0,
+        "ritz_value": -0.000048706183805132184
+      },
+      "identical": true,
+      "source": "a0c8e94557ce94bd63d4f3fb2e59aedceb2c09d6b8840b3fe2a4e31f4506d9e0"
+    },
+    {
+      "device": "cuda",
+      "pair": {
+        "eigenvalue": -0.000048706183793586366,
+        "wp": -0.00004870618379358638,
+        "wk": 1.0000000000000002,
+        "wp_cells": -0.000048706183795108,
+        "residual": 6.125689449145374e-10,
+        "defect": 2.8016770099196055e-13,
+        "accepted": true,
+        "cell_agreement": true,
+        "growth": 0.008315076754453797,
+        "dominant_mn": [
+          2,
+          1
+        ],
+        "initial_residual": 6.125689449145374e-10,
+        "correction_steps": 0,
+        "ritz_value": -0.00004870618380282471
+      },
+      "identical": true,
+      "source": "a0c8e94557ce94bd63d4f3fb2e59aedceb2c09d6b8840b3fe2a4e31f4506d9e0"
+    }
+  ],
+  "replay": [
+    {
+      "run": "qas3-baseline-cpu1-1",
+      "lam": -0.00004870618379532432,
+      "common_r": 6.614535553841119e-10,
+      "xi_half": 0,
+      "eta": 0,
+      "rmu": 0,
+      "wpsi": 0,
+      "force_abs": 0,
+      "wk": 1.0000000000000002
+    },
+    {
+      "run": "qas3-baseline-cpu1-2",
+      "lam": -0.00004870618379532432,
+      "common_r": 6.614535553841119e-10,
+      "xi_half": 0,
+      "eta": 0,
+      "rmu": 0,
+      "wpsi": 0,
+      "force_abs": 0,
+      "wk": 1.0000000000000002
+    },
+    {
+      "run": "qas3-baseline-cuda1-1",
+      "lam": -0.000048706183795315905,
+      "common_r": 7.326821668652377e-10,
+      "xi_half": 1.2565078166300944e-11,
+      "eta": 3.5552313883839577e-11,
+      "rmu": 2.7469371804234746e-10,
+      "wpsi": 1.1676894620997887e-10,
+      "force_abs": 2.940285168118173e-12,
+      "wk": 1
+    },
+    {
+      "run": "qas3-baseline-cuda1-2",
+      "lam": -0.000048706183795315905,
+      "common_r": 7.326821668652377e-10,
+      "xi_half": 1.2565078166300944e-11,
+      "eta": 3.5552313883839577e-11,
+      "rmu": 2.7469371804234746e-10,
+      "wpsi": 1.1676894620997887e-10,
+      "force_abs": 2.940285168118173e-12,
+      "wk": 1
+    },
+    {
+      "run": "qas3-release-cpu1-1",
+      "lam": -0.00004870618379530968,
+      "common_r": 6.234926134331291e-10,
+      "xi_half": 5.4464214880213056e-11,
+      "eta": 1.3710786912344353e-10,
+      "rmu": 6.605316398501505e-10,
+      "wpsi": 2.072775669535358e-10,
+      "force_abs": 1.8126744103939742e-13,
+      "wk": 0.9999999999999999
+    },
+    {
+      "run": "qas3-release-cpu1-2",
+      "lam": -0.00004870618379530968,
+      "common_r": 6.234926134331291e-10,
+      "xi_half": 5.4464214880213056e-11,
+      "eta": 1.3710786912344353e-10,
+      "rmu": 6.605316398501505e-10,
+      "wpsi": 2.072775669535358e-10,
+      "force_abs": 1.8126744103939742e-13,
+      "wk": 0.9999999999999999
+    },
+    {
+      "run": "qas3-release-cuda1-1",
+      "lam": -0.00004870618379532222,
+      "common_r": 6.115686906235294e-10,
+      "xi_half": 5.823704865125238e-11,
+      "eta": 1.3449211217093015e-10,
+      "rmu": 8.321788443823872e-10,
+      "wpsi": 2.1215215708763103e-10,
+      "force_abs": 2.940285168118173e-12,
+      "wk": 1
+    },
+    {
+      "run": "qas3-release-cuda1-2",
+      "lam": -0.00004870618379532222,
+      "common_r": 6.115686906235294e-10,
+      "xi_half": 5.823704865125238e-11,
+      "eta": 1.3449211217093015e-10,
+      "rmu": 8.321788443823872e-10,
+      "wpsi": 2.1215215708763103e-10,
+      "force_abs": 2.940285168118173e-12,
+      "wk": 1
+    },
+    {
+      "run": "qas3-release-cpu4-1",
+      "lam": -0.00004870618379532508,
+      "common_r": 5.552836323494545e-10,
+      "xi_half": 5.344306099716702e-11,
+      "eta": 1.439930984814528e-10,
+      "rmu": 7.500883078307664e-10,
+      "wpsi": 2.0841535888917003e-10,
+      "force_abs": 7.529644598526074e-13,
+      "wk": 0.9999999999999998
+    }
+  ],
+  "native": {
+    "native": {
+      "eigenvalue": -0.0000487061837930558,
+      "wp": -0.00004870618379305581,
+      "wk": 1.0000000000000002,
+      "wp_cells": -0.00004870618379121319,
+      "residual": 5.606911423101036e-10,
+      "defect": 2.564406008596636e-13,
+      "accepted": true,
+      "cell_agreement": true,
+      "growth": 0.00831507675440854,
+      "dominant_mn": [
+        2,
+        1
+      ],
+      "initial_residual": 5.606911423101036e-10,
+      "correction_steps": 0,
+      "ritz_value": -0.0000487061837991613
+    },
+    "blocks": {
+      "W.B": 1.4973813305138026e-12,
+      "W.C": 1.8062320013974076e-12,
+      "W.D": 3.547538932549785e-13,
+      "W.E": 1.1808659146575391e-12,
+      "W.G": 1.1824433598215048e-12,
+      "K.B": 1.2206120759017518e-14,
+      "K.C": 8.659739592076221e-15,
+      "K.D": 1.5720691209837695e-14,
+      "K.E": 0,
+      "K.G": 0
+    },
+    "python": {
+      "eigenvalue": -0.000048706183795539746,
+      "wp": -0.000048706183795539746,
+      "wk": 1,
+      "wp_cells": -0.00004870618379399644,
+      "residual": 5.979845222845103e-10,
+      "defect": 2.734972940183748e-13,
+      "accepted": true,
+      "cell_agreement": true,
+      "growth": 0.008315076754620543,
+      "dominant_mn": [
+        2,
+        1
+      ],
+      "initial_residual": 5.979845222845103e-10,
+      "correction_steps": 0,
+      "ritz_value": -0.00004870618379854399
+    },
+    "relative_lam": 5.099864974766888e-11,
+    "common_r": 4.581346040949869e-8,
+    "xi_half": 7.145705856492765e-12
+  }
+}

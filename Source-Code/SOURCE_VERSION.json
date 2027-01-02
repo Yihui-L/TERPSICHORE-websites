@@ -1,9 +1,9 @@
 {
   "source_repository": "https://github.com/Yihui-L/TERPSICHORE-docs",
-  "source_commit": "5f22202ec99ba44519024b29074046af4b55b2bb",
-  "source_tree": "badbf9890bc3662d66c53f0b058b817c4fa5641e",
+  "source_commit": "d9e331e6d28c6a54c7f49f605b24d9a910dd3b40",
+  "source_tree": "3eefec0b49aa57c2bc3bc49dfa30c16806e3a4ef",
   "version": "TERPSICHORE-lyh2",
-  "zip_sha256": "5770ee3b9fb95a12972d848a3ecf0814e17111f783d08c3a0f701085457759f4",
+  "zip_sha256": "6909199ed37afdfe6c0e227f3d876b0fa8bab000cfdbdca8545170905887c876",
   "files": [
     {
       "path": ".gitignore",
@@ -37,8 +37,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "da82c7e29d092c7ed7bfbf4a10e87f79b1424d425b225ee428098cc784e2a217",
-      "bytes": 7078
+      "sha256": "eb4a02fe532490dcb40a0b848ab5b18b5ddd0aed65f378157fb40b2c48cd07e3",
+      "bytes": 9081
     },
     {
       "path": "README.upstream.md",
@@ -52,8 +52,8 @@
     },
     {
       "path": "VALIDATION.md",
-      "sha256": "159e06e1b239c530a1c80a6f93f24d646a4d3f8b892f61069e9ff37f448b3dff",
-      "bytes": 7907
+      "sha256": "fb490c61058fa2f19502ff8ad4a0023e78f477c5f7f3001649fdba12484acd2e",
+      "bytes": 8962
     },
     {
       "path": "examples/desc.toml",
@@ -142,28 +142,28 @@
     },
     {
       "path": "pyproject.toml",
-      "sha256": "eabc353907a14a1ee44fa2f06dadc92ab6db88bdacf48c63577bf6f2b9b5c9cd",
+      "sha256": "87f32855dd99268005afd1b297d8c140ef685c155fbd42c77e39daeeb2b0a45a",
       "bytes": 665
     },
     {
       "path": "terpsichore/__init__.py",
-      "sha256": "70369985c8a4e8ef080e381d6ea0c4cd76e1ededc6a8ed66a39afd9af0a5e6f4",
+      "sha256": "f47613cfddca4fe6ac8bd0902989584e6c0f95c1dcb6aa52a1a7f7546dc7f945",
       "bytes": 88
     },
     {
       "path": "terpsichore/__main__.py",
-      "sha256": "68a3ff69e1ab40948a3d2f12cfee0321c70b6cfb9d91e0b3b20f1245e295fb62",
-      "bytes": 2117
+      "sha256": "32b8b82fa3917a32e46b8d2156402b268ea91fc3bc1abbc8a1b6f5e15956131a",
+      "bytes": 1997
     },
     {
       "path": "terpsichore/boozer.py",
-      "sha256": "9b43474743d10eacb03ccc015506ac368db812680ff07e4e695639843767744e",
-      "bytes": 12266
+      "sha256": "2bce254c962a9cfd3521650d050b5a889853573bd8ed5d4f6ae24cab0a2fbe4d",
+      "bytes": 14308
     },
     {
       "path": "terpsichore/config.py",
-      "sha256": "d904eb799426a12881a076d9a4441fa42de69c6d2de37be2089baa00fd3dd922",
-      "bytes": 19151
+      "sha256": "3e0f1a3e670f5f8435440d30de174eaa92fc27e89d5cbcc120c641c28fa34ba0",
+      "bytes": 22004
     },
     {
       "path": "terpsichore/desc_export.py",
@@ -172,58 +172,58 @@
     },
     {
       "path": "terpsichore/elements.py",
-      "sha256": "7c7f4efd44efc3aa84d036b6e5b7f9a09c6ff67eff599b2f6796fbd68d073ef0",
-      "bytes": 7092
+      "sha256": "74552da3044f8570f46afaa515e379bb6c068dfa2ed294812fbbb262073fb6b2",
+      "bytes": 7452
     },
     {
       "path": "terpsichore/equilibrium.py",
-      "sha256": "404adf4478eb36ba50a79024eb4e32beb22c7d0c06a157398f493daf40e14756",
-      "bytes": 17867
+      "sha256": "1967449c152f9556083aa9d00bd4a911f582c872873ee0c1fa935102749a90b9",
+      "bytes": 18599
     },
     {
       "path": "terpsichore/fourier.py",
-      "sha256": "ead23186bcd1786d777872e1b538e3f7e899f55ddb3476f1c193957e6c9e3607",
-      "bytes": 5687
+      "sha256": "2401fae2552c0dea8aa809a00ff446fcabc8b056c6a0190a1b6e423d29b429fd",
+      "bytes": 7376
     },
     {
       "path": "terpsichore/matrix.py",
-      "sha256": "a84c9dcc505a7f322834a924eabde90fb7e4899ba1e86c48f12b1bbe81e700a6",
-      "bytes": 9074
+      "sha256": "7edc0f90e014b04021b6d63795b20e80b7b727c1a3c512b17386ffc73f44bfde",
+      "bytes": 9212
     },
     {
       "path": "terpsichore/parallel_displacement.py",
-      "sha256": "e724eb7dec3c07a3b8ea63854fa593a2ba27ccc8ba06cc63b68e88341423f6e6",
-      "bytes": 2070
+      "sha256": "9b79a5ba08d362b80545cd2b58a0808b3db94e4b54695b737180f4c2f673d007",
+      "bytes": 2387
     },
     {
       "path": "terpsichore/parameters.json",
-      "sha256": "b0a2a3a2f554d8300a363ab3c1767fefbec10ac1bb502d6883b0ff0072747497",
-      "bytes": 31132
+      "sha256": "653a26e54b878d0797b58042e8a5f7042ebb73216ae35414f6b3be36a361a7c9",
+      "bytes": 32208
     },
     {
       "path": "terpsichore/pipeline.py",
-      "sha256": "8d51c1e08727aef74443a0fd16f4297059d22cdacbfc504df8595ee0756cbb4f",
-      "bytes": 6457
+      "sha256": "e94ace6449f0d655ff15cb32ad0c7780cf8ef5fe2bc23861757499ecb1e4ef1c",
+      "bytes": 6682
     },
     {
       "path": "terpsichore/reconstruct.py",
-      "sha256": "977b95580b618ced9512da536eec9f6c5e635eea5567958fca1f5b7bce6bc1a4",
-      "bytes": 8703
+      "sha256": "f6698afde357806c6a88232d6b2a20521f65a59126d2e80a08b1993467e82ab2",
+      "bytes": 9992
     },
     {
       "path": "terpsichore/solver.py",
-      "sha256": "2f35898dbfea9544ac91e971107c8c3b3b86adbbc7876414fedf0d42224a024d",
-      "bytes": 7391
+      "sha256": "837b82dd0412f8829e731d9f9f4bb499c3c2c130ab9c76bf567a3fc40cb1043a",
+      "bytes": 13930
     },
     {
       "path": "terpsichore/vacuum.py",
-      "sha256": "50c4a16f13895f0f96a1f781623bc5e8654ff4b2c204667a5907832371311fa5",
-      "bytes": 7315
+      "sha256": "5e148ef8eaf3af03c7e01dbefa886476291afe673889e8a875db0c7eb71016b2",
+      "bytes": 7502
     },
     {
       "path": "terpsichore/vmec852.py",
-      "sha256": "749d1de680c228783403c5494b5983692e4db0e6102149e34c250bdd599befd0",
-      "bytes": 3583
+      "sha256": "6c324a98c9a2905c78c6a903ea77c846a5bdb2399116c12c70ffbde5d97e06b0",
+      "bytes": 3627
     },
     {
       "path": "terpsichore/warp_mapping.py",
@@ -232,58 +232,58 @@
     },
     {
       "path": "terpsichore/warp_ops.py",
-      "sha256": "f2992316b1d98a07f305e54b3d491173694da3aba1c6d6b13d62e0b415cde219",
-      "bytes": 1757
+      "sha256": "eb9c517a5773e49e51e531624617e4a4934c6ef72fd363c3086437c7d7e7497a",
+      "bytes": 1879
     },
     {
       "path": "tests/test_boozer.py",
-      "sha256": "32c2d47c7a2db6998cbf16c8e9b09bf4f324290aaad28cabe402f76b66fe8732",
-      "bytes": 7051
+      "sha256": "5ccf072b1ba6900c285ab402c0c2dfb48e14f4f1060761749f44d4a498ee1d0d",
+      "bytes": 9063
     },
     {
       "path": "tests/test_config.py",
-      "sha256": "c960defa343074466c62e710c4d767efc5fae45f6b3b8574d1c7b3ffb9efc310",
-      "bytes": 6881
+      "sha256": "34ef72e9d56fb5da2a5d2f90e4dc1f23c19622e0b5894599680035b0dcb8039c",
+      "bytes": 9609
     },
     {
       "path": "tests/test_elements.py",
-      "sha256": "e0030670f3f8a6e9a196bfe3351b468594e63adb4033e4d3a234cea96a17c965",
-      "bytes": 4112
+      "sha256": "6dcc5cc8a168096a7f3856cb08d11327342a9be7589dc808a0af093933f549d8",
+      "bytes": 4368
     },
     {
       "path": "tests/test_equilibrium.py",
-      "sha256": "6cb9de87856ab78501be05ce02e31aa4d9386756b183053b79ecc350b42638d9",
-      "bytes": 9893
+      "sha256": "05a0d8990797c0a6db28f432379c8c9be75079317bf056e83f8cf03503dd3952",
+      "bytes": 12260
     },
     {
       "path": "tests/test_matrix.py",
-      "sha256": "fc251162dd44229afad7cb68575f10527ef3e2194cd90603ec00e8bf3f40c0ef",
-      "bytes": 5588
+      "sha256": "05ab7b0327cef24a5eb7ee57799e3ba569830982660e55493df4f3541a022154",
+      "bytes": 5872
     },
     {
       "path": "tests/test_parallel_displacement.py",
-      "sha256": "e3f149c0b8736e98b2edc2484fd30b9dd3af3069f485689b25e9d817d989ef2e",
-      "bytes": 1623
+      "sha256": "4631444d3ff69e73605e7e151bf3eadcdf422c2fb96e960e4e06c4dc800c0c85",
+      "bytes": 2533
     },
     {
       "path": "tests/test_reconstruct.py",
-      "sha256": "b08433db623532edbbe913577ca51936e6622e69db9bdbad8ebc0d262693a882",
-      "bytes": 4349
+      "sha256": "4829e5c310383f46701788ff016a0a707fdf01157b8bd22f6329561b79d5c1be",
+      "bytes": 5620
     },
     {
       "path": "tests/test_solver.py",
-      "sha256": "47ac49b5fd4c44ebd4a6f66a6797b8be6f5a6cd555f40cffa1bc5070d43e3aca",
-      "bytes": 2075
+      "sha256": "e7164f4f79b58f2a6e18b20d3566011c4e82f7dc8cf89da6f0703e0db5805805",
+      "bytes": 6187
     },
     {
       "path": "tests/test_vacuum.py",
-      "sha256": "ba9676eeb2994ba4d11ac08946289447cdfa6125fbcb6187645bc5d980facf58",
-      "bytes": 3863
+      "sha256": "479e2d34dcf993bf0203996d3ad18293ce251685d3fa812ded86c7f831d4fbaf",
+      "bytes": 4174
     },
     {
       "path": "tests/test_variants.py",
-      "sha256": "2e31365e372e30749c1e3858f20719825ee47fc1faaea0969769ebd0c36cc4fa",
-      "bytes": 6517
+      "sha256": "016dd06a594ef02eb3b25ad4db321347df344b080a1efa8fa87c66faed97bd24",
+      "bytes": 8486
     }
   ]
 }

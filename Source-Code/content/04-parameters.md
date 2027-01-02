@@ -4,7 +4,7 @@ TERPSICHORE-lyh2 用一个 TOML 文件定义一次稳定性计算。**平衡文�
 
 ## 选择平衡入口
 
-从对应的完整 TOML 开始。2.1.0 的 Python 求解直接接收平衡数据，不要求用户先生成 `fort.18`。程序按 `equilibrium.format` 选择读取器，不按文件扩展名猜测；相对路径从 TOML 所在目录解析。
+从对应的完整 TOML 开始。2.2.1 的 Python 求解直接接收平衡数据，不要求用户先生成 `fort.18`。程序按 `equilibrium.format` 选择读取器，不按文件扩展名猜测；相对路径从 TOML 所在目录解析。
 
 | 格式 | 推荐起点 | 注意事项 |
 | --- | --- | --- |
@@ -49,9 +49,9 @@ ntor = 0
 
 例如三场周期平衡取 `nsta=3` 时，位移表索引 \(k=1\) 对应全环 `n=1`，而 Boozer 表索引 \(k=1\) 对应 `n=3`。二者不能直接复制。位移表中多个谐波共同组成一个本征向量，不能把每行解释成独立的稳定性结论。
 
-更换平衡时先核对[实际谱覆盖](browse.html?file=terpsichore/config.py#L202)：磁面数为 5–997，选中的 Boozer 项数 `lmnb` 必须**大于**平衡的 Nyquist 项数，并逐项包含每个带符号的模式。该项数在 NetCDF 中叫 `mnmax_nyq`，在 `preparation.json` 中叫 `mnmax`。例如 NCSX 两份 NetCDF 的普通谱均为 137 项，Nyquist 谱却分别为 137 和 479 项。只看普通谱无法判断配置是否适用。
+更换平衡时先核对[实际谱覆盖](browse.html?file=terpsichore/config.py#L231)：磁面数为 5–997，选中的 Boozer 项数 `lmnb` 必须**大于**平衡的 Nyquist 项数，并逐项包含每个带符号的模式。该项数在 NetCDF 中叫 `mnmax_nyq`，在 `preparation.json` 中叫 `mnmax`。例如 NCSX 两份 NetCDF 的普通谱均为 137 项，Nyquist 谱却分别为 137 和 479 项。只看普通谱无法判断配置是否适用。
 
-[谱检查](browse.html?file=terpsichore/config.py#L130)会根据实际选中的谐波计算去重后的和差项数，核对 `lssl` 和 `lssd`。它们是容量上限，不是需要人为拟合的物理参数。QAS3 的位移表选中 191 项，实际用到 553 个和差项；输入的 `lssd=1065` 是预留容量。
+[谱检查](browse.html?file=terpsichore/config.py#L156)会根据实际选中的谐波计算去重后的和差项数，核对 `lssl` 和 `lssd`。它们是容量上限，不是需要人为拟合的物理参数。QAS3 的位移表选中 191 项，实际用到 553 个和差项；输入的 `lssd=1065` 是预留容量。
 
 ## 哪些值要重新决定
 
@@ -64,11 +64,11 @@ ntor = 0
 
 Python 输出中有两组布尔标记。更改它们的阈值不会改变本征值，也不会删除未标记的谐波。
 
-- [active_boozer](browse.html?file=terpsichore/boozer.py#L102) 对应几何谐波 `mb,nb`。将等离子体内各半径处的 R、Z 与环向角偏移的傅里叶系数取绝对值，最大值超过 `rplmin` 则标记。不同量纲的系数共用这一显示阈值，不能把它当成几何误差或能量占比。
-- [display_mask](browse.html?file=terpsichore/config.py#L387) 对应位移谐波。仅在 `lefcpl=1` 时启用。先用含外区的整组 X、Y 的欧氏范数作临时归一，再检查等离子体内整网格 X 和半网格 Y 的最大绝对值是否超过 `xplo`。不用去正则化后的 `xi_half`，也不更改存储的本征向量。
+- [active_boozer](browse.html?file=terpsichore/boozer.py#L144) 对应几何谐波 `mb,nb`。将等离子体内各半径处的 R、Z 与环向角偏移的傅里叶系数取绝对值，最大值超过 `rplmin` 则标记。不同量纲的系数共用这一显示阈值，不能把它当成几何误差或能量占比。
+- [display_mask](browse.html?file=terpsichore/config.py#L443) 对应位移谐波。仅在 `lefcpl=1` 时启用。先用含外区的整组 X、Y 的欧氏范数作临时归一，再检查等离子体内整网格 X 和半网格 Y 的最大绝对值是否超过 `xplo`。不用去正则化后的 `xi_half`，也不更改存储的本征向量。
 
-势能 W 与动能 K 的[角向投影](browse.html?file=terpsichore/fourier.py#L65)使用平衡场和位移表中两两谐波的和频、差频，并按场周期筛选非零积分项。它不使用这两组显示标记。要研究谱截断误差，请修改 `spectrum` 中的谱表并复核角向分辨率。
+势能 W 与动能 K 的[角向投影](browse.html?file=terpsichore/fourier.py#L78)使用平衡场和位移表中两两谐波的和频、差频，并按场周期筛选非零积分项。它不使用这两组显示标记。要研究谱截断误差，请修改 `spectrum` 中的谱表并复核角向分辨率。
 
 ## 参数明细
 
-表格来自程序直接读取的[参数字典](TERPSICHORE-lyh2/terpsichore/parameters.json)。标为“必填”的键即使仅用于兼容也不能删除。可选键省略时使用表中默认值；“推荐”是有条件的起点。拼写错误、非有限数和不兼容设置会在[输入校验](browse.html?file=terpsichore/config.py#L152)中被拒绝。
+表格来自程序直接读取的[参数字典](TERPSICHORE-lyh2/terpsichore/parameters.json)。标为“必填”的键即使仅用于兼容也不能删除。可选键省略时使用表中默认值；“推荐”是有条件的起点。拼写错误、非有限数和不兼容设置会在[输入校验](browse.html?file=terpsichore/config.py#L179)中被拒绝。

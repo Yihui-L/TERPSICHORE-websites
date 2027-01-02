@@ -4,7 +4,7 @@
 <link rel="stylesheet" href="assets/book.css"><link rel="stylesheet" href="assets/terpsichore.css">
 <script defer src="assets/site.js"></script></head><body>
 <a class="book-skip" href="#book-reading">跳至正文</a>
-<aside class="book-rail"><div class="book-head"><a class="book-brand" href="../index.html"><span>TERPSICHORE<small>lyh2 · 2.1.0 · 理想 MHD 稳定性手册</small></span></a>
+<aside class="book-rail"><div class="book-head"><a class="book-brand" href="../index.html"><span>TERPSICHORE<small>lyh2 · 2.2.1 · 理想 MHD 稳定性手册</small></span></a>
 <form class="book-find" role="search" action="search.html"><input type="search" name="q" placeholder="搜索方程、参数或算例" aria-label="搜索全站" required></form></div>
 <nav class="book-toc" aria-label="全站目录"><section><h2><a href="physics.html">使用手册</a></h2><ul><li><a href="physics.html">物理模型与适用范围</a></li><li><a href="build.html">安装与运行环境</a></li><li><a href="ipo.html">输入、处理与输出</a></li><li><a href="numerics.html">数值方法与迭代收敛</a></li><li><a href="results.html">输出文件与结果判读</a></li><li><a href="source-map.html" aria-current="page">源码导航与参考</a></li><li><a href="browse.html">源码浏览与下载</a></li></ul></section><section><h2><a href="parameters.html">输入参数表</a></h2><ul><li><a href="parameters.html">TOML 参数与推荐设置</a></li></ul></section><section><h2><a href="lyh2.html">TERPSICHORE-lyh2 改动记录</a></h2><ul><li><a href="lyh2.html">Python 重构与加速</a></li><li><a href="wout2terps.html">wout2terps：平衡转换与校验</a></li><li><a href="validation.html">模块校验与适用边界</a></li></ul></section><section><h2><a href="../index.html#cases">算例</a></h2><ul><li><a href="../EX-NCSX-official/index.html">NCSX 官方教程对照</a></li><li><a href="../EX-QAS3-official/index.html">QAS3 上游回归</a></li></ul></section></nav></aside>
 <div class="book-pane"><div class="book-crumb"><a href="../index.html">TERPSICHORE 首页</a> / <a href="physics.html">使用手册</a> / 源码导航与参考</div><main id="book-reading" class="book-document chapter" tabindex="-1"><h1 id="_1">源码导航与参考</h1>
@@ -23,27 +23,27 @@
 <td>各阶段怎样串联、选择哪条计算路径、结果存在哪里？</td>
 </tr>
 <tr>
-<td><a href="browse.html?file=terpsichore/config.py#L152">config.py</a> · <a href="TERPSICHORE-lyh2/terpsichore/parameters.json">参数字典</a></td>
+<td><a href="browse.html?file=terpsichore/config.py#L179">config.py</a> · <a href="TERPSICHORE-lyh2/terpsichore/parameters.json">参数字典</a></td>
 <td>TOML 的类型、默认值和互斥条件是什么？<a href="browse.html?file=terpsichore/config.py#L104">谱容量</a>怎样计算？</td>
 </tr>
 <tr>
-<td><a href="browse.html?file=terpsichore/equilibrium.py#L74">equilibrium.py</a></td>
-<td>VMEC 的两套谱如何对齐？如何<a href="browse.html?file=terpsichore/equilibrium.py#L251">导出 DESC 平衡</a>及<a href="browse.html?file=terpsichore/equilibrium.py#L189">回读验证</a>？</td>
+<td><a href="browse.html?file=terpsichore/equilibrium.py#L79">equilibrium.py</a></td>
+<td>VMEC 的两套谱如何对齐？如何<a href="browse.html?file=terpsichore/equilibrium.py#L263">导出 DESC 平衡</a>及<a href="browse.html?file=terpsichore/equilibrium.py#L201">回读验证</a>？</td>
 </tr>
 <tr>
-<td><a href="browse.html?file=terpsichore/equilibrium.py#L345">内存平衡</a> · <a href="browse.html?file=terpsichore/vmec852.py#L11">vmec852.py</a></td>
+<td><a href="browse.html?file=terpsichore/equilibrium.py#L357">内存平衡</a> · <a href="browse.html?file=terpsichore/vmec852.py#L11">vmec852.py</a></td>
 <td>如何保留原始精度？哪些文本记录仅为 QAS3 兼容？</td>
 </tr>
 <tr>
-<td><a href="browse.html?file=terpsichore/reconstruct.py#L60">reconstruct.py</a></td>
-<td>轴正则性、定向、混合网格和 <a href="browse.html?file=terpsichore/reconstruct.py#L110">λ 方程</a>怎样处理？</td>
+<td><a href="browse.html?file=terpsichore/reconstruct.py#L62">reconstruct.py</a></td>
+<td>轴正则性、定向、混合网格和 <a href="browse.html?file=terpsichore/reconstruct.py#L124">λ 方程</a>怎样处理？</td>
 </tr>
 <tr>
-<td><a href="browse.html?file=terpsichore/boozer.py#L13">boozer.py</a></td>
-<td>怎样做非均匀角度求积、<a href="browse.html?file=terpsichore/boozer.py#L107">度规重构</a>、<a href="browse.html?file=terpsichore/boozer.py#L194">电流重构</a>和 <a href="browse.html?file=terpsichore/boozer.py#L235">Mercier 诊断</a>？</td>
+<td><a href="browse.html?file=terpsichore/boozer.py#L15">boozer.py</a></td>
+<td>怎样做非均匀角度求积、<a href="browse.html?file=terpsichore/boozer.py#L149">度规重构</a>、<a href="browse.html?file=terpsichore/boozer.py#L236">电流重构</a>和 <a href="browse.html?file=terpsichore/boozer.py#L277">Mercier 诊断</a>？</td>
 </tr>
 <tr>
-<td><a href="browse.html?file=terpsichore/vacuum.py#L125">vacuum.py</a></td>
+<td><a href="browse.html?file=terpsichore/vacuum.py#L128">vacuum.py</a></td>
 <td>怎样从界面延拓伪真空，解析壁、比例缩放与法向偏移有何区别？</td>
 </tr>
 </tbody>
@@ -58,20 +58,20 @@
 </thead>
 <tbody>
 <tr>
-<td><a href="browse.html?file=terpsichore/fourier.py#L52">fourier.py</a></td>
+<td><a href="browse.html?file=terpsichore/fourier.py#L65">fourier.py</a></td>
 <td>如何把行号转换成全环模号，排除不满足周期性的和差项？</td>
 </tr>
 <tr>
-<td><a href="browse.html?file=terpsichore/elements.py#L117">elements.py</a></td>
+<td><a href="browse.html?file=terpsichore/elements.py#L121">elements.py</a></td>
 <td>等离子体单元和伪真空单元如何组合，轴与导体壁上施加什么约束？</td>
 </tr>
 <tr>
-<td><a href="browse.html?file=terpsichore/matrix.py#L90">matrix.py</a></td>
-<td>位移向量如何排列？如何由<a href="browse.html?file=terpsichore/matrix.py#L137">单元积分</a>复核总势能？</td>
+<td><a href="browse.html?file=terpsichore/matrix.py#L93">matrix.py</a></td>
+<td>位移向量如何排列？如何由<a href="browse.html?file=terpsichore/matrix.py#L140">单元积分</a>复核总势能？</td>
 </tr>
 <tr>
-<td><a href="browse.html?file=terpsichore/solver.py#L20">solver.py</a></td>
-<td>如何消去单元中心变量、复用移位 LU 分解，并用 <a href="browse.html?file=terpsichore/solver.py#L139">Arnoldi 搜索</a>和<a href="browse.html?file=terpsichore/solver.py#L73">原方程残差</a>检查本征对？</td>
+<td><a href="browse.html?file=terpsichore/solver.py#L24">solver.py</a></td>
+<td>如何消去单元中心变量、复用移位 Cholesky 或 LU 分解，并用 <a href="browse.html?file=terpsichore/solver.py#L253">Lanczos 或 Arnoldi 搜索</a>和<a href="browse.html?file=terpsichore/solver.py#L135">原方程残差</a>检查本征对？</td>
 </tr>
 <tr>
 <td><a href="browse.html?file=terpsichore/parallel_displacement.py#L9">parallel_displacement.py</a></td>
@@ -81,7 +81,7 @@
 </table></div>
 <h2 id="_4">并行范围与交叉验证</h2>
 <ul>
-<li><a href="browse.html?file=terpsichore/warp_mapping.py#L11">warp_mapping.py</a> 用 FP64 合并 Boozer 非均匀投影的十个通道。<a href="browse.html?file=terpsichore/warp_ops.py#L20">warp_ops.py</a>把动能矩阵的非零块放在设备上，迭代时传入与传出向量。分块 LU、Arnoldi 控制和结果验收仍在 CPU 上。GPU 性能必须按相同精度、相同输入和相同计时范围实测。</li>
+<li><a href="browse.html?file=terpsichore/warp_mapping.py#L12">warp_mapping.py</a> 用 FP64 合并 Boozer 非均匀投影的十个通道。<a href="browse.html?file=terpsichore/warp_ops.py#L20">warp_ops.py</a>把动能矩阵的非零块放在设备上，迭代时传入与传出向量。分块分解、Krylov 控制和结果验收仍在 CPU 上。GPU 性能必须按相同精度、相同输入和相同计时范围实测。</li>
 <li><a href="browse.html?file=tests/test_config.py#L1">输入回归</a>核对算例参数与谱表；<a href="browse.html?file=tests/test_reconstruct.py#L1">重构测试</a>以直接积分对照 FFT 组装；<a href="browse.html?file=tests/test_boozer.py#L1">映射测试</a>覆盖构造场、共振项、Mercier 极限和可选的 Warp 对照。</li>
 <li><a href="browse.html?file=tests/test_matrix.py#L1">矩阵测试</a>区分矩阵作用、单元能量与参考文件回放；<a href="browse.html?file=tests/test_variants.py#L1">分支测试</a>检查不同模型下的固定边界结果。外部数据或设备缺失时跳过的测试不计为已验证。</li>
 <li><code>native/</code> 和 <a href="browse.html?file=native_export/instrument.py#L1">导出工具</a>用于生成独立算法对照。比较同一底层模型的两条实现能发现移植错误；它不能替代与独立物理模型、文献或实验的验证。</li>
@@ -92,6 +92,7 @@
 <li><a href="https://doi.org/10.1007/978-1-4613-0659-7_8">Anderson 等，TERPSICHORE: A Three-Dimensional Ideal Magnetohydrodynamic Stability Program</a>：三维理想 MHD 稳定性计算的程序背景。</li>
 <li><a href="https://princetonuniversity.github.io/STELLOPT/Tutorial%20TERPSICHORE%20NCSX.html">STELLOPT NCSX 教程</a>：NCSX 的公开控制参数与示例输出。参数一致不自动保证平衡文件或迭代终点一致。</li>
 <li><a href="https://nvidia.github.io/warp/v1.19/user_guide/programming_model/tiles.html">NVIDIA Warp 分块运算</a>：解释线程块协作、归约次序和 CPU 测试后端的行为；实际运行版本以算例记录为准。</li>
+<li><a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.sparse.linalg.eigsh.html">SciPy eigsh</a> 与 <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.sparse.linalg.eigs.html">eigs</a>：对称与一般 Krylov 求解接口。这里把分解后的算子传给接口，由程序还原本征对并复查原方程。参见 <a href="https://slepc.upv.es/release/documentation/manual/st.html">SLEPc 谱变换说明</a>。</li>
 </ul>
 <footer><a href="browse.html">TERPSICHORE-lyh2 源码</a> · <a href="SOURCE_VERSION.json">版本与文件校验清单</a> · <a href="https://github.com/Yihui-L/TERPSICHORE-websites">网站仓库</a></footer></main></div>
 <dialog id="image-dialog"><button type="button" id="close-image">关闭原图</button><img alt=""><p></p></dialog>

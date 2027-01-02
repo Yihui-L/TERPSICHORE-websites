@@ -4,13 +4,13 @@
 <link rel="stylesheet" href="assets/book.css"><link rel="stylesheet" href="assets/terpsichore.css">
 <script defer src="assets/site.js"></script></head><body>
 <a class="book-skip" href="#book-reading">跳至正文</a>
-<aside class="book-rail"><div class="book-head"><a class="book-brand" href="../index.html"><span>TERPSICHORE<small>lyh2 · 2.1.0 · 理想 MHD 稳定性手册</small></span></a>
+<aside class="book-rail"><div class="book-head"><a class="book-brand" href="../index.html"><span>TERPSICHORE<small>lyh2 · 2.2.1 · 理想 MHD 稳定性手册</small></span></a>
 <form class="book-find" role="search" action="search.html"><input type="search" name="q" placeholder="搜索方程、参数或算例" aria-label="搜索全站" required></form></div>
 <nav class="book-toc" aria-label="全站目录"><section><h2><a href="physics.html">使用手册</a></h2><ul><li><a href="physics.html">物理模型与适用范围</a></li><li><a href="build.html">安装与运行环境</a></li><li><a href="ipo.html">输入、处理与输出</a></li><li><a href="numerics.html">数值方法与迭代收敛</a></li><li><a href="results.html">输出文件与结果判读</a></li><li><a href="source-map.html">源码导航与参考</a></li><li><a href="browse.html">源码浏览与下载</a></li></ul></section><section><h2><a href="parameters.html">输入参数表</a></h2><ul><li><a href="parameters.html">TOML 参数与推荐设置</a></li></ul></section><section><h2><a href="lyh2.html">TERPSICHORE-lyh2 改动记录</a></h2><ul><li><a href="lyh2.html">Python 重构与加速</a></li><li><a href="wout2terps.html">wout2terps：平衡转换与校验</a></li><li><a href="validation.html" aria-current="page">模块校验与适用边界</a></li></ul></section><section><h2><a href="../index.html#cases">算例</a></h2><ul><li><a href="../EX-NCSX-official/index.html">NCSX 官方教程对照</a></li><li><a href="../EX-QAS3-official/index.html">QAS3 上游回归</a></li></ul></section></nav></aside>
 <div class="book-pane"><div class="book-crumb"><a href="../index.html">TERPSICHORE 首页</a> / <a href="lyh2.html">TERPSICHORE-lyh2 改动记录</a> / 模块校验与适用边界</div><main id="book-reading" class="book-document chapter" tabindex="-1"><h1 id="_1">模块校验与适用边界</h1>
 <p>从同一份 <code>fort.18</code> 出发，TERPSICHORE-lyh2 在 QAS3 和 NCSX 上独立重构的势能、惯性矩阵与原生导出的矩阵十分接近。把 Python 的本征向量交给原生能量例程，也得到接近的能量比。但 <strong>QAS3 的规定壁面存在几何问题，NCSX 尚未复现教程结果</strong>。这两件事都不能由矩阵对照或小残差抵消。</p>
 <h2 id="_2">先定位模块，再比较算例</h2>
-<p>2.1.0 在含外部平衡、参考矩阵及 CUDA 的环境中通过 50 项测试、70 个子测试。每轮先在可控的小问题上检查局部公式，再把相邻模块接起来。两条实现从同一数据开始，避免把平衡输入变化误判为求解器差异。</p>
+<p>2.2.1 在含 VMEC、DESC、原生矩阵和 CUDA 的环境中通过 69 项测试、96 个子测试，无跳过。唯一警告来自 QAS3 规定壁面负半径。每轮先在可控的小问题上检查局部公式，再把相邻模块接起来。两条实现从同一数据开始，避免把平衡输入变化误判为求解器差异。</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -20,23 +20,23 @@
 </thead>
 <tbody>
 <tr>
-<td><a href="browse.html?file=tests/test_equilibrium.py#L50">输入转换</a></td>
+<td><a href="browse.html?file=tests/test_equilibrium.py#L51">输入转换</a></td>
 <td>用普通谱和 Nyquist 谱次序不同的样本检查模对映射、半网格、单位与符号。对错误文件检查拒绝路径，防止覆盖已有数据。</td>
 </tr>
 <tr>
-<td><a href="browse.html?file=tests/test_reconstruct.py#L24">平衡重构</a></td>
+<td><a href="browse.html?file=tests/test_reconstruct.py#L15">平衡重构</a></td>
 <td>用直接角积分核对磁通势线性系统，另测磁轴正则性与力平衡。体积一致不能排除局部谐波错误。</td>
 </tr>
 <tr>
-<td><a href="browse.html?file=tests/test_boozer.py#L70">Boozer 变换</a></td>
+<td><a href="browse.html?file=tests/test_boozer.py#L91">Boozer 变换</a></td>
 <td>用恒等映射检查度规，分别测试电流的零次谐波、共振处理及零剪切时诊断的有效性。</td>
 </tr>
 <tr>
-<td><a href="browse.html?file=tests/test_vacuum.py#L43">真空与边界</a></td>
+<td><a href="browse.html?file=tests/test_vacuum.py#L53">真空与边界</a></td>
 <td>在可控几何上检查四种壁面构造、螺旋轴修正符号与异常几何；独立核对固定边界、可动界面和非均匀真空网格。</td>
 </tr>
 <tr>
-<td><a href="browse.html?file=tests/test_variants.py#L28">角积分</a></td>
+<td><a href="browse.html?file=tests/test_variants.py#L78">角积分</a></td>
 <td>在三个场周期上直接求和，对照单周期 FFT 的正弦和余弦投影，覆盖有符号环向数、奇偶性与频率混叠。该测试核对离散求和，不证明网格足够细。</td>
 </tr>
 <tr>
@@ -55,8 +55,8 @@
 </table></div>
 <h3 id="_3">固定边界与四种响应、惯性组合</h3>
 <p>在 QAS3 平衡上另设 <code>grid.ivac=0</code>，使用 18 个扰动谐波、<code>physics.qn=0.5</code>，按模型配置两种奇偶性。<code>modelk=0,1,2,3</code> 四组均通过<a href="browse.html?file=tests/test_variants.py#L74">固定边界回归</a>。先向 Python 装配程序提供原生导出的场，隔离角积分和单元误差；随后由 Python 从 <code>fort.18</code> 重新计算各场，再比较矩阵。这组试验改变了边界与扰动谱，不是下面完整算例的本征值对照。</p>
-<p><code>modelk=2,3</code> 仍只用于诊断。在仿星器对称条件下，偶函数的正弦投影和奇函数的余弦投影可能接近零；<a href="browse.html?file=terpsichore/fourier.py#L111">相应惯性项</a>会使等离子体内部的 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>Y</mi></mrow></math> 分量也几乎没有惯性。这不同于真空区按模型要求无惯性。与参考实现一致只能说明重现了投影公式，不能证明该惯性模型可用。检查局部主子矩阵能发现某些负方向，但不能证明整体正定。</p>
-<h2 id="_4">完整算例：先比较方程</h2>
+<p><code>modelk=2,3</code> 仍只用于诊断。在仿星器对称条件下，偶函数的正弦投影和奇函数的余弦投影可能接近零；<a href="browse.html?file=terpsichore/fourier.py#L130">相应惯性项</a>会使等离子体内部的 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>Y</mi></mrow></math> 分量也几乎没有惯性。这不同于真空区按模型要求无惯性。与参考实现一致只能说明重现了投影公式，不能证明该惯性模型可用。检查局部主子矩阵能发现某些负方向，但不能证明整体正定。</p>
+<h2 id="210">历史矩阵对照：2.1.0 与原生程序</h2>
 <p>原生程序在完成 Jacobian 符号处理后、施加谱移位前<a href="browse.html?file=native_export/instrument.py#L19">导出矩阵</a>。Python 独立读取同一份 <code>fort.18</code>，完成 Boozer 映射、角积分和有限元装配，不把导出的矩阵作为求解输入。下表分别给出 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>W</mi></mrow></math> 和 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>K</mi></mrow></math> 各块相对 Frobenius 误差的最大值。最后一列把 Python 向量<a href="browse.html?file=native_export/instrument.py#L69">回传给原生 ENERGY</a> 后单独计算。</p>
 <div class="table-scroll"><table>
 <thead>
@@ -83,7 +83,91 @@
 </tbody>
 </table></div>
 <p>回算使用的是同一个向量，不是原生反迭代独立找到的本征解。对照从 <code>fort.18</code> 开始，因此不能据此单独证明 <code>wout</code> 到 <code>fort.18</code> 的转换准确。转换要另查<a href="wout2terps.html">网格、模对与归一化</a>。</p>
-<h2 id="benchmark">同输入耗时与残差对照</h2>
+<h2 id="benchmark">2.2.1 与 2.1.0：同输入回放</h2>
+<p>QAS3 直接读 8.52 文本，NCSX 直接读 8.47 NetCDF。两版都使用算例 <code>case.toml</code>，同一平衡、移位、谱表、壁面及后处理，求 1 对，原方程相对残差阈值为 1e−7。Xeon Platinum 8470Q 固定逻辑核 65，混合路径另用 RTX 5090、Warp 1.20.1。预热缓存后每个算例按旧 CPU、新 CPU、新 CUDA、旧 CUDA 跑一轮，再逆序一轮。下表为两次独立进程的平均墙钟，含启动、输入、后处理和写盘；加速比是<strong>同一后端</strong>旧时间除以新时间。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>输入</th>
+<th>后端</th>
+<th style="text-align: right;">2.1.0 / s</th>
+<th style="text-align: right;">2.2.1 / s</th>
+<th style="text-align: right;">加速比</th>
+<th style="text-align: right;">新版 λ</th>
+<th style="text-align: right;">新版相对残差</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../EX-QAS3-official/audit.json">QAS3</a></td>
+<td>单核 CPU</td>
+<td style="text-align: right;">7.029</td>
+<td style="text-align: right;">3.680</td>
+<td style="text-align: right;">1.91</td>
+<td style="text-align: right;">−4.8706183792e−5</td>
+<td style="text-align: right;">6.08e−10</td>
+</tr>
+<tr>
+<td>QAS3</td>
+<td>单核 + CUDA</td>
+<td style="text-align: right;">5.022</td>
+<td style="text-align: right;">4.204</td>
+<td style="text-align: right;">1.19</td>
+<td style="text-align: right;">−4.8706183794e−5</td>
+<td style="text-align: right;">6.13e−10</td>
+</tr>
+<tr>
+<td><a href="../EX-NCSX-official/audit.json">NCSX</a></td>
+<td>单核 CPU</td>
+<td style="text-align: right;">37.003</td>
+<td style="text-align: right;">20.312</td>
+<td style="text-align: right;">1.82</td>
+<td style="text-align: right;">−1.1574837356e−6</td>
+<td style="text-align: right;">1.57e−8</td>
+</tr>
+<tr>
+<td>NCSX</td>
+<td>单核 + CUDA</td>
+<td style="text-align: right;">20.815</td>
+<td style="text-align: right;">17.935</td>
+<td style="text-align: right;">1.16</td>
+<td style="text-align: right;">−1.1574837357e−6</td>
+<td style="text-align: right;">1.86e−8</td>
+</tr>
+</tbody>
+</table></div>
+<p>计时后又补充了极小相位参数和多本征对的保护检查。发布代码重新运行 QAS3、NCSX 的 CPU 与 CUDA 单对计算，四份本征对记录与计时版本逐字段一致。JSON 中 <code>runs</code> 为计时记录、<code>confirmation</code> 为最终复验、<code>replay</code> 为旧矩阵回代、<code>native</code> 为定列原生对照。</p>
+<p><strong>适用范围。</strong> 两例都走 Cholesky/Lanczos。新版内部比较，CUDA 在 NCSX 更快，在 QAS3 更慢。四核 CPU 单次分别为 3.711、20.609 s，未观察到明显加速。四核只用于部分计算，小块求解仍用单线程 BLAS。样本少，不外推到其他设备或谱宽。</p>
+<p><strong>同一矩阵回代。</strong> 把各次输出的位移代回 2.1.0 由同一全精度输入装配的矩阵，重算能量商与相对残差；对齐整体符号后比较位移。另将 2.2.1 与原生矩阵都建立在同一份格式化平衡上，用相同求解器隔离装配误差。两组输入精度不同，结果不能跨组混算。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>算例</th>
+<th style="text-align: right;">新向量在旧矩阵的最大残差</th>
+<th style="text-align: right;">半网格径向位移最大相对差</th>
+<th style="text-align: right;">与原生矩阵解的 λ 相对差</th>
+<th style="text-align: right;">在原生矩阵的残差</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>QAS3 (2,1)</td>
+<td style="text-align: right;">6.23e−10</td>
+<td style="text-align: right;">5.82e−11</td>
+<td style="text-align: right;">5.10e−11</td>
+<td style="text-align: right;">4.58e−8</td>
+</tr>
+<tr>
+<td>NCSX (6,4)</td>
+<td style="text-align: right;">2.28e−8</td>
+<td style="text-align: right;">2.66e−10</td>
+<td style="text-align: right;">1.88e−8</td>
+<td style="text-align: right;">2.94e−8</td>
+</tr>
+</tbody>
+</table></div>
+<p>输入扩展回归各做一次 CPU 和 CUDA：VMEC 9.0 重算的 NCSX 得 λ ≈ −5.69371288e−7，DESC HDF5 固定边界示例得 λ ≈ −3.48908545e−6，两种入口四次残差均低于 2.1e−8。它们与表中的 8.47 <strong>不是同一平衡和配置</strong>，不能将本征值之差当作转换误差。记录见 <a href="../EX-NCSX-official/audit.json">NCSX 审计</a>。</p>
+<h2 id="lyh1-lyh2-210">历史对照：lyh1 与 lyh2 2.1.0（定列输入）</h2>
 <p>两例各核对 65 个共有字段、完整谱表及平衡哈希。为排除格式化舍入的影响，这一组特意让三条路径读取相同的 <code>fort.18</code>。正常使用请选<a href="build.html">平衡文件直读</a>。下表 λ 是各自的势能与动能之比，残差则把各自的向量代回<strong>同一份、未施加移位的 Fortran 矩阵</strong>，重算 λ 和 <code>‖Wz−λKz‖₂ / (‖Wz‖₂ + |λ|‖Kz‖₂)</code>。</p>
 <div class="table-scroll"><table>
 <thead>
@@ -146,13 +230,13 @@
 <li><strong>验收</strong>：两轮的详细数据见 <a href="../EX-QAS3-official/matched.json">QAS3</a> 和 <a href="../EX-NCSX-official/matched.json">NCSX</a>。新版运行文件中的 <code>residual</code> 使用自身矩阵，与上表的跨实现检查不同。主谐波是半网格法向位移绝对峰值最大的项，不是独立本征模。</li>
 </ul>
 <h3 id="qas3">QAS3：数值回归与壁面检查</h3>
-<p>规定壁面的采样最小柱半径约为 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo>&#x02212;</mo><mn>0.2311</mn><mtext>&#x000A0;</mtext><mi>&#x0006D;</mi></mrow></math>。即便所有真空单元中心的 Jacobian 都通过检查，壁面本身仍到达非物理的负半径区域。为保留同参数数值对照，程序在此配置发出<a href="browse.html?file=terpsichore/vacuum.py#L150">几何警告</a>。研究实际壁面稳定性前，应重新指定不穿过大轴、不自交的壁面并单独做壁距和真空网格扫描。</p>
+<p>规定壁面的采样最小柱半径约为 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo>&#x02212;</mo><mn>0.2311</mn><mtext>&#x000A0;</mtext><mi>&#x0006D;</mi></mrow></math>。即便所有真空单元中心的 Jacobian 都通过检查，壁面本身仍到达非物理的负半径区域。为保留同参数数值对照，程序在此配置发出<a href="browse.html?file=terpsichore/vacuum.py#L156">几何警告</a>。研究实际壁面稳定性前，应重新指定不穿过大轴、不自交的壁面并单独做壁距和真空网格扫描。</p>
 <h3 id="ncsx">NCSX：为何保留“教程未复现”</h3>
-<p><strong>本次两版差异有实测解释。</strong> 旧版两轮在 562、666 步满足分量变化判据，但回代原方程后残差仍大。保持原生矩阵不变，改由新版求解器<a href="../EX-NCSX-official/pencil.json">直接求解</a>，得到 λ = −1.1574837516e−6、残差 6.60e−9，主导谐波为 (6,4)。与新版独立装配所得本征值相对差仅 1.88e−8。这把主要差异定位在本征迭代与验收环节。</p>
+<p><strong>历史 lyh1 与 2.1.0 差异有实测解释。</strong> 旧版两轮在 562、666 步满足分量变化判据，但回代原方程后残差仍大。保持原生矩阵不变，改由新版求解器<a href="../EX-NCSX-official/pencil.json">直接求解</a>，得到 λ = −1.1574837516e−6、残差 6.60e−9，主导谐波为 (6,4)。与新版独立装配所得本征值相对差仅 1.88e−8。这把主要差异定位在本征迭代与验收环节。</p>
 <p><strong>历史教程是另一个问题。</strong> <a href="../EX-NCSX-official/official_output_excerpt.txt">教程输出</a>达到 1500 步上限，仍有 3682 个 X 和 1151 个 Y 分量未收敛，动能为负，且体积与当前公开的平衡不符。缺少历史平衡和矩阵的核对依据，不能把差异单独归因于源码版本。参见 <a href="../EX-NCSX-official/index.html">8.47 与 9.0 的同名平衡辨析</a>。</p>
 <h3 id="desc">DESC 示例：只验证独立输入路径</h3>
 <p>另用 DESC 0.17.4 自带的 NCSX 平衡执行固定边界端到端测试。导出 49 个径向面，普通谱 213 项、Nyquist 谱 347 项；得到 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003BB;</mi><mo>&#x0003D;</mo><mo>&#x02212;</mo><mn>3.4890855</mn><mo>&#x000D7;</mo><msup><mn>10</mn><mrow><mo>&#x02212;</mo><mn>6</mn></mrow></msup></mrow></math>，相对残差小于 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>2</mn><mo>&#x000D7;</mo><msup><mn>10</mn><mrow><mo>&#x02212;</mo><mn>8</mn></mrow></msup></mrow></math>。这个示例验证了 DESC 读取、VMEC 表示导出、转换与求解流程。它与上表不是同一份平衡，不能把本征值差当作两种输入格式的转换误差。</p>
-<h2 id="_5">复查新算例时</h2>
+<h2 id="_4">复查新算例时</h2>
 <p>先查看 <code>preparation.json</code> 中的输入哈希、谱大小和网格信息，再看 <code>results.json</code> 的 <code>warnings</code>、<code>wall_min_radius</code> 与各本征对残差。最后用 <code>modes.npz</code> 比较位移结构和势能分区，分别加密平衡、映射谱、扰动谱与真空网格。<a href="results.html">结果判读与能量回算</a>给出了可直接运行的检查示例。</p>
 <footer><a href="browse.html">TERPSICHORE-lyh2 源码</a> · <a href="SOURCE_VERSION.json">版本与文件校验清单</a> · <a href="https://github.com/Yihui-L/TERPSICHORE-websites">网站仓库</a></footer></main></div>
 <dialog id="image-dialog"><button type="button" id="close-image">关闭原图</button><img alt=""><p></p></dialog>

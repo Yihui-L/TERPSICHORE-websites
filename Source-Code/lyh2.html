@@ -4,18 +4,26 @@
 <link rel="stylesheet" href="assets/book.css"><link rel="stylesheet" href="assets/terpsichore.css">
 <script defer src="assets/site.js"></script></head><body>
 <a class="book-skip" href="#book-reading">跳至正文</a>
-<aside class="book-rail"><div class="book-head"><a class="book-brand" href="../index.html"><span>TERPSICHORE<small>lyh2 · 2.1.0 · 理想 MHD 稳定性手册</small></span></a>
+<aside class="book-rail"><div class="book-head"><a class="book-brand" href="../index.html"><span>TERPSICHORE<small>lyh2 · 2.2.1 · 理想 MHD 稳定性手册</small></span></a>
 <form class="book-find" role="search" action="search.html"><input type="search" name="q" placeholder="搜索方程、参数或算例" aria-label="搜索全站" required></form></div>
 <nav class="book-toc" aria-label="全站目录"><section><h2><a href="physics.html">使用手册</a></h2><ul><li><a href="physics.html">物理模型与适用范围</a></li><li><a href="build.html">安装与运行环境</a></li><li><a href="ipo.html">输入、处理与输出</a></li><li><a href="numerics.html">数值方法与迭代收敛</a></li><li><a href="results.html">输出文件与结果判读</a></li><li><a href="source-map.html">源码导航与参考</a></li><li><a href="browse.html">源码浏览与下载</a></li></ul></section><section><h2><a href="parameters.html">输入参数表</a></h2><ul><li><a href="parameters.html">TOML 参数与推荐设置</a></li></ul></section><section><h2><a href="lyh2.html">TERPSICHORE-lyh2 改动记录</a></h2><ul><li><a href="lyh2.html" aria-current="page">Python 重构与加速</a></li><li><a href="wout2terps.html">wout2terps：平衡转换与校验</a></li><li><a href="validation.html">模块校验与适用边界</a></li></ul></section><section><h2><a href="../index.html#cases">算例</a></h2><ul><li><a href="../EX-NCSX-official/index.html">NCSX 官方教程对照</a></li><li><a href="../EX-QAS3-official/index.html">QAS3 上游回归</a></li></ul></section></nav></aside>
 <div class="book-pane"><div class="book-crumb"><a href="../index.html">TERPSICHORE 首页</a> / <a href="lyh2.html">TERPSICHORE-lyh2 改动记录</a> / Python 重构与加速</div><main id="book-reading" class="book-document chapter" tabindex="-1"><h1 id="python">Python 重构与加速</h1>
 <p>TERPSICHORE-lyh2 的默认求解路径从读入平衡到求解本征对、回算能量均由 Python 实现，不需要编译或启动 Fortran 程序。保留的原生程序用于对照：它能导出移位前的矩阵，也能读取 Python 给出的位移向量，用自己的能量例程复算。这两种检查分别回答“离散的方程是否相同”和“同一个解的能量是否相同”。</p>
+<h2 id="221">2.2.1：模块复核</h2>
+<ul>
+<li><strong>平衡与输入</strong>：核对 VMEC 数组坐标维、Jacobian 零模与给定的 <code>signgs</code>；不改写传入的几何数组。Python 与原生对照同时检查角向混叠、规定壁面周期与运行参数。</li>
+<li><strong>能量与诊断</strong>：改用中心化的 Mercier 方差与协方差，修复高模数平方溢出、PARVEC 共振分母的整数截断和角积分生成器对外部浮点异常策略的影响。原生矩阵和场数据增加异常记录检查。</li>
+<li><strong>本征解与输出</strong>：限制可请求的有限本征对数，检查正动能向量组独立性，拒绝复数或非有限回代向量。保留单对输出，新增多对平行位移。见<a href="results.html">结果文件</a>。</li>
+</ul>
+<h2 id="220">2.2.0：按移位矩阵选择方法</h2>
+<p>当移位矩阵通过分块 Cholesky 检查时，使用对称变换与 Lanczos。否则用 LU 与 Arnoldi；两者均回代未移位原方程。CPU 复用 Boozer 角投影中的重复相位，按稀疏结构计算动能矩阵作用，缩减平行位移所需的投影。小块求解限制 BLAS 并行度。见<a href="numerics.html">数值方法</a>和<a href="validation.html#benchmark">同条件回放</a>。</p>
 <h2 id="210">2.1.0：从平衡直接求解</h2>
 <p>统一入口是 <a href="parameters.html">TOML 配置</a>。<code>equilibrium</code> 指定平衡来源，<code>spectrum</code> 和 <code>grid</code> 定义离散空间，<code>physics</code> 与 <code>boundary</code> 指定响应模型和边界，<code>iteration</code> 和 <code>runtime</code> 分开管理谱移位、参考反迭代及 Python 求解设置。平衡文件不能唯一决定扰动谱、壁形、响应模型或目标分支。</p>
 <ul>
-<li><code>import-input</code> 把定列控制文件转换成 TOML，保留模式表与兼容字段。运行前检查场周期、谱范围和组合容量。<a href="browse.html?file=terpsichore/config.py#L243">配置读取</a></li>
-<li><code>run</code> 只需 TOML 与一份平衡文件。VMEC NetCDF 和 QAS3 的 8.52 文本直接读成数组；DESC HDF5 先由 CPU 子进程生成临时 NetCDF，读取后自动清理。全程不需要把平衡舍入到定列文本。<a href="wout2terps.html">平衡转换</a> · <a href="browse.html?file=terpsichore/equilibrium.py#L345">内存入口</a></li>
+<li><code>import-input</code> 把定列控制文件转换成 TOML，保留模式表与兼容字段。运行前检查场周期、谱范围和组合容量。<a href="browse.html?file=terpsichore/config.py#L293">配置读取</a></li>
+<li><code>run</code> 只需 TOML 与一份平衡文件。VMEC NetCDF 和 QAS3 的 8.52 文本直接读成数组；DESC HDF5 先由 CPU 子进程生成临时 NetCDF，读取后自动清理。全程不需要把平衡舍入到定列文本。<a href="wout2terps.html">平衡转换</a> · <a href="browse.html?file=terpsichore/equilibrium.py#L357">内存入口</a></li>
 <li><code>prepare</code> 和 <code>--solver reference</code> 仅用于主动导出或 Fortran 对照，仍会写出 <code>fort.18</code> 和 <code>terpsichore_input</code>。持有旧平衡时可用 <code>format="fort18"</code> 复算。</li>
-<li>常规 Python 计算在新目录保留 <code>config.toml</code>、<code>preparation.json</code>、<code>results.json</code> 和 <code>modes.npz</code>。结果记录实际后端、运行环境、分段耗时与警告。若有本征对未通过检查，命令返回状态码 2，仍可读出诊断。<a href="browse.html?file=terpsichore/__main__.py#L9">命令入口</a> · <a href="browse.html?file=terpsichore/pipeline.py#L84">运行流程</a></li>
+<li>常规 Python 计算在新目录保留 <code>config.toml</code>、<code>preparation.json</code>、<code>results.json</code> 和 <code>modes.npz</code>。结果记录实际后端、运行环境、分段耗时与警告。若有本征对未通过检查，命令返回状态码 2，仍可读出诊断。<a href="browse.html?file=terpsichore/__main__.py#L9">命令入口</a> · <a href="browse.html?file=terpsichore/pipeline.py#L90">运行流程</a></li>
 </ul>
 <h2 id="20">2.0 起：从角积分到本征方程</h2>
 <div class="table-scroll"><table>
@@ -28,39 +36,39 @@
 </thead>
 <tbody>
 <tr>
-<td><a href="browse.html?file=terpsichore/reconstruct.py#L174">平衡重构</a></td>
+<td><a href="browse.html?file=terpsichore/reconstruct.py#L200">平衡重构</a></td>
 <td>将轴附近插值、磁通势方程、力平衡检查分开</td>
 <td>几何量和半网格剖面按各自网格读取，保留有符号的环向模数</td>
 </tr>
 <tr>
-<td><a href="browse.html?file=terpsichore/boozer.py#L281">Boozer 映射</a></td>
+<td><a href="browse.html?file=terpsichore/boozer.py#L327">Boozer 映射</a></td>
 <td>分别计算角变换、度规、压强与电流，再求局部诊断</td>
 <td>不用 Mercier 诊断替代全局本征方程；无定义处单独标记</td>
 </tr>
 <tr>
-<td><a href="browse.html?file=terpsichore/vacuum.py#L125">外区构造</a></td>
+<td><a href="browse.html?file=terpsichore/vacuum.py#L128">外区构造</a></td>
 <td>在等离子体外延拓坐标，分开检查壁面半径和单元中心 Jacobian</td>
 <td>固定边界限制界面位移；自由边界保留界面自由度，伪真空贡献势能而不贡献惯性</td>
 </tr>
 <tr>
-<td><a href="browse.html?file=terpsichore/fourier.py#L65">Fourier 投影</a></td>
+<td><a href="browse.html?file=terpsichore/fourier.py#L78">Fourier 投影</a></td>
 <td>以二维 FFT 取得所选模对的和频与差频，逐单元产生角积分</td>
 <td>按场周期消去不允许的耦合，保留正弦、余弦及相位约定</td>
 </tr>
 <tr>
-<td><a href="browse.html?file=terpsichore/elements.py#L117">混合有限元</a></td>
+<td><a href="browse.html?file=terpsichore/elements.py#L121">混合有限元</a></td>
 <td>每次装配一个径向单元，保存相邻节点和单元间的矩阵块</td>
 <td>保持节点 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>X</mi></mrow></math>、单元中心 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>Y</mi></mrow></math> 的交错次序，区分轴、界面和外壁</td>
 </tr>
 <tr>
-<td><a href="browse.html?file=terpsichore/solver.py#L20">本征求解</a></td>
-<td>局部消去 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>Y</mi></mrow></math>，分解剩余的块三对角系统，在 Arnoldi 迭代内复用因子</td>
+<td><a href="browse.html?file=terpsichore/solver.py#L24">本征求解</a></td>
+<td>局部消去 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>Y</mi></mrow></math>，分解剩余的块三对角系统，在 Krylov 迭代内复用因子</td>
 <td>不对可能含真空零空间的惯性矩阵 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>K</mi></mrow></math> 求逆，不人为赋予真空质量</td>
 </tr>
 </tbody>
 </table></div>
 <h3 id="_1">如何判断数值解可用</h3>
-<p>Python 对 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><mi>W</mi><mo>&#x02212;</mo><mi>&#x003C3;</mi><mi>K</mi><msup><mo stretchy="false">&#x00029;</mo><mrow><mo>&#x02212;</mo><mn>1</mn></mrow></msup><mi>K</mi></mrow></math> 求移位附近的有限本征对，再回到原方程 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>W</mi><mi>z</mi><mo>&#x0003D;</mo><mi>&#x003BB;</mi><mi>K</mi><mi>z</mi></mrow></math> 计算 Rayleigh 商和相对残差。固定初始随机种子便于重复比较。对残差偏大的孤立分支，程序尝试在估计特征值附近重新分解并修正向量，不保留增大残差的候选解。<a href="browse.html?file=terpsichore/solver.py#L73">检查与修正</a></p>
+<p>Python 对 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><mi>W</mi><mo>&#x02212;</mo><mi>&#x003C3;</mi><mi>K</mi><msup><mo stretchy="false">&#x00029;</mo><mrow><mo>&#x02212;</mo><mn>1</mn></mrow></msup><mi>K</mi></mrow></math> 求移位附近的有限本征对，再回到原方程 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>W</mi><mi>z</mi><mo>&#x0003D;</mo><mi>&#x003BB;</mi><mi>K</mi><mi>z</mi></mrow></math> 计算 Rayleigh 商和相对残差。固定初始随机种子便于重复比较。对残差偏大的孤立分支，程序尝试在估计特征值附近重新分解并修正向量，不保留增大残差的候选解。<a href="browse.html?file=terpsichore/solver.py#L135">检查与修正</a></p>
 <p><code>accepted</code> 是对这一离散本征对的判定。壁面几何不合理、模型超出适用范围或分辨率不足时，小残差仍然不能作为物理结论。<code>physics.modelk=2,3</code> 的惯性投影可能退化，当前只输出诊断。详见<a href="validation.html">模块校验与适用边界</a>。</p>
 <h2 id="cpu-nvidia-warp">CPU 与 NVIDIA Warp 的分工</h2>
 <p><code>runtime.device="cpu"</code> 使用 NumPy、SciPy 和 BLAS。<code>runtime.threads</code> 控制 CPU 数值库线程数，不是 MPI 进程数。命令行在加载数值库前设置线程池容量。<code>warp-cpu</code> 用于在 CPU 上检查 Warp 内核；<code>cuda</code> 要求可用的 NVIDIA CUDA 设备。</p>
@@ -85,7 +93,7 @@
 </tr>
 </tbody>
 </table></div>
-<p>CUDA 路径仍在 CPU 进行有限元装配、块分解、回代和 Arnoldi 迭代控制。比较运行时间时应固定输入、线程数、后端预热条件和目标本征对，分别检查 <code>timing</code> 中的映射、装配、分解、迭代与总耗时。CPU 与 CUDA 的结果相符只证明所测算例的数值一致性，不代表所有规模都能加速。</p>
+<p>CUDA 路径仍在 CPU 进行有限元装配、块分解、回代和 Krylov 迭代控制。比较运行时间时应固定输入、线程数、后端预热条件和目标本征对，分别检查 <code>timing</code> 中的映射、装配、分解、迭代与总耗时。CPU 与 CUDA 的结果相符只证明所测算例的数值一致性，不代表所有规模都能加速。</p>
 <footer><a href="browse.html">TERPSICHORE-lyh2 源码</a> · <a href="SOURCE_VERSION.json">版本与文件校验清单</a> · <a href="https://github.com/Yihui-L/TERPSICHORE-websites">网站仓库</a></footer></main></div>
 <dialog id="image-dialog"><button type="button" id="close-image">关闭原图</button><img alt=""><p></p></dialog>
 </body></html>

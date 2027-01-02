@@ -110,3 +110,10 @@ TERPS_AUDIT_DIR=runs/audit/reference python -m pytest -q tests/test_matrix.py -k
 2. 在原方程上比较 `λ = zᵀWz / zᵀKz` 与 `r = ‖Wz−λKz‖₂ / (‖Wz‖₂ + |λ| ‖Kz‖₂)`。程序同时要求动能为正、残差不超过阈值及 `modelk` 为 0 或 1。PAMERA 的向量分量变化判据不等价于该残差。
 3. Python 向量按绝对动能归一；PAMERA 按 X、Y 联合欧氏范数归一。不能直接比较原始 WP、WK 或带符号振幅。先统一尺度与整体符号，核对模号和径向形状；近简并时应比较子空间。
 4. 最后改变移位、角向和径向分辨率、两张谱表及外区网格，跟踪同一分支。非正壁半径的运行仅作程序回归；模型有效性、网格收敛及真实装置稳定性需要分别论证。
+
+## 5. 多本征对与版本回放
+
+- 设好第 1 节的 `TERPS_QAS3_DIR` 后，运行 `python -m pytest -q tests/test_solver.py -k two_pairs`。该测试从 8.52 文本平衡直接求两对，检查两支残差、动能 Gram 独立性、壁面警告、`rmu_all` 和旧 `rmu` 的逐项对应。它改变了请求对数，不计入单对计时。
+- 对每个输入做 CPU 单线程、CPU 多线程与 CUDA 比较。外部墙钟须包含启动、读写与后处理；记录线程亲和性，先预热编译缓存，按正序和逆序交替各版本。多线程单次数据仅供诊断。
+- 重新装配同一份基准矩阵，把各版本输出的 `xi` 与 `eta` 交错排列成向量，按第 4 节回代并重算 Rayleigh 商。用整体符号对齐单根，简并簇应比较子空间。原生对照的两边都读同一份格式化的 `fort.18`，不可混入内存全精度输入。
+- [公开回归记录](https://yihui-l.github.io/TERPSICHORE-websites/Source-Code/validation.html#benchmark)单列直接输入、旧版定列对照和各自的限制。

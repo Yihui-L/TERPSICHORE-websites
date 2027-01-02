@@ -29,11 +29,7 @@ def main():
     options = {k: getattr(args,k,None) for k in ("threads","solver","device")}
     # Set the pool capacity *before* NumPy/SciPy load. Increasing it at
     # runtime can crash older pthread OpenBLAS builds under heavy DGEMM.
-    threads = options["threads"]
-    if threads is None:
-        threads = load_config(args.path)["runtime"]["threads"]
-    if threads <= 0:
-        parser.error("threads must be positive")
+    threads = load_config(args.path, **options)["runtime"]["threads"]
     for name in ("OPENBLAS_NUM_THREADS","MKL_NUM_THREADS","BLIS_NUM_THREADS","OMP_NUM_THREADS"):
         os.environ[name] = str(threads)
     from .pipeline import run

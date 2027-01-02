@@ -16,9 +16,11 @@
 | `wp_cells`、`cell_agreement` | 从各单元的局部矩阵独立累加势能；验收要求与 `wp` 的差不超过 `1e-5 × abs(wp)`，为零时要求两者均为零。 |
 | `residual`、`defect` | 原方程的相对残差和绝对缺陷范数。两者都与迭代次数不同。 |
 | `growth` | 带符号的归一化增长率指标；不能直接作为每秒增长率。 |
-| `dominant_mn` | 等离子体内 `xi_half` 绝对峰值最大的谐波，按实际 \(m,n\) 给出。 |
+| `dominant_mn` | 等离子体内 `xi_half` 绝对峰值最大的谐波，按实际 \(m,n\) 给出；无径向投影时为 `null`。 |
 
 ### 本征对与迭代收敛
+
+在 `timing` 查看 `factorization` 和 `krylov_method`。用 `krylov_seconds` 比较迭代耗时；Lanczos 路径的兼容字段 `arnoldi_seconds` 为零。多对且动能为正的 MODELK 0/1 还给出 `min_kinetic_gram` 和 `independent`。后者为假表示近线性相关，整组不得计为多个独立解。
 
 设 \(r=Wz-\lambda Kz\)，程序以 \(\lVert r\rVert_2\) 作为绝对缺陷，以
 
@@ -27,11 +29,11 @@
 {\lVert Wz\rVert_2+|\lambda|\lVert Kz\rVert_2}
 \]
 
-作为相对残差。求解器先用单元能量和矩阵二次型相互核对，再检查动能为正、残差不超过 `runtime.residual_tolerance`，并限制在 `modelk=0,1` 才接受结果。`modelk=2,3` 即使得到实数特征值，也只用于研究惯性投影的数值行为。[检查实现](browse.html?file=terpsichore/solver.py#L73)
+作为相对残差。求解器先用单元能量和矩阵二次型相互核对，再检查动能为正、残差不超过 `runtime.residual_tolerance`，并限制在 `modelk=0,1` 才接受结果。`modelk=2,3` 即使得到实数特征值，也只用于研究惯性投影的数值行为。[检查实现](browse.html?file=terpsichore/solver.py#L135)
 
-`iteration.al0` 选择谱中关注的区域。移位反演把最靠近该点的有限特征值放大，故首个返回结果未必是最负的特征值。对接近零的分支，分母也可能很小；如果相对残差较大而绝对缺陷很小，应结合网格扫描判断，不宜放宽阈值后直接下结论。[残差修正](browse.html?file=terpsichore/solver.py#L107) · [移位反演与排序](browse.html?file=terpsichore/solver.py#L139)
+`iteration.al0` 选择谱中关注的区域。移位反演把最靠近该点的有限特征值放大，故首个返回结果未必是最负的特征值。对接近零的分支，分母也可能很小；如果相对残差较大而绝对缺陷很小，应结合网格扫描判断，不宜放宽阈值后直接下结论。[残差修正](browse.html?file=terpsichore/solver.py#L187) · [移位反演与排序](browse.html?file=terpsichore/solver.py#L253)
 
-`runtime.solver="python"` 使用固定种子生成初始向量。对照求解器 `reference` 的反迭代采用随机初值，并按归一化后 \(X,Y\) 各分量绝对幅值的变化量判停。它的 `iteration.epspam` 和上式 \(\epsilon\) 是两种判据，不能直接对比数值。即使输入完全相同，参考迭代次数也可能不同。应比较同一分支的形状和未移位残差。[Python 初值](browse.html?file=terpsichore/solver.py#L159) · [参考初值](browse.html?file=native/srcs/pamera_block_24.f#L847) · [参考判停](browse.html?file=native/srcs/pamera_block_24.f#L2304)
+`runtime.solver="python"` 使用固定种子生成初始向量。对照求解器 `reference` 的反迭代采用随机初值，并按归一化后 \(X,Y\) 各分量绝对幅值的变化量判停。它的 `iteration.epspam` 和上式 \(\epsilon\) 是两种判据，不能直接对比数值。即使输入完全相同，参考迭代次数也可能不同。应比较同一分支的形状和未移位残差。[Python 初值](browse.html?file=terpsichore/solver.py#L280) · [参考初值](browse.html?file=native/srcs/pamera_block_24.f#L847) · [参考判停](browse.html?file=native/srcs/pamera_block_24.f#L2304)
 
 ### 正负号与归一化
 
@@ -59,7 +61,7 @@ W_{\rm Alf}=\frac{(2\pi)^3 R_{00,\rm edge}\,(B^2)_{00,\rm edge}}{V}.
 | `s` | \(N+1\) 个节点 | 整网格。等离子体中为归一化环向磁通，不是 \(\sqrt{s}\)。 |
 | `m`、`n`、`ql` | 各 \(M\) 项 | 实际极向数、有符号全环向数、轴正则化指数。只有 \(m=1\) 使用 `physics.qn`。 |
 | `iota`、`pressure` | \(N_I\) 个单元中心 | 旋转变换和输入压强；NetCDF 转换后的压强是 \(\mu_0 p\)，不是 Pa。 |
-| `glm` | 启用时 \(N_I\times4\) | [局部 Mercier 诊断](browse.html?file=terpsichore/boozer.py#L235)，前两列为 Kruskal–Oberman，后两列为非相互作用模型。无定义的项为 NaN，不等于全局本征值。 |
+| `glm` | 启用时 \(N_I\times4\) | [局部 Mercier 诊断](browse.html?file=terpsichore/boozer.py#L277)，前两列为 Kruskal–Oberman，后两列为非相互作用模型。无定义的项为 NaN，不等于全局本征值。 |
 | `xi` | \(P\times(N+1)\times M\) | 含轴和最外边界的正则化 \(X\)。 |
 | `eta` | \(P\times N\times M\) | 单元中心的 \(Y\)，可能包含伪真空。 |
 | `xi_half` | \(P\times N_I\times M\) | 插值到等离子体半网格并去掉正则化的位移系数。 |
@@ -76,9 +78,9 @@ W_{\rm Alf}=\frac{(2\pi)^3 R_{00,\rm edge}\,(B^2)_{00,\rm edge}}{V}.
 W_P=N_I\sum_{i=0}^{N-1}(s_{i+1}-s_i)\,\mathrm{wpsi}_i .
 \]
 
-第一式解释了为何不应在轴点直接除以 \(s^{q_l}\)；第二式说明加密真空层后直接求和会出错。求单元势能时保留位移之间的交叉项，所以某处 `wpsi` 为负不等于该磁面上有一个独立的不稳定本征模。[半网格位移与能量回算](browse.html?file=terpsichore/matrix.py#L131)
+第一式解释了为何不应在轴点直接除以 \(s^{q_l}\)；第二式说明加密真空层后直接求和会出错。求单元势能时保留位移之间的交叉项，所以某处 `wpsi` 为负不等于该磁面上有一个独立的不稳定本征模。[半网格位移与能量回算](browse.html?file=terpsichore/matrix.py#L134)
 
-启用 `runtime.postprocess` 后，首个本征对还可能带有 `rmu` 和 `rmu_regularized`。它们只覆盖等离子体。平行响应的分母为 \(mF'_P-nF'_T\)，其绝对值小于 \(10^{-12}\) 时替换成正的 \(10^{-12}\)。被标记点的尖峰不能解释为已分辨的物理发散。`modelk=1` 跳过该重构，压强导数或环向磁通导数为零时也可能没有有效数组。缺失不等于平行位移为零。[平行位移重构](browse.html?file=terpsichore/parallel_displacement.py#L9)
+启用 `runtime.postprocess` 后，首个本征对还可能带有 `rmu` 和 `rmu_regularized`。若返回多对且平行位移可用，`rmu_all` 第一维按本征对排序，`rmu` 等于第一项。各对共用共振掩码。它们只覆盖等离子体。平行响应的分母为 \(mF'_P-nF'_T\)，其绝对值小于 \(10^{-12}\) 时替换成正的 \(10^{-12}\)。被标记点的尖峰不能解释为已分辨的物理发散。`modelk=1` 跳过该重构，压强导数或环向磁通导数为零时也可能没有有效数组。缺失不等于平行位移为零。[平行位移重构](browse.html?file=terpsichore/parallel_displacement.py#L9)
 
 ## 用 Python 交叉检查
 

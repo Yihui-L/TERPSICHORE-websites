@@ -92,6 +92,12 @@ class TestMatrix(unittest.TestCase):
             path.write_bytes(path.read_bytes()[:-1])
             with self.assertRaisesRegex(ValueError, "length"):
                 load_matrix(path)
+            _synthetic_file(path, 0)
+            with path.open("r+b") as stream:
+                stream.seek(struct.calcsize("<8s3i"))
+                stream.write(struct.pack("<i", 4))
+            with self.assertRaisesRegex(ValueError, "header"):
+                load_matrix(path)
             with self.assertRaises(ValueError):
                 write_vector(Path(d) / "vec", [np.nan])
 

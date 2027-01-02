@@ -9,7 +9,7 @@ from types import SimpleNamespace
 
 from terpsichore.config import (
     PARAMETERS, display_mask, import_input, load_config, mode_counts, read_input,
-    validate_equilibrium, validate_fort18, write_input, write_toml,
+    validate_equilibrium, validate_fort18, validate_modes, write_input, write_toml,
 )
 
 EXAMPLES = Path(__file__).resolve().parents[1] / "examples"
@@ -89,6 +89,42 @@ class TestConfig(unittest.TestCase):
                     write_input(c, self.path)
                 self.assertFalse(self.path.exists())
 
+    def test_displacement_collocation(self):
+        cfg = self.cfg
+        cfg["grid"].update(nj=32, nk=24)
+        spec = cfg["spectrum"]
+
+        def check(modes, offset=0):
+            rows = [["0"] * 56 for _ in range(73)]
+            for m, n in modes:
+                rows[36+n][m] = "1"
+            spec.update(mms=55, nsmin=-36, nsmax=36, mpinit=offset,
+                        displacement=["".join(row) for row in rows])
+            write_toml(cfg, self.path)
+
+        # NK=24 per field period, so rows differing by 24 are distinct at
+        # NSTA=3. Neither these nor the folded sum of two m's is an alias.
+        check([(16, 1), (16, 25), (1, 36)])
+        for par in (0., .5, 1.e-10):
+            cfg["physics"]["parfac"] = par
+            for modes in ([(16, 0)], [(0, 36)], [(3, -36), (3, 36)],
+                          [(1, 1), (33, 1)], [(1, 1), (31, -1)]):
+                with self.subTest(par=par, modes=modes), self.assertRaisesRegex(ValueError, "aliases"):
+                    check(modes)
+            with self.assertRaisesRegex(ValueError, "null component"):
+                check([(0, 0)])
+            with self.assertRaisesRegex(ValueError, "aliases"):
+                check([(1, 0)], offset=15)
+        cfg["physics"]["parfac"] = .25
+        check([(1, 1), (31, -1)])
+        with self.assertRaisesRegex(ValueError, "null component"):
+            check([(0, 0)])  # a vacuum cell cannot support a uniform eta
+        cfg["grid"]["ivac"] = 0
+        check([(0, 0)])
+        cfg["physics"]["parfac"] = 1.e-10  # cos(2π*parfac) rounds to exactly 1.
+        with self.assertRaisesRegex(ValueError, "null component"):
+            check([(0, 0)])
+
     def test_default_runtime_and_fixed_boundary(self):
         c = deepcopy(self.cfg)
         del c["runtime"]
@@ -137,3 +173,25 @@ class TestConfig(unittest.TestCase):
             self.path.write_text(start + record(*bad))
             with self.assertRaises(ValueError):
                 validate_fort18(self.cfg, self.path)
+
+    def test_native_and_python_grid_contract(self):
+        cfg = deepcopy(self.cfg)
+        cfg["grid"]["nj"] = 2
+        with self.assertRaisesRegex(ValueError, "lambda spectrum aliases"):
+            validate_modes(cfg, 3, 65, [(0, 0)])
+        cfg = deepcopy(self.cfg)
+        cfg["boundary"]["npwall"] = 2
+        with self.assertRaisesRegex(ValueError, "wall harmonics"):
+            validate_modes(cfg, 3, 65, [(0, 0)])
+        cfg["boundary"].update(dwall=0, drwal=0, dzwal=0, ewall=1)
+        validate_modes(cfg, 3, 65, [(0, 0)])
+
+    def test_runtime_overrides(self):
+        for opts in (dict(threads=True), dict(solver="typo"), dict(device="gpu"),
+                     dict(device="cuda", solver="reference")):
+            with self.assertRaises(ValueError):
+                load_config(EXAMPLES/"qas3.toml", **opts)
+        self.cfg["runtime"]["eigenpairs"] = 2
+        write_toml(self.cfg, self.path)
+        with self.assertRaisesRegex(ValueError, "one eigenpair"):
+            load_config(self.path, solver="reference")

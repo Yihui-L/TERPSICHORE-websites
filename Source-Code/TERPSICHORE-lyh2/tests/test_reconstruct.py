@@ -8,11 +8,28 @@ import numpy as np
 
 from terpsichore.config import load_config
 from terpsichore.reconstruct import (
-    _force, _grid, _half, _lambda_indices, _lamnew, _wall, reconstruct,
+    _force, _geometry, _grid, _half, _lambda_indices, _lamnew, _wall, reconstruct,
 )
 
 
 class TestReconstruction(unittest.TestCase):
+    def test_geometry_preserves_input_handedness(self):
+        # In-memory data can have individually contiguous channel planes.
+        # Orienting Z and the Jacobian must not overwrite the caller's arrays.
+        planes = np.zeros((7, 5, 2))
+        planes[0, :, 0] = 4.
+        planes[0, :, 1] = np.sqrt(np.arange(5)/4.)
+        planes[1, :, 1] = -planes[0, :, 1]
+        planes[2:5, 1:, 0] = 1.
+        original = planes.copy()
+        data = SimpleNamespace(modes=np.array([[0, 0], [1, 0]]),
+                               coefficients=planes.transpose(1, 2, 0), inverse_period=1.)
+        f = SimpleNamespace(pol=np.arange(8)*np.pi/4., tor=np.zeros(8), tpi=2*np.pi)
+        _geometry(f, data)
+        np.testing.assert_array_equal(planes, original)
+        np.testing.assert_array_equal(f.fzv, -original[1])
+        np.testing.assert_allclose(f.vjac, -1.)
+
     def test_regular_axis(self):
         m = np.array([0, 1, 2, 5])
         s = np.arange(7) / 6.
@@ -20,6 +37,13 @@ class TestReconstruction(unittest.TestCase):
         nodes = a * s[:, None]**(m/2.)
         target = a * (.5*(s[1:] + s[:-1]))[:, None]**(m/2.)
         np.testing.assert_allclose(_half(nodes, m), target, rtol=1e-14, atol=1e-15)
+
+    def test_lambda_self_conjugate_bins(self):
+        for m, n in ((4, 0), (0, -3), (4, 3)):
+            with self.subTest(m=m, n=n), self.assertRaisesRegex(ValueError, "aliases"):
+                _lambda_indices(np.array([m]), np.array([n]), 8, 6)
+        # A Nyquist component in just one coordinate need not be degenerate.
+        _lambda_indices(np.array([4, 1]), np.array([-1, 3]), 8, 6)
 
     def test_lambda_against_direct_quadrature(self):
         # Direct Gram matrix with no FFT, sum/difference indices or Cholesky.

@@ -46,7 +46,7 @@ def _modes(mn, nfp):
     return pairs
 
 
-def _mesh(jacobian, profiles, zero):
+def _mesh(jacobian, profiles, zero, *, signgs=None):
     """Also applied to pre-existing fort.18 files, independent of NetCDF."""
     for a in (jacobian, profiles):
         _check(np.isfinite(a).all(), "non-finite equilibrium data")
@@ -59,6 +59,11 @@ def _mesh(jacobian, profiles, zero):
            "gmnc(0,0) inconsistent with vp")
     _check(np.all(np.sign(jacobian[1:, zero]) == np.sign(jacobian[1, zero])),
            "Jacobian orientation changes between surfaces")
+    # VMEC bcovar: vp = signgs * <sqrt(g)>; gmnc(0,0) is this signed
+    # angular mean. The axis placeholder carries no orientation information.
+    if signgs is not None:
+        _check(signgs in (-1, 1) and np.all(signgs * jacobian[1:, zero] > 0),
+               "signgs inconsistent with gmnc(0,0) on the half mesh")
     return float(4 * pi**2 * vp.sum() / (len(vp) - 1))
 
 
@@ -101,9 +106,10 @@ def _read_wout(path):
                 schema = float(value)
         if "ier_flag" in nc.variables:
             _check(integer("ier_flag") == 0, "VMEC ier_flag indicates abnormal termination")
+        signgs = integer("signgs") if "signgs" in nc.variables else None
         nfp, ns, mpol, ntor, count, size = map(
             integer, ("nfp", "ns", "mpol", "ntor", "mnmax", "mnmax_nyq"))
-        _check(1 <= nfp <= 9999 and 3 <= ns <= 997 and 1 <= count <= size <= 37 * 61,
+        _check(1 <= nfp <= 9999 and 5 <= ns <= 997 and 1 <= count <= size <= 37 * 61,
                "invalid or unsupported wout dimensions")
         _check(mpol > 0 and ntor >= 0, "invalid VMEC truncation")
         # DESC's VMECIO.save omits these non-physical iteration counters.
@@ -114,8 +120,11 @@ def _read_wout(path):
 
         def table(suffix, length):
             # Raw signed xn is the full-torus mode of cos(m*theta - xn*zeta).
-            return _modes(np.column_stack([read(k + suffix, (length,))
-                                           for k in ("xm", "xn")]), nfp)
+            xm, xn = "xm" + suffix, "xn" + suffix
+            values = np.column_stack([read(k, (length,)) for k in (xm, xn)])
+            _check(nc.variables[xm].dimensions == nc.variables[xn].dimensions,
+                   f"{xm} and {xn} must share a Fourier dimension")
+            return _modes(values, nfp)
 
         ordinary = table("", count)
         nyquist = table("_nyq", size)
@@ -123,24 +132,27 @@ def _read_wout(path):
         _check(set(ordinary) <= index.keys(), "ordinary mode missing from Nyquist table")
         slots = [index[pair] for pair in ordinary]
         rzj = np.zeros((ns, size, 3))
-        radial_dim = nc.variables["vp"].dimensions if "vp" in nc.variables else ()
+        keys = ("iotas", "mass", "pres", "phips", "vp")
+        profiles = np.column_stack([read(k, (ns,)) for k in keys])
+        radial_dim = nc.variables["vp"].dimensions
+        for key in keys[:-1]:
+            _check(nc.variables[key].dimensions == radial_dim,
+                   f"{key} and vp must share a radial dimension")
         for channel, name in enumerate(("rmnc", "zmns", "gmnc")):
             ordinary_field = channel < 2
             mode_dim = nc.variables["xm" if ordinary_field else "xm_nyq"].dimensions
             field = read(name, (ns, count if ordinary_field else size))
-            _check(nc.variables[name].dimensions == radial_dim + mode_dim,
+            _check(radial_dim != mode_dim and nc.variables[name].dimensions == radial_dim + mode_dim,
                    f"{name}: expected radius then Fourier mode")
             if ordinary_field:
                 rzj[:, slots, channel] = field
             else:
                 rzj[:, :, channel] = field
-        profiles = np.column_stack([read(k, (ns,)) for k in
-                                    ("iotas", "mass", "pres", "phips", "vp")])
         profiles[:, 2] *= MU0
         profiles[:, 3] *= -1
         _check(rzj[-1, index[0, 0], 0] > 0 and rzj[-1, index[1, 0], 1] != 0.,
                "singular EQINVM edge geometry")
-        volume = _mesh(rzj[:, :, 2], profiles, index[0, 0])
+        volume = _mesh(rzj[:, :, 2], profiles, index[0, 0], signgs=signgs)
         reference = read("volume_p").item()
         _check(reference > 0, "volume_p must be positive")
         error = abs(volume - reference) / reference
@@ -206,7 +218,7 @@ def _verify(path, expected=None, *, capture=None):
                "invalid or helical fort.18 header")
         nfp = round(1 / floats[2])
         _check(abs(nfp * floats[2] - 1) <= 6e-6, "invalid inverse period")
-        _check(3 <= ns <= 997 and 1 <= size <= 37 * 61, "invalid fort.18 dimensions")
+        _check(5 <= ns <= 997 and 1 <= size <= 37 * 61, "invalid fort.18 dimensions")
         if expected is not None:
             _check(tuple(ints) == expected.integers and np.allclose(
                 floats, expected.floats, rtol=[6e-13, 6e-6, 6e-6, 0.], atol=0.),

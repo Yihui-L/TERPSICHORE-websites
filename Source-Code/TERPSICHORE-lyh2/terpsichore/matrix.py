@@ -58,14 +58,16 @@ class Blocks:
         v += mv("ijk,ik->ij", self.G, x[1:])
         return out.ravel()
 
-    def as_bsr(self):
-        """Independent SciPy block-sparse representation, for audits/small cases."""
+    def as_bsr(self, *, compact=False):
+        """SciPy block-sparse representation, optionally omitting exact zero blocks."""
         from scipy.sparse import bsr_matrix
         indices, indptr = [], [0]
-        data = np.empty((8 * self.N + 1, self.M, self.M), dtype=np.float64)
+        blocks = []
 
         def append(j, block):
-            data[len(indices)] = block
+            if compact and not np.any(block):
+                return
+            blocks.append(block)
             indices.append(j)
 
         for i in range(self.N + 1):
@@ -83,6 +85,7 @@ class Blocks:
                 append(j + 1, self.D[i])
                 append(j + 2, self.G[i])
                 indptr.append(len(indices))
+        data = np.asarray(blocks, dtype=np.float64).reshape(-1, self.M, self.M)
         return bsr_matrix((data, indices, indptr), shape=(self.size, self.size))
 
 
@@ -181,7 +184,7 @@ def load_matrix(path: Path) -> Pencil:
     if len(header) != _HEADER.size:
         raise ValueError("truncated matrix header")
     magic, ni, n, m, modelk, shift, walf = _HEADER.unpack(header)
-    if magic != b"TERPSWK2" or not (0 < ni <= n and m > 0):
+    if magic != b"TERPSWK2" or not (0 < ni <= n and m > 0) or modelk not in (0, 1, 2, 3):
         raise ValueError("invalid matrix header")
     if not (np.isfinite([shift, walf]).all() and walf > 0):
         raise ValueError("nonphysical normalization or nonfinite eigenvalue shift")

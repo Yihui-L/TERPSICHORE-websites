@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import posixpath
 import re
+import tomllib
 from urllib.parse import quote
 
 import markdown
@@ -18,6 +19,7 @@ VERSION = "TERPSICHORE-lyh2"
 BOOK = VERSION + " 理想 MHD 稳定性手册"
 CHANGELOG = VERSION + " 改动记录"
 SOURCE_DIR = SOURCE / VERSION
+RELEASE = html.escape(tomllib.loads((SOURCE_DIR / "pyproject.toml").read_text())["project"]["version"])
 
 
 def rel(page, dest):
@@ -75,7 +77,7 @@ def frame(page, title, body, groups):
 <link rel="stylesheet" href="{rel(page,ASSETS+'book.css')}"><link rel="stylesheet" href="{rel(page,ASSETS+'terpsichore.css')}">
 {extra}<script defer src="{rel(page,ASSETS+'site.js')}"></script></head><body>
 <a class="book-skip" href="#book-reading">跳至正文</a>
-<aside class="book-rail"><div class="book-head"><a class="book-brand" href="{rel(page,'index.html')}"><span>TERPSICHORE<small>lyh2 · 2.1.0 · 理想 MHD 稳定性手册</small></span></a>
+<aside class="book-rail"><div class="book-head"><a class="book-brand" href="{rel(page,'index.html')}"><span>TERPSICHORE<small>lyh2 · {RELEASE} · 理想 MHD 稳定性手册</small></span></a>
 <form class="book-find" role="search" action="{rel(page,'Source-Code/search.html')}"><input type="search" name="q" placeholder="搜索方程、参数或算例" aria-label="搜索全站" required></form></div>
 <nav class="book-toc" aria-label="全站目录">{''.join(nav)}</nav></aside>
 <div class="book-pane"><div class="book-crumb">{crumb}</div><main id="book-reading" class="book-document chapter" tabindex="-1">{body}
@@ -168,8 +170,8 @@ def build():
         search.append({"title":info["title"],"group":"算例","url":page,"text":searchable(body)})
     groups.append(("算例", "index.html#cases", [(x,y) for x,y,_ in cases]))
     rows = ''.join('<div><dt>'+a('index.html',title,url)+'</dt><dd>'+html.escape(summary)+'</dd></div>' for title,url,summary in cases)
-    home = '''<h1>TERPSICHORE-lyh2 理想 MHD 稳定性手册</h1>
-<p><strong>2.1.0</strong> 只需一份 TOML 配置和一个 VMEC NetCDF 或 DESC HDF5 平衡文件。指定扰动谱和边界条件后即可求解理想 MHD 本征值问题，无需预先生成 <code>fort.18</code>。</p>
+    home = f'''<h1>TERPSICHORE-lyh2 理想 MHD 稳定性手册</h1>
+<p><strong>{RELEASE}</strong> 只需一份 TOML 配置和一个 VMEC NetCDF 或 DESC HDF5 平衡文件。指定扰动谱和边界条件后即可求解理想 MHD 本征值问题，无需预先生成 <code>fort.18</code>。</p>
 <dl class="book-list"><div><dt><a href="Source-Code/physics.html">使用手册</a></dt><dd>了解物理模型，按<a href="Source-Code/build.html">安装说明</a>准备环境，用<a href="Source-Code/ipo.html">输入与输出指南</a>完成第一次计算。</dd></div>
 <div><dt><a href="Source-Code/parameters.html">输入参数表</a></dt><dd>按 TOML 分组查找类型、含义、单位、默认值、选择依据和源码位置。</dd></div>
 <div><dt><a href="Source-Code/lyh2.html">TERPSICHORE-lyh2 改动记录</a></dt><dd>查看 Python 实现、NVIDIA Warp 加速范围、<a href="Source-Code/wout2terps.html">平衡转换</a>和<a href="Source-Code/validation.html">模块校验</a>。</dd></div></dl>
@@ -192,7 +194,7 @@ def build():
         title = html.escape(name, quote=True)
         options.append(f'<option value="{title}">{title}</option>')
     pages["Source-Code/browse.html"] = ("源码浏览与下载", f'''<h1>源码浏览与下载</h1>
-<p>TERPSICHORE-lyh2 2.1.0 · 源码提交 <code>{manifest["source_commit"][:12]}</code>。
+<p>TERPSICHORE-lyh2 {RELEASE} · 源码提交 <code>{manifest["source_commit"][:12]}</code>。
 <a href="SOURCE_VERSION.json">文件清单及 SHA-256</a>覆盖源码副本与压缩包。选择文本文件后，点击行号可取得指向该行的链接。</p>
 <label for="source-file">源码文件</label> <select id="source-file" data-root="{VERSION}/">{''.join(options)}</select>
 <p><a id="raw-source" href="{VERSION}/README.md" download>下载原文件</a> · <a href="{VERSION}.zip">整个版本 ZIP</a></p>

@@ -8,6 +8,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import struct
 import subprocess
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
@@ -18,9 +19,58 @@ import pytest
 from terpsichore.boozer import map_equilibrium
 from terpsichore.config import load_config, write_input
 from terpsichore.elements import assemble
-from terpsichore.fourier import Projection, coefficients, read_fields, stability_basis
+from terpsichore.fourier import (Projection, coefficients, parvec_coefficients,
+                                read_fields, stability_basis)
 from terpsichore.matrix import load_matrix
 from terpsichore.reconstruct import reconstruct
+
+
+def _native_fields(vacuum):
+    """One plasma cell, optional vacuum; native_export/geometry.py stream order."""
+    n = 1 + int(vacuum)
+    header = struct.pack("<8s7i3d", b"TERPSF02", 1, n, 8, 3, 1, 2, 0, -.01, 4., -1.)
+    modes = struct.pack("<4i", 1, 2, -1, 1)
+    profiles = [.5, 0., 0., 1.] + ([1.1] if vacuum else [])
+    profiles += [.4, 1., 1., .4] + ([1., .4] if vacuum else [])
+    profiles += [1., 0., 0., 0., 0., 0., -.5]
+    plasma = np.random.default_rng(16).uniform(.5, 1., (10, 24))
+    plasma[0] *= -1
+    metric = np.ones((3, n, 24))
+    arrays = [profiles, plasma, metric, np.ones(24)]
+    if vacuum:
+        arrays.append(np.ones((3, 24)))
+    return header + modes + b"".join(np.asarray(a, dtype="<f8").tobytes() for a in arrays)
+
+
+@pytest.mark.parametrize("vacuum", [False, True])
+def test_streamed_integrals(tmp_path, vacuum):
+    path = tmp_path / "fields.bin"
+    path.write_bytes(_native_fields(vacuum))
+    f = read_fields(path)
+    with np.errstate(all="ignore"):
+        original = np.geterr()
+        full, diagnostic = coefficients(f), parvec_coefficients(f)
+        plasma = next(full)
+        assert np.geterr() == original
+        reduced = next(diagnostic)
+        assert np.geterr() == original
+        for j in (7, 8, 10):
+            np.testing.assert_array_equal(reduced[j], plasma[j])
+        assert next(diagnostic, None) is None
+        if vacuum:
+            assert next(full)[1].shape == (2, 2)
+            assert np.geterr() == original
+        assert next(full, None) is None
+
+
+def test_invalid_native_fields(tmp_path):
+    path = tmp_path / "fields.bin"
+    data = _native_fields(True)
+    for raw, message in ((data[:20], "header"), (data[:-1], "size"),
+                         (data[:-8] + struct.pack("<d", np.nan), "nonfinite")):
+        path.write_bytes(raw)
+        with pytest.raises(ValueError, match=message):
+            read_fields(path)
 
 
 @pytest.mark.parametrize("par", [-1., 1.])

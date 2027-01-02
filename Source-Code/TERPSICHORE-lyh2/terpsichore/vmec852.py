@@ -42,7 +42,8 @@ def read_vmec852(path):
         row(6*ns)  # full-mesh profiles; EQINVM needs the following half mesh
         half = row(10*(ns-1)).reshape(ns-1, 10)
         row(6)
-        _check(row(1, int)[0] == -1, "only VMEC 8.52 signgs=-1 supported")
+        signgs = int(row(1, int)[0])
+        _check(signgs == -1, "only VMEC 8.52 signgs=-1 supported")
         _check(bool(stream.readline()), "missing configuration identifier")
         reference = float(row(8)[-1])
     ordinary = _modes(np.array(ordinary), nfp)
@@ -58,7 +59,7 @@ def read_vmec852(path):
     profiles[1:] = half[:,[0,1,2,4,7]]
     profiles[:,2] *= MU0
     profiles[:,3] *= -1
-    volume = _mesh(jac, profiles, index[0,0])
+    volume = _mesh(jac, profiles, index[0,0], signgs=signgs)
     _check(reference > 0 and abs(volume-reference) <= 1e-5*reference,
            "VMEC 8.52 volume inconsistent with half-mesh vp")
     # Reproduce the 8.52 converter's legacy bookkeeping slots (nstore, itse),
